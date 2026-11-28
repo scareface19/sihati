@@ -1,30 +1,99 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
   ScrollView,
   TouchableOpacity,
-  Alert,
+  RefreshControl,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { apiRequest, getAuthToken, getCurrentSession, setCurrentSession } from '../../services/api';
 
 export default function HomeScreen() {
   const router = useRouter();
   const [medChecked, setMedChecked] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const session = getCurrentSession();
+  const [userName, setUserName] = useState(
+    session.user ? `${session.user.firstName} ${session.user.lastName}` : 'Ahmed Benali'
+  );
+  const [initials, setInitials] = useState(
+    session.user
+      ? `${session.user.firstName?.[0] || 'A'}${session.user.lastName?.[0] || 'B'}`.toUpperCase()
+      : 'AB'
+  );
+  const [nextAppt, setNextAppt] = useState<any>({
+    doctorName: 'Dr. Lyes Benmoussa',
+    specialty: 'Cardiologue / طبيب أمراض القلب',
+    location: 'Hydra, Alger',
+    day: 'MER 27',
+    time: '10:00 AM',
+  });
+
+  const loadDashboard = useCallback(async () => {
+    const token = getAuthToken();
+    if (!token) return;
+    try {
+      const [meData, appts] = await Promise.all([
+        apiRequest({ method: 'GET', url: '/patients/me' }).catch(() => null),
+        apiRequest({ method: 'GET', url: '/appointments/my-as-patient' }).catch(() => null),
+      ]);
+
+      if (meData?.user) {
+        setUserName(`${meData.user.firstName} ${meData.user.lastName}`);
+        setInitials(
+          `${meData.user.firstName?.[0] || 'S'}${meData.user.lastName?.[0] || 'P'}`.toUpperCase()
+        );
+        setCurrentSession(meData.user, meData);
+      }
+
+      if (Array.isArray(appts) && appts.length > 0) {
+        const upcoming = appts.find((a: any) => a.status !== 'CANCELLED') || appts[0];
+        const dt = upcoming.appointmentDate ? new Date(upcoming.appointmentDate) : new Date();
+        const docUser = upcoming.doctor?.user;
+        setNextAppt({
+          doctorName: docUser
+            ? `Dr. ${docUser.firstName} ${docUser.lastName}`
+            : 'Dr. Lyes Benmoussa',
+          specialty: upcoming.doctor?.specialty || 'Consultation Spécialisée',
+          location: upcoming.doctor?.wilaya || 'Sétif',
+          day: dt.toLocaleDateString('fr-FR', { weekday: 'short', day: '2-digit' }).toUpperCase(),
+          time: dt.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
+        });
+      }
+    } catch {
+      // Keep fallback data seamlessly
+    }
+  }, []);
+
+  useEffect(() => {
+    loadDashboard();
+  }, [loadDashboard]);
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await loadDashboard();
+    setRefreshing(false);
+  };
 
   return (
     <SafeAreaView className="flex-1 bg-slate-50">
-      <ScrollView className="px-4 py-3" showsVerticalScrollIndicator={false}>
-        {/* Header : Avatar AB, Saha Ahmed Benali, Cloche */}
+      <ScrollView
+        className="px-4 py-3"
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+      >
+        {/* Header : Avatar, Saha Bienvenue, Cloche */}
         <View className="flex-row justify-between items-center mb-4">
           <View className="flex-row items-center gap-3">
             <View className="w-11 h-11 rounded-full bg-sky-100 items-center justify-center border border-sky-200">
-              <Text className="text-sky-700 font-black text-sm">AB</Text>
+              <Text className="text-sky-700 font-black text-sm">{initials}</Text>
             </View>
             <View>
               <Text className="text-[11px] text-slate-400 font-medium">Saha, Bienvenue / مرحبا</Text>
-              <Text className="text-base font-black text-slate-900 leading-tight">Ahmed Benali</Text>
+              <Text className="text-base font-black text-slate-900 leading-tight">{userName}</Text>
             </View>
           </View>
           <TouchableOpacity
@@ -80,20 +149,50 @@ export default function HomeScreen() {
         <TouchableOpacity
           activeOpacity={0.85}
           onPress={() => router.push('/pharmacies-radar')}
-          style={{ backgroundColor: '#059669', borderRadius: 18, padding: 14, marginBottom: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', shadowColor: '#059669', shadowOpacity: 0.2, shadowRadius: 8, elevation: 3 }}
+          style={{
+            backgroundColor: '#059669',
+            borderRadius: 18,
+            padding: 14,
+            marginBottom: 16,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            shadowColor: '#059669',
+            shadowOpacity: 0.2,
+            shadowRadius: 8,
+            elevation: 3,
+          }}
         >
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <View style={{ width: 42, height: 42, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}>
+            <View
+              style={{
+                width: 42,
+                height: 42,
+                borderRadius: 12,
+                backgroundColor: 'rgba(255,255,255,0.2)',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
               <Text style={{ fontSize: 22 }}>🏥</Text>
             </View>
             <View>
-              <Text style={{ fontSize: 13, fontWeight: '900', color: '#FFFFFF' }}>Radar des Pharmacies de Garde</Text>
+              <Text style={{ fontSize: 13, fontWeight: '900', color: '#FFFFFF' }}>
+                Radar des Pharmacies de Garde
+              </Text>
               <Text style={{ fontSize: 11, color: '#D1FAE5', fontWeight: '600', marginTop: 2 }}>
                 🌙 24h/24 • صيدليات الحراسة ومخزون الأدوية
               </Text>
             </View>
           </View>
-          <View style={{ backgroundColor: 'rgba(255,255,255,0.25)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8 }}>
+          <View
+            style={{
+              backgroundColor: 'rgba(255,255,255,0.25)',
+              paddingHorizontal: 10,
+              paddingVertical: 5,
+              borderRadius: 8,
+            }}
+          >
             <Text style={{ fontSize: 11, fontWeight: '800', color: '#FFFFFF' }}>Explorer →</Text>
           </View>
         </TouchableOpacity>
@@ -103,40 +202,22 @@ export default function HomeScreen() {
           <Text className="text-xs font-black text-slate-900 uppercase tracking-wider mb-2">
             Prochain Rendez-vous / الموعد المقبل
           </Text>
-          <View className="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs flex-row justify-between items-center">
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() => router.push('/(tabs)/appointments')}
+            className="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs flex-row justify-between items-center"
+          >
             <View className="flex-1 pr-2">
-              <Text className="text-xs font-black text-slate-900">Dr. Lyes Benmoussa</Text>
-              <Text className="text-[11px] text-sky-600 font-bold mt-0.5">Cardiologue / طبيب أمراض القلب</Text>
-              <Text className="text-[10px] text-slate-400 mt-1">📍 Hydra, Alger</Text>
+              <Text className="text-xs font-black text-slate-900">{nextAppt.doctorName}</Text>
+              <Text className="text-[11px] text-sky-600 font-bold mt-0.5">{nextAppt.specialty}</Text>
+              <Text className="text-[10px] text-slate-400 mt-1">📍 {nextAppt.location}</Text>
             </View>
             <View className="bg-sky-50 border border-sky-100 rounded-xl px-3 py-2 items-center">
-              <Text className="text-xs font-black text-sky-800 uppercase">MER 27</Text>
-              <Text className="text-[10px] font-bold text-sky-600">10:00 AM</Text>
+              <Text className="text-xs font-black text-sky-800 uppercase">{nextAppt.day}</Text>
+              <Text className="text-[10px] font-bold text-sky-600">{nextAppt.time}</Text>
             </View>
-          </View>
+          </TouchableOpacity>
         </View>
-
-        {/* Radar des Pharmacies de Garde (صيدليات الحراسة) */}
-        <TouchableOpacity
-          activeOpacity={0.85}
-          onPress={() => router.push('/pharmacies-radar')}
-          style={{ backgroundColor: '#059669', borderRadius: 18, padding: 14, marginBottom: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', shadowColor: '#059669', shadowOpacity: 0.2, shadowRadius: 8, elevation: 3 }}
-        >
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <View style={{ width: 42, height: 42, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ fontSize: 22 }}>🏥</Text>
-            </View>
-            <View>
-              <Text style={{ fontSize: 13, fontWeight: '900', color: '#FFFFFF' }}>Radar des Pharmacies de Garde</Text>
-              <Text style={{ fontSize: 11, color: '#D1FAE5', fontWeight: '600', marginTop: 2 }}>
-                🌙 24h/24 • صيدليات الحراسة ومخزون الأدوية
-              </Text>
-            </View>
-          </View>
-          <View style={{ backgroundColor: 'rgba(255,255,255,0.25)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8 }}>
-            <Text style={{ fontSize: 11, fontWeight: '800', color: '#FFFFFF' }}>Explorer →</Text>
-          </View>
-        </TouchableOpacity>
 
         {/* Rappels de Médicaments / الأدوية اليومية */}
         <View className="mb-6">
@@ -174,7 +255,7 @@ export default function HomeScreen() {
       {/* Floating Action Button (+) en rose/rouge */}
       <TouchableOpacity
         activeOpacity={0.9}
-        onPress={() => router.push('/medical-record')}
+        onPress={() => router.push('/(tabs)/medical-record')}
         className="absolute right-5 bottom-5 w-13 h-13 rounded-full bg-rose-500 items-center justify-center shadow-lg shadow-rose-300"
       >
         <Text className="text-white text-2xl font-black mb-0.5">+</Text>

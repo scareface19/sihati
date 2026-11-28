@@ -11,7 +11,7 @@ import {
   ScrollView,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import api, { LOCAL_API_URL } from '../services/api';
+import { apiRequest, setAuthToken, setCurrentSession } from '../services/api';
 
 const WILAYAS = ['Sétif (19)', 'Alger (16)', 'Oran (31)', 'Constantine (25)', 'Batna (05)', 'Annaba (23)', 'Blida (09)'];
 const BLOOD_GROUPS = ['O+', 'A+', 'B+', 'AB+', 'O-', 'A-', 'B-', 'AB-'];
@@ -44,11 +44,15 @@ export default function RegisterScreen() {
         role: 'PATIENT',
       };
 
-      try {
-        await api.post('/auth/register', payload);
-      } catch (cloudErr) {
-        // Fallback vers le backend local si nécessaire
-        await api.post(LOCAL_API_URL + '/auth/register', payload);
+      const data = await apiRequest({
+        method: 'POST',
+        url: '/auth/register',
+        data: payload,
+      });
+
+      if (data?.accessToken) {
+        setAuthToken(data.accessToken);
+        setCurrentSession(data.user);
       }
 
       router.replace({

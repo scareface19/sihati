@@ -7,7 +7,7 @@ import {
   Alert,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import api, { LOCAL_API_URL } from '../services/api';
+import { apiRequest, setCurrentSession } from '../services/api';
 
 export default function PendingValidationScreen() {
   const router = useRouter();
@@ -17,15 +17,10 @@ export default function PendingValidationScreen() {
   const checkValidationStatus = async () => {
     setChecking(true);
     try {
-      // Vérifier le profil auprès du backend
-      let res;
-      try {
-        res = await api.get('/auth/me');
-      } catch (e) {
-        res = await api.get(LOCAL_API_URL + '/auth/me');
-      }
+      const data = await apiRequest({ method: 'GET', url: '/auth/me' });
 
-      if (res.data?.user?.isActive) {
+      if (data?.user?.isActive) {
+        setCurrentSession(data.user, data.profile);
         Alert.alert('Félicitations !', 'Votre compte a été validé par l’administrateur. Bienvenue sur Sihati !');
         router.replace('/(tabs)');
       } else {

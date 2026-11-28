@@ -11,7 +11,7 @@ import {
   ScrollView,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import api, { setAuthToken, LOCAL_API_URL, API_URL } from '../services/api';
+import { apiRequest, setAuthToken, setCurrentSession } from '../services/api';
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -32,23 +32,18 @@ export default function LoginScreen() {
 
     setLoading(true);
     try {
-      // Tentative vers le Cloud Render
-      let res;
-      try {
-        res = await api.post('/auth/login', {
+      const data = await apiRequest({
+        method: 'POST',
+        url: '/auth/login',
+        data: {
           phoneOrEmail: targetPhone.trim(),
           password: targetPass,
-        });
-      } catch (cloudErr) {
-        // Fallback vers le backend local si le cloud n'est pas joignable
-        res = await api.post(LOCAL_API_URL + '/auth/login', {
-          phoneOrEmail: targetPhone.trim(),
-          password: targetPass,
-        });
-      }
+        },
+      });
 
-      const { accessToken, user, status } = res.data;
+      const { accessToken, user, status } = data;
       setAuthToken(accessToken);
+      setCurrentSession(user);
 
       if (user?.isActive === false || status === 'PENDING_VALIDATION') {
         router.push({

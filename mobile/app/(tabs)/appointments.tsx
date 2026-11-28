@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
@@ -7,35 +7,217 @@ import {
   TextInput,
   Modal,
   Alert,
+  ActivityIndicator,
+  RefreshControl,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { apiRequest, getAuthToken } from '../../services/api';
+
+const FALLBACK_DOCTORS = [
+  {
+    id: 1,
+    name: 'Dr. Lyes Benmoussa',
+    specialty: 'Cardiologue',
+    specialtyAr: 'طبيب أمراض القلب',
+    location: 'Hydra, Alger',
+    fee: '3000 DA',
+    avatar: 'LB',
+    rating: '4.9 (128)',
+  },
+  {
+    id: 2,
+    name: 'Dr. Amel Belhadj',
+    specialty: 'Endocrinologue',
+    specialtyAr: 'طبيبة غدد صماء وسكري',
+    location: 'Sidi Mabrouk, Constantine',
+    fee: '2500 DA',
+    avatar: 'AB',
+    rating: '4.8 (94)',
+  },
+  {
+    id: 3,
+    name: 'Dr. Mohamed Ali',
+    specialty: 'Généraliste',
+    specialtyAr: 'طبيب عام',
+    location: 'Centre Ville, Sétif',
+    fee: '2000 DA',
+    avatar: 'MA',
+    rating: '4.9 (210)',
+  },
+];
 
 export default function DoctorsAppointmentScreen() {
   const [search, setSearch] = useState('');
   const [specialty, setSpecialty] = useState<'ALL' | 'Cardiologue' | 'Endocrinologue' | 'Généraliste'>('ALL');
-  const [wilaya, setWilaya] = useState('ALL');
+  const [doctors, setDoctors] = useState<any[]>(FALLBACK_DOCTORS);
+  const [myAppointments, setMyAppointments] = useState<any[]>([]);
+  const [refreshing, setRefreshing] = useState(false);
 
   // Booking modal state (Screens 9 & 10 PDF)
   const [bookingDoctor, setBookingDoctor] = useState<any | null>(null);
   const [selectedDay, setSelectedDay] = useState('DIM 29');
   const [selectedTime, setSelectedTime] = useState('09:00');
+  const [bookingLoading, setBookingLoading] = useState(false);
 
   const days = [
-    { day: 'SAM', num: '28' },
-    { day: 'DIM', num: '29' },
-    { day: 'LUN', num: '30' },
-    { day: 'MAR', num: '1' },
-    { day: 'MER', num: '2' },
+    { day: 'SAM', num: '28', offset: 1 },
+    { day: 'DIM', num: '29', offset: 2 },
+    { day: 'LUN', num: '30', offset: 3 },
+    { day: 'MAR', num: '1', offset: 4 },
+    { day: 'MER', num: '2', offset: 5 },
   ];
+
+  const loadData = useCallback(async () => {
+    try {
+      const docsRes = await apiRequest({ method: 'GET', url: '/doctors/search' }).catch(() => null);
+      if (Array.isArray(docsRes) && docsRes.length > 0) {
+        const mapped = docsRes.map((d: any) => {
+          const u = d.user || {};
+          const fullName = `Dr. ${u.firstName || ''} ${u.lastName || ''}`.trim();
+          const initials = `${u.firstName?.[0] || 'D'}${u.lastName?.[0] || 'R'}`.toUpperCase();
+          return {
+            id: d.id,
+            name: fullName || `Dr. #${d.id}`,
+            specialty: d.specialty || 'Généraliste',
+            specialtyAr: d.specialty || 'طبيب',
+            location: `${d.commune || ''}, ${d.wilaya || 'Sétif'}`.replace(/^,\s*/, ''),
+            fee: `${d.consultationFee || 2500} DA`,
+            avatar: initials,
+            rating: '4.9 (85)',
+          };
+        });
+        // Merge without duplicate IDs
+        const combined = [...mapped];
+        FALLBACK_DOCTORS.forEach((f) => {
+          if (!combined.some((c) => c.name === f.name)) {
+            combined.push(f);
+          }
+        });
+        setDoctors(combined);
+      }
+
+      if (getAuthToken()) {
+        const appts = await apiRequest({ method: 'GET', url: '/appointments/my-as-patient' }).catch(() => []);
+        if (Array.isArray(appts)) {
+          setMyAppointments(appts);
+        }
+      }
+    } catch {
+      // Keep fallback data
+    }
+  }, []);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await loadData();
+    setRefreshing(false);
+  };
+
+  const handleConfirmBooking = async () => {
+    if (!bookingDoctor) return;
+    setBookingLoading(true);
+    const docName = bookingDoctor.name;
+    try {
+      const dayObj = days.find((d) => `${d.day} ${d.num}` === selectedDay) || days[1];
+      const targetDate = new Date();
+      targetDate.setDate(targetDate.getDate() + dayObj.offset);
+      const [hh, mm] = selectedTime.split(':').map(Number);
+      targetDate.setHours(hh || 9, mm || 0, 0, 0);
+
+      if (getAuthToken()) {
+        await apiRequest({
+          method: 'POST',
+          url: '/appointments',
+          data: {
+            doctorId: bookingDoctor.id,
+            appointmentDate: targetDate.toISOString(),
+            reason: `Consultation ${bookingDoctor.specialty} via Mobile`,
+          },
+        });
+        await loadData();
+      } else {
+        setMyAppointments((prev) => [
+          {
+            id: Date.now(),
+            doctor: { user: { firstName: docName.replace('Dr. ', ''), lastName: '' }, specialty: bookingDoctor.specialty },
+            appointmentDate: targetDate.toISOString(),
+            status: 'PENDING',
+          },
+          ...prev,
+        ]);
+      }
+
+      setBookingDoctor(null);
+      Alert.alert(
+        'Rendez-vous Confirmé ✓',
+        `Votre demande de rendez-vous avec ${docName} pour le ${selectedDay} à ${selectedTime} a été enregistrée.`
+      );
+    } catch (err: any) {
+      Alert.alert('Erreur', err.response?.data?.message || 'Impossible de confirmer le rendez-vous.');
+    } finally {
+      setBookingLoading(false);
+    }
+  };
+
+  const filteredDoctors = doctors.filter((d) => {
+    const matchSpec =
+      specialty === 'ALL' || (d.specialty || '').toLowerCase().includes(specialty.toLowerCase());
+    const q = search.trim().toLowerCase();
+    const matchSearch =
+      !q ||
+      (d.name || '').toLowerCase().includes(q) ||
+      (d.location || '').toLowerCase().includes(q) ||
+      (d.specialty || '').toLowerCase().includes(q);
+    return matchSpec && matchSearch;
+  });
 
   return (
     <SafeAreaView className="flex-1 bg-slate-50">
-      <ScrollView className="px-4 py-3" showsVerticalScrollIndicator={false}>
+      <ScrollView
+        className="px-4 py-3"
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+      >
         {/* Titre (Screen 8 PDF) */}
         <View className="mb-3">
           <Text className="text-xl font-black text-slate-900">Recherche Docteur</Text>
           <Text className="text-xs text-slate-400">Trouver un médecin ou cabinet en Algérie</Text>
         </View>
+
+        {/* Mes Rendez-vous enregistrés */}
+        {myAppointments.length > 0 && (
+          <View className="mb-4">
+            <Text className="text-xs font-black text-slate-900 uppercase tracking-wider mb-2">
+              Mes Rendez-vous ({myAppointments.length})
+            </Text>
+            {myAppointments.slice(0, 3).map((appt: any) => {
+              const dt = new Date(appt.appointmentDate);
+              const dName = appt.doctor?.user
+                ? `Dr. ${appt.doctor.user.firstName} ${appt.doctor.user.lastName}`
+                : 'Praticien Sihati';
+              return (
+                <View
+                  key={appt.id}
+                  className="bg-sky-50 border border-sky-200 rounded-2xl p-3 mb-2 flex-row items-center justify-between"
+                >
+                  <View className="flex-1 pr-2">
+                    <Text className="text-xs font-black text-sky-900">{dName}</Text>
+                    <Text className="text-[10px] text-sky-700 mt-0.5">
+                      📅 {dt.toLocaleDateString('fr-FR')} à {dt.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+                    </Text>
+                  </View>
+                  <View className="bg-white px-2.5 py-1 rounded-lg border border-sky-200">
+                    <Text className="text-[10px] font-bold text-sky-700">{appt.status || 'CONFIRMÉ'}</Text>
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+        )}
 
         {/* Input Recherche */}
         <View className="bg-white border border-slate-200 rounded-xl px-3 py-2.5 mb-3 flex-row items-center gap-2">
@@ -43,7 +225,7 @@ export default function DoctorsAppointmentScreen() {
           <TextInput
             value={search}
             onChangeText={setSearch}
-            placeholder="Rechercher nom, cabinet..."
+            placeholder="Rechercher nom, cabinet, wilaya..."
             className="flex-1 text-xs text-slate-800"
           />
         </View>
@@ -55,16 +237,10 @@ export default function DoctorsAppointmentScreen() {
               key={spec}
               onPress={() => setSpecialty(spec)}
               className={`px-3 py-1.5 rounded-xl mr-2 ${
-                specialty === spec
-                  ? 'bg-sky-500'
-                  : 'bg-white border border-slate-200'
+                specialty === spec ? 'bg-sky-500' : 'bg-white border border-slate-200'
               }`}
             >
-              <Text
-                className={`text-xs font-bold ${
-                  specialty === spec ? 'text-white' : 'text-slate-600'
-                }`}
-              >
+              <Text className={`text-xs font-bold ${specialty === spec ? 'text-white' : 'text-slate-600'}`}>
                 {spec === 'ALL' ? 'Tous / الكل' : spec}
               </Text>
             </TouchableOpacity>
@@ -73,65 +249,29 @@ export default function DoctorsAppointmentScreen() {
 
         {/* Liste des Médecins */}
         <View className="space-y-3 mb-6">
-          {/* 1. Dr. Lyes Benmoussa */}
-          {(specialty === 'ALL' || specialty === 'Cardiologue') && (
+          {filteredDoctors.map((doc) => (
             <TouchableOpacity
+              key={doc.id}
               activeOpacity={0.85}
-              onPress={() =>
-                setBookingDoctor({
-                  name: 'Dr. Lyes Benmoussa',
-                  specialty: 'Cardiologue',
-                  location: 'Hydra, Alger',
-                  fee: '3000 DA',
-                  avatar: 'LB',
-                })
-              }
+              onPress={() => setBookingDoctor(doc)}
               className="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs flex-row justify-between items-center mb-3"
             >
               <View className="flex-row items-center gap-3 flex-1 pr-2">
                 <View className="w-12 h-12 rounded-2xl bg-sky-500 items-center justify-center">
-                  <Text className="text-white font-bold text-sm">LB</Text>
+                  <Text className="text-white font-bold text-sm">{doc.avatar}</Text>
                 </View>
                 <View className="flex-1">
-                  <Text className="text-xs font-black text-slate-900">Dr. Lyes Benmoussa</Text>
-                  <Text className="text-[11px] text-sky-600 font-bold mt-0.5">Cardiologue / طبيب أمراض القلب</Text>
-                  <Text className="text-[10px] text-slate-400 mt-0.5">📍 Hydra, Alger</Text>
-                  <Text className="text-[10px] text-amber-500 font-bold mt-1">★ 4.9 (128)</Text>
+                  <Text className="text-xs font-black text-slate-900">{doc.name}</Text>
+                  <Text className="text-[11px] text-sky-600 font-bold mt-0.5">
+                    {doc.specialty}
+                  </Text>
+                  <Text className="text-[10px] text-slate-400 mt-0.5">📍 {doc.location}</Text>
+                  <Text className="text-[10px] text-amber-500 font-bold mt-1">★ {doc.rating}</Text>
                 </View>
               </View>
-              <Text className="text-xs font-black text-emerald-600">3000 DA</Text>
+              <Text className="text-xs font-black text-emerald-600">{doc.fee}</Text>
             </TouchableOpacity>
-          )}
-
-          {/* 2. Dr. Amel Belhadj */}
-          {(specialty === 'ALL' || specialty === 'Endocrinologue') && (
-            <TouchableOpacity
-              activeOpacity={0.85}
-              onPress={() =>
-                setBookingDoctor({
-                  name: 'Dr. Amel Belhadj',
-                  specialty: 'Endocrinologue',
-                  location: 'Sidi Mabrouk, Constantine',
-                  fee: '2500 DA',
-                  avatar: 'AB',
-                })
-              }
-              className="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs flex-row justify-between items-center mb-3"
-            >
-              <View className="flex-row items-center gap-3 flex-1 pr-2">
-                <View className="w-12 h-12 rounded-2xl bg-purple-500 items-center justify-center">
-                  <Text className="text-white font-bold text-sm">AB</Text>
-                </View>
-                <View className="flex-1">
-                  <Text className="text-xs font-black text-slate-900">Dr. Amel Belhadj</Text>
-                  <Text className="text-[11px] text-purple-600 font-bold mt-0.5">Endocrinologue / طبيبة غدد صماء وسكري</Text>
-                  <Text className="text-[10px] text-slate-400 mt-0.5">📍 Sidi Mabrouk, Constantine</Text>
-                  <Text className="text-[10px] text-amber-500 font-bold mt-1">★ 4.8 (94)</Text>
-                </View>
-              </View>
-              <Text className="text-xs font-black text-emerald-600">2500 DA</Text>
-            </TouchableOpacity>
-          )}
+          ))}
         </View>
       </ScrollView>
 
@@ -177,23 +317,13 @@ export default function DoctorsAppointmentScreen() {
                     key={key}
                     onPress={() => setSelectedDay(key)}
                     className={`flex-1 py-2.5 rounded-xl items-center border ${
-                      isSelected
-                        ? 'bg-sky-500 border-sky-500'
-                        : 'bg-slate-50 border-slate-200'
+                      isSelected ? 'bg-sky-500 border-sky-500' : 'bg-slate-50 border-slate-200'
                     }`}
                   >
-                    <Text
-                      className={`text-[10px] font-bold ${
-                        isSelected ? 'text-white' : 'text-slate-600'
-                      }`}
-                    >
+                    <Text className={`text-[10px] font-bold ${isSelected ? 'text-white' : 'text-slate-600'}`}>
                       {d.day}
                     </Text>
-                    <Text
-                      className={`text-xs font-black mt-0.5 ${
-                        isSelected ? 'text-white' : 'text-slate-900'
-                      }`}
-                    >
+                    <Text className={`text-xs font-black mt-0.5 ${isSelected ? 'text-white' : 'text-slate-900'}`}>
                       {d.num}
                     </Text>
                   </TouchableOpacity>
@@ -206,48 +336,32 @@ export default function DoctorsAppointmentScreen() {
               2. CHOISIR L'HEURE / اختر التوقيت
             </Text>
             <View className="flex-row flex-wrap gap-2 mb-4">
-              {/* 09:00 */}
               <TouchableOpacity
                 onPress={() => setSelectedTime('09:00')}
                 className={`flex-1 py-2.5 rounded-xl items-center border ${
-                  selectedTime === '09:00'
-                    ? 'bg-emerald-500 border-emerald-500'
-                    : 'bg-slate-50 border-slate-200'
+                  selectedTime === '09:00' ? 'bg-emerald-500 border-emerald-500' : 'bg-slate-50 border-slate-200'
                 }`}
               >
-                <Text
-                  className={`text-xs font-bold ${
-                    selectedTime === '09:00' ? 'text-white' : 'text-slate-700'
-                  }`}
-                >
+                <Text className={`text-xs font-bold ${selectedTime === '09:00' ? 'text-white' : 'text-slate-700'}`}>
                   09:00
                 </Text>
               </TouchableOpacity>
 
-              {/* 10:30 (Plein) */}
               <View className="flex-1 py-2.5 rounded-xl items-center bg-slate-100 border border-slate-200 opacity-60">
                 <Text className="text-xs font-bold text-slate-400">10:30 (Plein)</Text>
               </View>
 
-              {/* 14:00 */}
               <TouchableOpacity
                 onPress={() => setSelectedTime('14:00')}
                 className={`flex-1 py-2.5 rounded-xl items-center border ${
-                  selectedTime === '14:00'
-                    ? 'bg-emerald-500 border-emerald-500'
-                    : 'bg-slate-50 border-slate-200'
+                  selectedTime === '14:00' ? 'bg-emerald-500 border-emerald-500' : 'bg-slate-50 border-slate-200'
                 }`}
               >
-                <Text
-                  className={`text-xs font-bold ${
-                    selectedTime === '14:00' ? 'text-white' : 'text-slate-700'
-                  }`}
-                >
+                <Text className={`text-xs font-bold ${selectedTime === '14:00' ? 'text-white' : 'text-slate-700'}`}>
                   14:00
                 </Text>
               </TouchableOpacity>
 
-              {/* 15:30 (Plein) */}
               <View className="flex-1 py-2.5 rounded-xl items-center bg-slate-100 border border-slate-200 opacity-60">
                 <Text className="text-xs font-bold text-slate-400">15:30 (Plein)</Text>
               </View>
@@ -256,17 +370,15 @@ export default function DoctorsAppointmentScreen() {
             {/* Bouton Demander le Rendez-vous */}
             <TouchableOpacity
               activeOpacity={0.85}
-              onPress={() => {
-                const doc = bookingDoctor?.name;
-                setBookingDoctor(null);
-                Alert.alert(
-                  'Rendez-vous Confirmé',
-                  `Votre demande de rendez-vous avec ${doc} pour le ${selectedDay} à ${selectedTime} a été transmise au cabinet.`
-                );
-              }}
+              onPress={handleConfirmBooking}
+              disabled={bookingLoading}
               className="w-full py-3.5 bg-sky-500 rounded-xl items-center mt-2"
             >
-              <Text className="text-white font-bold text-xs">Demander le Rendez-vous</Text>
+              {bookingLoading ? (
+                <ActivityIndicator color="#FFFFFF" />
+              ) : (
+                <Text className="text-white font-bold text-xs">Demander le Rendez-vous</Text>
+              )}
             </TouchableOpacity>
           </View>
         </View>
