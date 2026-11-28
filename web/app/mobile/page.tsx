@@ -175,8 +175,8 @@ export default function MobilePatientCompanionPage() {
       });
       const { user, accessToken, status } = res.data;
       if (accessToken) {
-        localStorage.setItem('token', accessToken);
-        localStorage.setItem('user', JSON.stringify(user));
+        localStorage.setItem('sihati_token', accessToken);
+        localStorage.setItem('sihati_user', JSON.stringify(user));
       }
       setActiveUser(user);
 
@@ -1628,7 +1628,7 @@ export default function MobilePatientCompanionPage() {
                     onClick={async () => {
                       const docName = bookingDoctor.name;
                       try {
-                        if (localStorage.getItem('token')) {
+                        if (localStorage.getItem('sihati_token')) {
                           await api.post('/appointments', {
                             doctorId: bookingDoctor.id || 1,
                             appointmentDate: new Date(Date.now() + 86400000).toISOString(),
@@ -1664,7 +1664,7 @@ export default function MobilePatientCompanionPage() {
                     <button
                       onClick={async () => {
                         try {
-                          if (localStorage.getItem('token')) {
+                          if (localStorage.getItem('sihati_token')) {
                             await api.post('/patients/me/documents', {
                               title: `Scan Rapide (${new Date().toLocaleDateString('fr-FR')})`,
                               documentType: 'REPORT',
@@ -1683,7 +1683,7 @@ export default function MobilePatientCompanionPage() {
                     <button
                       onClick={async () => {
                         try {
-                          if (localStorage.getItem('token')) {
+                          if (localStorage.getItem('sihati_token')) {
                             await api.post('/patients/me/documents', {
                               title: `Bilan & Analyses PDF (${new Date().toLocaleDateString('fr-FR')})`,
                               documentType: 'LAB_RESULT',

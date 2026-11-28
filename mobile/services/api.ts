@@ -1,8 +1,8 @@
 import axios, { AxiosRequestConfig } from 'axios';
 
 // Backend Production Render Cloud + Local Dev Fallback
-export const API_URL = 'https://sihati-backend-cv2q.onrender.com/api';
-export const LOCAL_API_URL = 'http://10.61.73.12:3005/api';
+export const API_URL = 'https://sihati-backend-cv2q.onrender.com';
+export const LOCAL_API_URL = 'http://10.61.73.12:3005';
 
 const api = axios.create({
   baseURL: API_URL,
