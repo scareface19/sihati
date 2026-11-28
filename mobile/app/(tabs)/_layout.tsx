@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { Text } from 'react-native';
+import { Text, View } from 'react-native';
 
 export default function TabLayout() {
   return (
@@ -13,53 +13,63 @@ export default function TabLayout() {
           backgroundColor: '#ffffff',
           borderTopColor: '#e2e8f0',
         },
-        tabBarActiveTintColor: '#059669',
+        tabBarActiveTintColor: '#0284c7',
         tabBarInactiveTintColor: '#94a3b8',
+        tabBarLabelStyle: {
+          fontSize: 11,
+          fontWeight: '700',
+        },
       }}
     >
+      {/* 1. Accueil */}
       <Tabs.Screen
         name="index"
         options={{
-          title: 'الرئيسية',
+          title: 'Accueil',
           tabBarIcon: ({ focused }) => (
             <Text style={{ fontSize: 20 }}>{focused ? '🏠' : '🏡'}</Text>
           ),
         }}
       />
+
+      {/* 2. Dossier Médical */}
       <Tabs.Screen
         name="medical-record"
         options={{
-          title: 'ملف صحي',
+          title: 'Dossier',
           tabBarIcon: ({ focused }) => (
             <Text style={{ fontSize: 20 }}>{focused ? '📂' : '📁'}</Text>
           ),
         }}
       />
+
+      {/* 3. Médecins & Rendez-vous */}
       <Tabs.Screen
         name="appointments"
         options={{
-          title: 'المواعيد',
+          title: 'Médecins',
           tabBarIcon: ({ focused }) => (
-            <Text style={{ fontSize: 20 }}>{focused ? '📅' : '📆'}</Text>
+            <Text style={{ fontSize: 20 }}>{focused ? '🔍' : '🔎'}</Text>
           ),
         }}
       />
-      <Tabs.Screen
-        name="medications"
-        options={{
-          title: 'الأدوية',
-          tabBarIcon: ({ focused }) => (
-            <Text style={{ fontSize: 20 }}>{focused ? '💊' : '💊'}</Text>
-          ),
-        }}
-      />
+
+      {/* 4. Profil */}
       <Tabs.Screen
         name="more"
         options={{
-          title: 'المزيد',
+          title: 'Profil',
           tabBarIcon: ({ focused }) => (
-            <Text style={{ fontSize: 20 }}>{focused ? '⚙️' : '⚙️'}</Text>
+            <Text style={{ fontSize: 20 }}>{focused ? '👤' : '👥'}</Text>
           ),
+        }}
+      />
+
+      {/* Hidden helper screens */}
+      <Tabs.Screen
+        name="medications"
+        options={{
+          href: null,
         }}
       />
     </Tabs>

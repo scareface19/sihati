@@ -6,7 +6,10 @@
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "build:apk": "eas build -p android --profile preview",
+    "build:android": "eas build -p android --profile production",
+    "build:ios": "eas build -p ios --profile production"
   },
   "dependencies": {
     "axios": "^1.6.8",
