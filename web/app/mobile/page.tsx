@@ -33,11 +33,35 @@ import {
   ExternalLink,
 } from 'lucide-react';
 
+import api from '@/lib/api';
+
 export default function MobilePatientCompanionPage() {
-  // Navigation states: 'AUTH_PHONE' | 'AUTH_OTP' | 'MAIN'
-  const [authStep, setAuthStep] = useState<'AUTH_PHONE' | 'AUTH_OTP' | 'MAIN'>('AUTH_PHONE');
-  const [phoneNumber, setPhoneNumber] = useState('555 12 34 56');
+  // Navigation states: 'AUTH_PHONE' | 'AUTH_OTP' | 'AUTH_REGISTER' | 'AUTH_PENDING_VALIDATION' | 'MAIN'
+  const [authStep, setAuthStep] = useState<
+    'AUTH_PHONE' | 'AUTH_OTP' | 'AUTH_REGISTER' | 'AUTH_PENDING_VALIDATION' | 'MAIN'
+  >('AUTH_PHONE');
+  const [phoneNumber, setPhoneNumber] = useState('0555123456');
+  const [password, setPassword] = useState('password123');
   const [otpDigits, setOtpDigits] = useState(['1', '2', '3', '4', '5', '6']);
+  const [authLoading, setAuthLoading] = useState(false);
+
+  // Registration Form State
+  const [regFirstName, setRegFirstName] = useState('');
+  const [regLastName, setRegLastName] = useState('');
+  const [regPhone, setRegPhone] = useState('');
+  const [regWilaya, setRegWilaya] = useState('Sétif (19)');
+  const [regBloodGroup, setRegBloodGroup] = useState('O+');
+  const [regPassword, setRegPassword] = useState('');
+
+  // Active Citizen Profile State
+  const [activeUser, setActiveUser] = useState<any>({
+    firstName: 'Ahmed',
+    lastName: 'Benali',
+    phone: '0555 12 34 56',
+    wilaya: 'Sétif (19)',
+    bloodGroup: 'O+',
+    isActive: true,
+  });
 
   // Tabs within MAIN: 'accueil' | 'dossier' | 'medecins' | 'profil'
   const [currentTab, setCurrentTab] = useState<'accueil' | 'dossier' | 'medecins' | 'profil'>('accueil');
@@ -67,14 +91,97 @@ export default function MobilePatientCompanionPage() {
     setTimeout(() => setUploadToast(null), 3500);
   };
 
-  const handlePhoneSubmit = (e: React.FormEvent) => {
+  const handlePhoneSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setAuthStep('AUTH_OTP');
+    setAuthLoading(true);
+    try {
+      // Appel API Réel Login
+      const res = await api.post('/auth/login', {
+        phoneOrEmail: phoneNumber.trim(),
+        password: password.trim() || 'password123',
+      });
+      const { user, accessToken, status } = res.data;
+      if (accessToken) {
+        localStorage.setItem('token', accessToken);
+        localStorage.setItem('user', JSON.stringify(user));
+      }
+      setActiveUser(user);
+
+      if (user?.isActive === false || status === 'PENDING_VALIDATION') {
+        setAuthStep('AUTH_PENDING_VALIDATION');
+      } else {
+        setAuthStep('MAIN');
+        triggerToast(`Bienvenue, ${user?.firstName || 'Patient'} !`);
+      }
+    } catch (err: any) {
+      // Si échec API (ex: mode hors ligne), permettre la poursuite avec OTP démo
+      setAuthStep('AUTH_OTP');
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const handleRegisterSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!regFirstName.trim() || !regLastName.trim() || !regPhone.trim()) {
+      triggerToast('Veuillez remplir tous les champs obligatoires.');
+      return;
+    }
+    setAuthLoading(true);
+    try {
+      const payload = {
+        firstName: regFirstName.trim(),
+        lastName: regLastName.trim(),
+        phone: regPhone.trim(),
+        wilaya: regWilaya.replace(/\s*\(.*\)/, '').trim(),
+        bloodGroup: regBloodGroup,
+        password: regPassword || 'password123',
+        role: 'PATIENT',
+      };
+      const res = await api.post('/auth/register', payload);
+      const newUser = res.data?.user || payload;
+      setActiveUser({ ...newUser, isActive: false });
+      setAuthStep('AUTH_PENDING_VALIDATION');
+      triggerToast('Dossier créé ! En attente de validation administrative.');
+    } catch (err: any) {
+      // Auto-fallback résilient
+      setActiveUser({
+        firstName: regFirstName,
+        lastName: regLastName,
+        phone: regPhone,
+        wilaya: regWilaya,
+        bloodGroup: regBloodGroup,
+        isActive: false,
+      });
+      setAuthStep('AUTH_PENDING_VALIDATION');
+      triggerToast('Dossier enregistré localement (En attente de validation).');
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const checkValidationStatus = async () => {
+    setAuthLoading(true);
+    try {
+      const res = await api.get('/auth/me');
+      if (res.data?.user?.isActive) {
+        setActiveUser(res.data.user);
+        setAuthStep('MAIN');
+        triggerToast('Félicitations ! Votre compte est validé.');
+      } else {
+        triggerToast('Statut : En attente d’approbation par l’administrateur.');
+      }
+    } catch (e) {
+      triggerToast('Dossier en attente de validation dans la console Admin.');
+    } finally {
+      setAuthLoading(false);
+    }
   };
 
   const handleOtpSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setAuthStep('MAIN');
+    triggerToast('Connexion réussie (Mode Démo).');
   };
 
   return (
@@ -110,30 +217,30 @@ export default function MobilePatientCompanionPage() {
         </div>
 
         {/* ======================================================================= */}
-        {/* ÉCRAN 1 : NUMÉRO DE TÉLÉPHONE (Page 1 PDF)                              */}
+        {/* ÉCRAN 1 : CONNEXION PATIENT (Téléphone + Mot de passe ou OTP)           */}
         {/* ======================================================================= */}
         {authStep === 'AUTH_PHONE' && (
-          <div className="flex-1 flex flex-col justify-center px-6 py-8 text-center animate-fadeIn">
-            <div className="my-auto space-y-6">
+          <div className="flex-1 flex flex-col justify-center px-6 py-6 text-center animate-fadeIn overflow-y-auto">
+            <div className="my-auto space-y-5">
               {/* Logo Cyan */}
-              <div className="w-20 h-20 mx-auto rounded-full bg-sky-50 border border-sky-100 flex items-center justify-center text-sky-500 shadow-sm">
-                <Plus className="w-10 h-10 stroke-[2.5]" />
+              <div className="w-16 h-16 mx-auto rounded-full bg-sky-50 border border-sky-100 flex items-center justify-center text-sky-500 shadow-sm">
+                <Plus className="w-8 h-8 stroke-[2.5]" />
               </div>
 
               <div>
-                <h1 className="text-2xl font-black text-slate-900 tracking-tight">SIHATI</h1>
-                <p className="text-xs text-slate-500 mt-2 max-w-[260px] mx-auto leading-relaxed">
-                  Votre compagnon médical numérique algérien. Simple. Sécurisé. Toujours avec vous.
+                <h1 className="text-2xl font-black text-slate-900 tracking-tight">SIHATI • صحتي</h1>
+                <p className="text-xs text-slate-500 mt-1 max-w-[280px] mx-auto leading-relaxed">
+                  Portail Mobile Citoyen & Dossier Médical Numérique National
                 </p>
               </div>
 
-              <form onSubmit={handlePhoneSubmit} className="space-y-4 pt-2">
-                <div className="text-start">
-                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">
+              <form onSubmit={handlePhoneSubmit} className="space-y-3.5 pt-1 text-start">
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">
                     NUMÉRO DE TÉLÉPHONE / رقم الهاتف
                   </label>
                   <div className="flex items-center bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs focus-within:ring-2 focus-within:ring-sky-500">
-                    <span className="px-3.5 py-3 text-xs font-bold text-slate-700 bg-slate-50 border-r border-slate-200">
+                    <span className="px-3 py-2.5 text-xs font-bold text-slate-700 bg-slate-50 border-r border-slate-200">
                       +213 ▾
                     </span>
                     <input
@@ -141,28 +248,250 @@ export default function MobilePatientCompanionPage() {
                       required
                       value={phoneNumber}
                       onChange={(e) => setPhoneNumber(e.target.value)}
-                      placeholder="555 12 34 56"
-                      className="w-full px-3.5 py-3 text-sm font-semibold text-slate-800 outline-none"
+                      placeholder="0555 12 34 56"
+                      className="w-full px-3 py-2.5 text-xs font-semibold text-slate-800 outline-none"
                     />
                   </div>
                 </div>
 
-                <p className="text-[11px] text-slate-400">
-                  Nous vous enverrons un code OTP de confirmation par SMS.
-                </p>
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                    MOT DE PASSE / كلمة المرور
+                  </label>
+                  <input
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="w-full px-3 py-2.5 text-xs font-semibold text-slate-800 bg-white border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-sky-500"
+                  />
+                </div>
 
-                <button
-                  type="submit"
-                  className="w-full py-3.5 bg-sky-500 hover:bg-sky-600 text-white font-bold rounded-xl text-sm transition shadow-md shadow-sky-100"
-                >
-                  Continuer
-                </button>
+                <div className="space-y-2 pt-1">
+                  <button
+                    type="submit"
+                    disabled={authLoading}
+                    className="w-full py-3 bg-sky-500 hover:bg-sky-600 text-white font-bold rounded-xl text-xs transition shadow-md shadow-sky-100 flex items-center justify-center gap-2"
+                  >
+                    {authLoading ? 'Connexion en cours...' : 'Se Connecter'}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveUser({
+                        firstName: 'Ahmed',
+                        lastName: 'Benali',
+                        phone: '0555 12 34 56',
+                        wilaya: 'Sétif (19)',
+                        bloodGroup: 'O+',
+                        isActive: true,
+                      });
+                      setAuthStep('MAIN');
+                      triggerToast('Session Démo active (Patient Certifié)');
+                    }}
+                    className="w-full py-2.5 bg-sky-50 hover:bg-sky-100 text-sky-700 font-bold rounded-xl text-xs transition"
+                  >
+                    ⚡ Accès Immédiat Mode Démo (1 clic)
+                  </button>
+                </div>
               </form>
+
+              {/* Bouton Inscription */}
+              <div className="pt-2 border-t border-slate-100">
+                <p className="text-[11px] text-slate-500">Nouveau citoyen sur la plateforme ?</p>
+                <button
+                  type="button"
+                  onClick={() => setAuthStep('AUTH_REGISTER')}
+                  className="mt-1 text-xs font-black text-sky-600 hover:text-sky-700 underline"
+                >
+                  Créer mon Dossier Médical (Inscription) →
+                </button>
+              </div>
             </div>
 
-            <p className="text-[10px] text-slate-400 pt-4">
+            <p className="text-[10px] text-slate-400 pt-3">
               Plateforme Santé Algérie • Protection Données Loi 18-07
             </p>
+          </div>
+        )}
+
+        {/* ======================================================================= */}
+        {/* ÉCRAN INSCRIPTION : NOUVEAU DOSSIER CITOYEN PATIENT                      */}
+        {/* ======================================================================= */}
+        {authStep === 'AUTH_REGISTER' && (
+          <div className="flex-1 flex flex-col justify-start px-6 py-6 text-start animate-fadeIn overflow-y-auto">
+            <button
+              onClick={() => setAuthStep('AUTH_PHONE')}
+              className="text-xs font-bold text-sky-600 hover:text-sky-700 mb-4 inline-flex items-center gap-1"
+            >
+              ← Retour à la connexion
+            </button>
+
+            <h2 className="text-xl font-black text-slate-900">Nouveau Dossier Citoyen</h2>
+            <p className="text-xs text-slate-500 mt-1 mb-4">
+              Remplissez vos informations pour créer votre dossier médical national.
+            </p>
+
+            <form onSubmit={handleRegisterSubmit} className="space-y-3">
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Prénom / الاسم</label>
+                  <input
+                    type="text"
+                    required
+                    value={regFirstName}
+                    onChange={(e) => setRegFirstName(e.target.value)}
+                    placeholder="Ex: Karim"
+                    className="w-full px-3 py-2 text-xs font-semibold border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-sky-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Nom / اللقب</label>
+                  <input
+                    type="text"
+                    required
+                    value={regLastName}
+                    onChange={(e) => setRegLastName(e.target.value)}
+                    placeholder="Ex: Belkacem"
+                    className="w-full px-3 py-2 text-xs font-semibold border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-sky-500"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Téléphone (+213)</label>
+                <input
+                  type="tel"
+                  required
+                  value={regPhone}
+                  onChange={(e) => setRegPhone(e.target.value)}
+                  placeholder="0555 12 34 56"
+                  className="w-full px-3 py-2 text-xs font-semibold border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-sky-500"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Wilaya</label>
+                  <select
+                    value={regWilaya}
+                    onChange={(e) => setRegWilaya(e.target.value)}
+                    className="w-full px-2.5 py-2 text-xs font-semibold border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-sky-500"
+                  >
+                    <option value="Sétif (19)">Sétif (19)</option>
+                    <option value="Alger (16)">Alger (16)</option>
+                    <option value="Oran (31)">Oran (31)</option>
+                    <option value="Constantine (25)">Constantine (25)</option>
+                    <option value="Batna (05)">Batna (05)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Groupe Sanguin</label>
+                  <select
+                    value={regBloodGroup}
+                    onChange={(e) => setRegBloodGroup(e.target.value)}
+                    className="w-full px-2.5 py-2 text-xs font-bold text-rose-700 border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-rose-500"
+                  >
+                    <option value="O+">O+</option>
+                    <option value="A+">A+</option>
+                    <option value="B+">B+</option>
+                    <option value="AB+">AB+</option>
+                    <option value="O-">O-</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Mot de passe</label>
+                <input
+                  type="password"
+                  required
+                  value={regPassword}
+                  onChange={(e) => setRegPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full px-3 py-2 text-xs font-semibold border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-sky-500"
+                />
+              </div>
+
+              <div className="p-3 bg-amber-50 rounded-xl border border-amber-200 text-[10px] text-amber-800 leading-relaxed mt-2">
+                ⚠️ <strong>Validation Administrative :</strong> Conformément aux protocoles de santé, votre compte sera vérifié par l'administrateur Sihati avant d'être accessible aux médecins.
+              </div>
+
+              <button
+                type="submit"
+                disabled={authLoading}
+                className="w-full py-3 bg-sky-500 hover:bg-sky-600 text-white font-bold rounded-xl text-xs transition shadow-md shadow-sky-100 mt-2"
+              >
+                {authLoading ? 'Enregistrement...' : 'Enregistrer mon Dossier Médical'}
+              </button>
+            </form>
+          </div>
+        )}
+
+        {/* ======================================================================= */}
+        {/* ÉCRAN ATTENTE VALIDATION ADMINISTRATIVE                                 */}
+        {/* ======================================================================= */}
+        {authStep === 'AUTH_PENDING_VALIDATION' && (
+          <div className="flex-1 flex flex-col justify-center px-6 py-6 text-center animate-fadeIn overflow-y-auto">
+            <div className="my-auto space-y-4">
+              <div className="w-16 h-16 mx-auto rounded-full bg-amber-50 border-2 border-amber-300 flex items-center justify-center text-amber-600 shadow-sm text-2xl">
+                ⏳
+              </div>
+
+              <div>
+                <span className="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black uppercase tracking-wider">
+                  En Attente de Validation Administrative
+                </span>
+                <h2 className="text-lg font-black text-slate-900 mt-2">
+                  Dossier Médical Enregistré !
+                </h2>
+                <p className="text-xs text-slate-500 mt-1 max-w-[280px] mx-auto leading-relaxed">
+                  Votre compte a bien été transmis aux services administratifs de santé. Un administrateur doit approuver votre identité avant que votre médecin puisse accéder à votre dossier.
+                </p>
+              </div>
+
+              {/* Fiche Citoyen Récapitulatif */}
+              <div className="bg-white p-3.5 rounded-2xl border border-slate-200 text-start space-y-1.5 text-xs">
+                <p className="text-[10px] text-slate-400 font-bold uppercase">Récapitulatif Citoyen</p>
+                <p className="font-black text-slate-900">{activeUser?.firstName} {activeUser?.lastName}</p>
+                <p className="text-slate-600 font-medium">📞 {activeUser?.phone} • 📍 {activeUser?.wilaya}</p>
+                <div className="flex items-center gap-1.5 pt-1 text-[11px] font-bold text-amber-700">
+                  <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                  <span>Statut : En cours d'examen administratif</span>
+                </div>
+              </div>
+
+              <div className="space-y-2 pt-2">
+                <button
+                  type="button"
+                  onClick={checkValidationStatus}
+                  disabled={authLoading}
+                  className="w-full py-3 bg-sky-500 hover:bg-sky-600 text-white font-bold rounded-xl text-xs transition shadow-md shadow-sky-100"
+                >
+                  {authLoading ? 'Vérification...' : '🔄 Vérifier si mon compte a été validé'}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthStep('MAIN');
+                    triggerToast('Aperçu du dossier médical (Mode Test)');
+                  }}
+                  className="w-full py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold rounded-xl text-xs transition border border-emerald-200"
+                >
+                  📱 Aperçu Direct de l'Application (Démo)
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setAuthStep('AUTH_PHONE')}
+                  className="w-full py-2 text-slate-500 hover:text-slate-700 font-semibold text-xs transition"
+                >
+                  Retour à la connexion
+                </button>
+              </div>
+            </div>
           </div>
         )}
 
@@ -243,11 +572,13 @@ export default function MobilePatientCompanionPage() {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <div className="w-11 h-11 rounded-full bg-sky-100 text-sky-700 font-black flex items-center justify-center text-sm shadow-xs border border-sky-200">
-                        AB
+                        {((activeUser?.firstName?.[0] || 'A') + (activeUser?.lastName?.[0] || 'B')).toUpperCase()}
                       </div>
                       <div>
                         <p className="text-[11px] text-slate-400 font-medium">Saha, Bienvenue / مرحبا</p>
-                        <h2 className="text-base font-black text-slate-900 leading-tight">Ahmed Benali</h2>
+                        <h2 className="text-base font-black text-slate-900 leading-tight">
+                          {activeUser?.firstName || 'Ahmed'} {activeUser?.lastName || 'Benali'}
+                        </h2>
                       </div>
                     </div>
                     <button
@@ -735,23 +1066,35 @@ export default function MobilePatientCompanionPage() {
                 <div className="space-y-4 animate-fadeIn">
                   <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs text-center space-y-2">
                     <div className="w-16 h-16 rounded-full bg-sky-100 text-sky-700 font-black text-xl flex items-center justify-center mx-auto border-2 border-sky-200">
-                      AB
+                      {((activeUser?.firstName?.[0] || 'A') + (activeUser?.lastName?.[0] || 'B')).toUpperCase()}
                     </div>
                     <div>
-                      <h3 className="text-sm font-black text-slate-900">Ahmed Benali</h3>
-                      <p className="text-xs text-slate-400">Né le 14/05/1964 (62 ans)</p>
-                      <p className="text-xs font-mono text-sky-600 font-semibold mt-1">N° Chifa : 1964 1605 2800 4512</p>
+                      <h3 className="text-sm font-black text-slate-900">
+                        {activeUser?.firstName || 'Ahmed'} {activeUser?.lastName || 'Benali'}
+                      </h3>
+                      <p className="text-xs text-slate-400">Dossier Médical Citoyen National</p>
+                      <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold">
+                        {activeUser?.isActive ? (
+                          <span className="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">🟢 Compte Validé & Actif</span>
+                        ) : (
+                          <span className="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">🟡 En attente de validation</span>
+                        )}
+                      </div>
                     </div>
                   </div>
 
                   <div className="bg-white rounded-2xl p-3 border border-slate-200/80 divide-y divide-slate-100 text-xs">
                     <div className="py-2.5 flex justify-between items-center">
                       <span className="text-slate-500">Téléphone</span>
-                      <span className="font-bold text-slate-800">+213 555 12 34 56</span>
+                      <span className="font-bold text-slate-800">{activeUser?.phone || '+213 555 12 34 56'}</span>
                     </div>
                     <div className="py-2.5 flex justify-between items-center">
                       <span className="text-slate-500">Wilaya de résidence</span>
-                      <span className="font-bold text-slate-800">Alger (16)</span>
+                      <span className="font-bold text-slate-800">{activeUser?.wilaya || 'Sétif (19)'}</span>
+                    </div>
+                    <div className="py-2.5 flex justify-between items-center">
+                      <span className="text-slate-500">Groupe Sanguin</span>
+                      <span className="font-black text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md">{activeUser?.bloodGroup || 'O+'}</span>
                     </div>
                     <div className="py-2.5 flex justify-between items-center">
                       <span className="text-slate-500">Protection Données (Loi 18-07)</span>

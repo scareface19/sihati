@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { setAuthToken } from '../../services/api';
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -87,7 +88,10 @@ export default function ProfileScreen() {
                 {
                   text: 'Déconnexion',
                   style: 'destructive',
-                  onPress: () => Alert.alert('Session fermée', 'Vous avez été déconnecté.'),
+                  onPress: () => {
+                    setAuthToken(null);
+                    router.replace('/login');
+                  },
                 },
               ]
             )

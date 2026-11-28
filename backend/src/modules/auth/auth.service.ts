@@ -36,6 +36,7 @@ export class AuthService {
     const salt = await bcrypt.genSalt(10);
     const passwordHash = await bcrypt.hash(dto.password, salt);
 
+    const isPatient = (dto.role || UserRole.PATIENT) === UserRole.PATIENT;
     const user = this.userRepo.create({
       phone: dto.phone,
       email: dto.email || null,
@@ -43,6 +44,7 @@ export class AuthService {
       firstName: dto.firstName,
       lastName: dto.lastName,
       role: dto.role || UserRole.PATIENT,
+      isActive: isPatient ? false : true, // Patients require Admin approval
     });
     await this.userRepo.save(user);
 
@@ -247,6 +249,7 @@ export class AuthService {
         firstName: user.firstName,
         lastName: user.lastName,
         role: user.role,
+        isActive: user.isActive,
       },
       profile,
     };
@@ -268,7 +271,9 @@ export class AuthService {
         firstName: user.firstName,
         lastName: user.lastName,
         role: user.role,
+        isActive: user.isActive,
       },
+      status: user.isActive ? 'ACTIVE' : 'PENDING_VALIDATION',
     };
   }
 

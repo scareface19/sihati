@@ -11,6 +11,9 @@ export default function RootLayout() {
           contentStyle: { backgroundColor: '#f8fafc' },
         }}
       >
+        <Stack.Screen name="login" options={{ headerShown: false }} />
+        <Stack.Screen name="register" options={{ headerShown: false }} />
+        <Stack.Screen name="pending-validation" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen
           name="dossier-cardiologie"

@@ -39,10 +39,12 @@ export class PatientsService {
   }
 
   async getAllPatients() {
-    return this.patientRepo.find({
+    const patients = await this.patientRepo.find({
       relations: ['user', 'emergencyContacts'],
       order: { id: 'ASC' },
     });
+    // Filter: Doctors only see active, admin-validated patient accounts
+    return patients.filter((p) => p.user && p.user.isActive !== false);
   }
 
   async getPatientById(patientId: number) {
