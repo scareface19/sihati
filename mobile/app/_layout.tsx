@@ -13,6 +13,12 @@ export default function RootLayout() {
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen
+          name="dossier-cardiologie"
+          options={{
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen
           name="emergency-sos"
           options={{
             presentation: 'modal',

@@ -1,182 +1,186 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   View,
   Text,
   ScrollView,
   TouchableOpacity,
+  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-
-const SPECIALTIES = [
-  { name: 'الطب العام', icon: '🩺', count: 3 },
-  { name: 'أمراض القلب', icon: '❤️', count: 1 },
-  { name: 'السكري والغدد', icon: '🩸', count: 0 },
-  { name: 'أمراض الصدر', icon: '🫁', count: 0 },
-  { name: 'أمراض الكلى', icon: '💧', count: 0 },
-  { name: 'الجهاز الهضمي', icon: '🔬', count: 0 },
-  { name: 'الأمراض الجلدية', icon: '🧴', count: 1 },
-  { name: 'طب الأطفال', icon: '👶', count: 0 },
-  { name: 'النساء والتوليد', icon: '🤰', count: 0 },
-  { name: 'طب الأعصاب', icon: '🧠', count: 0 },
-  { name: 'العظام والمفاصل', icon: '🦴', count: 0 },
-  { name: 'طب العيون', icon: '👁️', count: 0 },
-  { name: 'الأنف والأذن والحنجرة', icon: '👂', count: 0 },
-  { name: 'طب الأسنان', icon: '🦷', count: 2 },
-  { name: 'الأورام', icon: '🎗️', count: 0 },
-];
+import { useRouter } from 'expo-router';
 
 export default function MedicalRecordScreen() {
-  const [activeTab, setActiveTab] = useState<'profile' | 'specialties' | 'documents'>('profile');
+  const router = useRouter();
 
   return (
     <SafeAreaView className="flex-1 bg-slate-50">
-      <View className="px-4 py-3 bg-white border-b border-slate-200">
-        <Text className="text-xl font-black text-slate-900">الملف الصحي الموحد</Text>
-        <Text className="text-xs text-slate-400">جميع معلوماتك الصحية في مكان واحد وآمن</Text>
-
-        {/* Tab Selector */}
-        <View className="flex-row mt-3 bg-slate-100 p-1 rounded-xl">
-          <TouchableOpacity
-            onPress={() => setActiveTab('profile')}
-            className={`flex-1 py-2 rounded-lg items-center ${
-              activeTab === 'profile' ? 'bg-white shadow-sm' : ''
-            }`}
-          >
-            <Text
-              className={`text-xs font-bold ${
-                activeTab === 'profile' ? 'text-emerald-700' : 'text-slate-500'
-              }`}
-            >
-              البيانات الحيوية
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => setActiveTab('specialties')}
-            className={`flex-1 py-2 rounded-lg items-center ${
-              activeTab === 'specialties' ? 'bg-white shadow-sm' : ''
-            }`}
-          >
-            <Text
-              className={`text-xs font-bold ${
-                activeTab === 'specialties' ? 'text-emerald-700' : 'text-slate-500'
-              }`}
-            >
-              التخصصات الـ 15
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => setActiveTab('documents')}
-            className={`flex-1 py-2 rounded-lg items-center ${
-              activeTab === 'documents' ? 'bg-white shadow-sm' : ''
-            }`}
-          >
-            <Text
-              className={`text-xs font-bold ${
-                activeTab === 'documents' ? 'text-emerald-700' : 'text-slate-500'
-              }`}
-            >
-              التحاليل والأشعة
-            </Text>
-          </TouchableOpacity>
+      <ScrollView className="px-4 py-3" showsVerticalScrollIndicator={false}>
+        {/* Titre */}
+        <View className="mb-4">
+          <Text className="text-xl font-black text-slate-900">Dossier Médical</Text>
+          <Text className="text-xs text-slate-400">Organisé par spécialité médicale</Text>
         </View>
-      </View>
 
-      <ScrollView className="flex-1 px-4 py-4" showsVerticalScrollIndicator={false}>
-        {activeTab === 'profile' && (
-          <View className="space-y-4">
-            {/* Card Vital Stats */}
-            <View className="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm">
-              <Text className="text-xs font-bold text-slate-400 mb-3 uppercase tracking-wider">
-                القياسات الحيوية الأساسية
-              </Text>
-              <View className="flex-row justify-around text-center">
-                <View>
-                  <Text className="text-2xl font-black text-red-600">O+</Text>
-                  <Text className="text-xs text-slate-500 mt-1">فصيلة الدم</Text>
-                </View>
-                <View className="w-[1px] bg-slate-100" />
-                <View>
-                  <Text className="text-2xl font-black text-slate-800">175</Text>
-                  <Text className="text-xs text-slate-500 mt-1">الطول (سم)</Text>
-                </View>
-                <View className="w-[1px] bg-slate-100" />
-                <View>
-                  <Text className="text-2xl font-black text-slate-800">72</Text>
-                  <Text className="text-xs text-slate-500 mt-1">الوزن (كغ)</Text>
-                </View>
-              </View>
+        {/* Fiche d'Urgence Rapide */}
+        <View className="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3.5 mb-5 space-y-2">
+          <View className="flex-row items-center gap-1.5 mb-1">
+            <Text className="text-rose-600 font-bold text-sm">+</Text>
+            <Text className="text-xs font-black text-rose-600">Fiche d'Urgence Rapide</Text>
+          </View>
+
+          <View className="flex-row justify-between pt-1 border-t border-emerald-100">
+            <View className="flex-1">
+              <Text className="text-[10px] text-slate-400">Groupe Sanguin</Text>
+              <Text className="text-xs font-black text-slate-900">O +</Text>
             </View>
-
-            {/* Allergies Warning */}
-            <View className="bg-red-50 p-5 rounded-3xl border border-red-200">
-              <View className="flex-row items-center gap-2 mb-2">
-                <Text className="text-lg">⚠️</Text>
-                <Text className="text-sm font-black text-red-800">الحساسية المسجلة (Allergies)</Text>
-              </View>
-              <Text className="text-xs text-red-700 font-semibold mb-1">• حساسية البنسلين (شديدة)</Text>
-              <Text className="text-xs text-red-700 font-semibold mb-1">• حساسية المكسرات (شديدة)</Text>
-              <Text className="text-xs text-red-700 font-semibold">• حساسية الغبار (متوسطة)</Text>
-            </View>
-
-            {/* Chronic Diseases */}
-            <View className="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm">
-              <View className="flex-row items-center gap-2 mb-2">
-                <Text className="text-lg">🩺</Text>
-                <Text className="text-sm font-black text-slate-900">الأمراض المزمنة</Text>
-              </View>
-              <Text className="text-xs text-slate-700 font-medium leading-relaxed">
-                • ارتفاع ضغط الدم الشرياني (تحت المراقبة والمتابعة بانتظام)
-              </Text>
+            <View className="flex-1">
+              <Text className="text-[10px] text-slate-400">Allergies Critiques</Text>
+              <Text className="text-xs font-bold text-rose-700">Pénicilline</Text>
             </View>
           </View>
-        )}
 
-        {activeTab === 'specialties' && (
-          <View className="space-y-3 mb-6">
-            <Text className="text-xs text-slate-400 font-bold mb-1">
-              اختر التخصص لمشاهدة الاستشارات والوصفات الخاصة به :
+          <View className="pt-1 border-t border-emerald-100">
+            <Text className="text-[10px] text-slate-400">Maladie Chronique</Text>
+            <Text className="text-[11px] font-semibold text-slate-800">
+              Hypertension Artérielle, Diabète Type 2
             </Text>
-            {SPECIALTIES.map((spec, i) => (
-              <TouchableOpacity
-                key={i}
-                className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex-row items-center justify-between"
-              >
-                <View className="flex-row items-center gap-3">
-                  <Text className="text-2xl">{spec.icon}</Text>
-                  <View>
-                    <Text className="text-sm font-bold text-slate-900">{spec.name}</Text>
-                    <Text className="text-xs text-slate-400">{spec.count} استشارات سابقة</Text>
-                  </View>
-                </View>
-                <Text className="text-slate-300 font-bold text-base">→</Text>
-              </TouchableOpacity>
-            ))}
           </View>
-        )}
+        </View>
 
-        {activeTab === 'documents' && (
-          <View className="space-y-3 mb-6">
-            <TouchableOpacity className="border-2 border-dashed border-emerald-400 bg-emerald-50/50 p-6 rounded-3xl items-center justify-center">
-              <Text className="text-3xl mb-1">📷</Text>
-              <Text className="text-sm font-bold text-emerald-800">إضافة نتيجة تحليل أو صورة أشعة</Text>
-              <Text className="text-xs text-emerald-600 mt-0.5">التقط صورة بالهاتف أو ارفع ملف PDF</Text>
+        {/* Section Dossiers Médicaux / المجلدات الطبية */}
+        <View className="mb-4">
+          <Text className="text-xs font-black text-slate-900 uppercase tracking-wider mb-3">
+            Dossiers Médicaux / المجلدات الطبية
+          </Text>
+
+          {/* Grille 2 Colonnes */}
+          <View className="flex-row flex-wrap justify-between gap-y-3">
+            {/* 1. Cardiologie (Cliquable -> Ouvre Sous-Dossier Screen 6) */}
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() => router.push('/dossier-cardiologie')}
+              className="w-[48%] bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs items-center"
+            >
+              <View className="w-11 h-11 rounded-2xl bg-rose-50 items-center justify-center mb-2">
+                <Text className="text-xl">❤️</Text>
+              </View>
+              <Text className="text-xs font-bold text-slate-900">Cardiologie</Text>
+              <Text className="text-[10px] text-slate-400">أمراض القلب</Text>
+              <View className="bg-slate-100 px-2 py-0.5 rounded-full mt-2">
+                <Text className="text-[10px] font-bold text-slate-600">3 documents</Text>
+              </View>
             </TouchableOpacity>
 
-            <View className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex-row items-center justify-between">
-              <View className="flex-row items-center gap-3">
-                <Text className="text-2xl">🧪</Text>
-                <View>
-                  <Text className="text-sm font-bold text-slate-900">تحليل الدم الشامل (NFS)</Text>
-                  <Text className="text-xs text-slate-400">مخبر البركة، سطيف • 10 ماي 2024</Text>
-                </View>
+            {/* 2. Endocrinologie */}
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() => Alert.alert('Endocrinologie', '1 document archivé (Dernier bilan HBA1c).')}
+              className="w-[48%] bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs items-center"
+            >
+              <View className="w-11 h-11 rounded-2xl bg-red-50 items-center justify-center mb-2">
+                <Text className="text-xl">🩸</Text>
               </View>
-              <Text className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg">
-                عرض PDF
-              </Text>
-            </View>
+              <Text className="text-xs font-bold text-slate-900">Endocrinologie</Text>
+              <Text className="text-[10px] text-slate-400">الغدد والسكري</Text>
+              <View className="bg-slate-100 px-2 py-0.5 rounded-full mt-2">
+                <Text className="text-[10px] font-bold text-slate-600">1 document</Text>
+              </View>
+            </TouchableOpacity>
+
+            {/* 3. Pneumologie */}
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() => Alert.alert('Pneumologie', '1 document archivé (Radio Thoracique).')}
+              className="w-[48%] bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs items-center"
+            >
+              <View className="w-11 h-11 rounded-2xl bg-sky-50 items-center justify-center mb-2">
+                <Text className="text-xl">🫁</Text>
+              </View>
+              <Text className="text-xs font-bold text-slate-900">Pneumologie</Text>
+              <Text className="text-[10px] text-slate-400">الأمراض الصدرية</Text>
+              <View className="bg-slate-100 px-2 py-0.5 rounded-full mt-2">
+                <Text className="text-[10px] font-bold text-slate-600">1 document</Text>
+              </View>
+            </TouchableOpacity>
+
+            {/* 4. Médecine Générale */}
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() => Alert.alert('Médecine Générale', 'Aucun document pour le moment.')}
+              className="w-[48%] bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs items-center"
+            >
+              <View className="w-11 h-11 rounded-2xl bg-teal-50 items-center justify-center mb-2">
+                <Text className="text-xl">🩺</Text>
+              </View>
+              <Text className="text-xs font-bold text-slate-900">Médecine Générale</Text>
+              <Text className="text-[10px] text-slate-400">طب عام</Text>
+              <Text className="text-[10px] text-slate-400 mt-2">0 documents</Text>
+            </TouchableOpacity>
+
+            {/* 5. Ophtalmologie */}
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() => Alert.alert('Ophtalmologie', 'Aucun document pour le moment.')}
+              className="w-[48%] bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs items-center"
+            >
+              <View className="w-11 h-11 rounded-2xl bg-amber-50 items-center justify-center mb-2">
+                <Text className="text-xl">👁️</Text>
+              </View>
+              <Text className="text-xs font-bold text-slate-900">Ophtalmologie</Text>
+              <Text className="text-[10px] text-slate-400">طب العيون</Text>
+              <Text className="text-[10px] text-slate-400 mt-2">0 documents</Text>
+            </TouchableOpacity>
+
+            {/* 6. Laboratoire / Analyses */}
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() => Alert.alert('Laboratoire', 'Aucun document pour le moment.')}
+              className="w-[48%] bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs items-center"
+            >
+              <View className="w-11 h-11 rounded-2xl bg-indigo-50 items-center justify-center mb-2">
+                <Text className="text-xl">🔬</Text>
+              </View>
+              <Text className="text-xs font-bold text-slate-900">Laboratoire / Analyses</Text>
+              <Text className="text-[10px] text-slate-400">التحاليل الطبية</Text>
+              <Text className="text-[10px] text-slate-400 mt-2">0 documents</Text>
+            </TouchableOpacity>
           </View>
-        )}
+        </View>
+
+        {/* Zone Pointillée : Ajouter un Document Médical */}
+        <TouchableOpacity
+          activeOpacity={0.8}
+          onPress={() =>
+            Alert.alert(
+              'Ajouter un document',
+              'Choisissez le mode d’importation :',
+              [
+                { text: 'Annuler', style: 'cancel' },
+                { text: '📷 Scanner avec l’appareil photo', onPress: () => Alert.alert('Succès', 'Document numérisé avec succès.') },
+                { text: '📁 Importer un fichier PDF/Image', onPress: () => Alert.alert('Succès', 'Document importé avec succès.') },
+              ]
+            )
+          }
+          className="border-2 border-dashed border-slate-300 rounded-2xl p-5 items-center mb-6 bg-slate-50/50"
+        >
+          <Text className="text-2xl mb-1">☁️</Text>
+          <Text className="text-xs font-bold text-slate-800">Ajouter un document médical</Text>
+          <Text className="text-[10px] text-slate-400 mt-0.5">
+            Scanner ordonnance, analyse, radio (PDF, Image)
+          </Text>
+        </TouchableOpacity>
       </ScrollView>
+
+      {/* FAB (+) */}
+      <TouchableOpacity
+        activeOpacity={0.9}
+        onPress={() =>
+          Alert.alert('Nouveau Document', 'Numérisation rapide activée.')
+        }
+        className="absolute right-5 bottom-5 w-13 h-13 rounded-full bg-rose-500 items-center justify-center shadow-lg shadow-rose-300"
+      >
+        <Text className="text-white text-2xl font-black mb-0.5">+</Text>
+      </TouchableOpacity>
     </SafeAreaView>
   );
 }

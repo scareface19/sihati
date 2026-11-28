@@ -1,97 +1,101 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   View,
   Text,
   ScrollView,
   TouchableOpacity,
+  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 
-export default function MoreScreen() {
-  const [waterGlasses, setWaterGlasses] = useState(5);
-
-  const familyMembers = [
-    { name: 'محمد أمين (أنت)', age: '28 سنة', relation: 'رب الأسرة', icon: '👨' },
-    { name: 'فاطمة (الزوجة)', age: '26 سنة', relation: 'أم', icon: '👩' },
-    { name: 'يوسف', age: '4 سنوات', relation: 'ابن • تلقيحات', icon: '👦' },
-    { name: 'مريم', age: '1 سنة', relation: 'ابنة • رضيعة', icon: '👧' },
-  ];
+export default function ProfileScreen() {
+  const router = useRouter();
 
   return (
     <SafeAreaView className="flex-1 bg-slate-50">
-      <View className="px-4 py-3 bg-white border-b border-slate-200">
-        <Text className="text-xl font-black text-slate-900">حساب عائلي وعادات صحية</Text>
-        <Text className="text-xs text-slate-400">متابعة صحة العائلة والوقاية اليومية</Text>
-      </View>
-
-      <ScrollView className="flex-1 px-4 py-4" showsVerticalScrollIndicator={false}>
-        {/* Family Account Section */}
-        <View className="mb-6">
-          <View className="flex-row justify-between items-center mb-3">
-            <Text className="text-base font-black text-slate-900">إدارة أفراد العائلة (حساب عائلي)</Text>
-            <TouchableOpacity className="px-2.5 py-1 bg-emerald-100 rounded-lg">
-              <Text className="text-xs font-bold text-emerald-800">+ إضافة فرد</Text>
-            </TouchableOpacity>
-          </View>
-
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row gap-3">
-            {familyMembers.map((m, i) => (
-              <View
-                key={i}
-                className="w-36 bg-white p-4 rounded-3xl border border-slate-200 shadow-sm items-center mr-3"
-              >
-                <Text className="text-3xl mb-2">{m.icon}</Text>
-                <Text className="font-bold text-slate-900 text-xs text-center">{m.name}</Text>
-                <Text className="text-[10px] text-slate-500 text-center mt-0.5">{m.age}</Text>
-                <Text className="text-[9px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full font-bold mt-2">
-                  {m.relation}
-                </Text>
-              </View>
-            ))}
-          </ScrollView>
+      <ScrollView className="px-4 py-3" showsVerticalScrollIndicator={false}>
+        {/* Titre */}
+        <View className="mb-4">
+          <Text className="text-xl font-black text-slate-900">Mon Profil Santé</Text>
+          <Text className="text-xs text-slate-400">Identité, Carte Chifa et paramètres</Text>
         </View>
 
-        {/* Healthy Habits Tracker */}
-        <View className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm mb-6">
-          <Text className="text-base font-black text-slate-900 mb-1">العادات الصحية اليومية (Habitudes)</Text>
-          <Text className="text-xs text-slate-400 mb-4">الوقاية خير من العلاج • تقدم اليوم: 75%</Text>
-
-          {/* Water Tracker */}
-          <View className="p-4 bg-blue-50/70 rounded-2xl border border-blue-100 mb-3 flex-row justify-between items-center">
-            <View>
-              <Text className="text-sm font-bold text-slate-900">💧 شرب الماء</Text>
-              <Text className="text-xs text-blue-800 mt-0.5">{waterGlasses} من 8 أكواب يومياً</Text>
-            </View>
-            <View className="flex-row items-center gap-2">
-              <TouchableOpacity
-                onPress={() => setWaterGlasses(Math.min(8, waterGlasses + 1))}
-                className="w-8 h-8 rounded-full bg-blue-600 items-center justify-center"
-              >
-                <Text className="text-white font-bold text-lg">+</Text>
-              </TouchableOpacity>
-            </View>
+        {/* Carte Identité */}
+        <View className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs items-center mb-4">
+          <View className="w-16 h-16 rounded-full bg-sky-100 items-center justify-center border-2 border-sky-200 mb-2">
+            <Text className="text-sky-700 font-black text-xl">AB</Text>
           </View>
-
-          {/* Walking Tracker */}
-          <View className="p-4 bg-emerald-50/70 rounded-2xl border border-emerald-100 mb-3 flex-row justify-between items-center">
-            <View>
-              <Text className="text-sm font-bold text-slate-900">🚶‍♂️ المشي والنشاط</Text>
-              <Text className="text-xs text-emerald-800 mt-0.5">35 دقيقة من 30 دقيقة مستهدفة</Text>
-            </View>
-            <Text className="text-emerald-700 font-bold text-xs bg-emerald-100 px-2 py-1 rounded-lg">
-              مكتمل ✓
+          <Text className="text-base font-black text-slate-900">Ahmed Benali</Text>
+          <Text className="text-xs text-slate-400">Né le 14/05/1964 (62 ans)</Text>
+          <View className="bg-sky-50 px-3 py-1 rounded-full mt-2">
+            <Text className="text-xs font-mono font-bold text-sky-700">
+              Chifa : 1964 1605 2800 4512
             </Text>
           </View>
+        </View>
 
-          {/* Sleep Score */}
-          <View className="p-4 bg-purple-50/70 rounded-2xl border border-purple-100 flex-row justify-between items-center">
-            <View>
-              <Text className="text-sm font-bold text-slate-900">🌙 النوم المنتظم</Text>
-              <Text className="text-xs text-purple-800 mt-0.5">7.5 ساعات الليلة الماضية</Text>
+        {/* Coordonnées & Données de Santé */}
+        <View className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs mb-4 space-y-3">
+          <View className="flex-row justify-between items-center pb-2 border-b border-slate-100">
+            <Text className="text-xs text-slate-500">Numéro de téléphone</Text>
+            <Text className="text-xs font-bold text-slate-800">+213 555 12 34 56</Text>
+          </View>
+          <View className="flex-row justify-between items-center pb-2 border-b border-slate-100">
+            <Text className="text-xs text-slate-500">Wilaya de résidence</Text>
+            <Text className="text-xs font-bold text-slate-800">Alger (16)</Text>
+          </View>
+          <View className="flex-row justify-between items-center pb-2 border-b border-slate-100">
+            <Text className="text-xs text-slate-500">Protection des Données (Loi 18-07)</Text>
+            <View className="bg-emerald-50 px-2 py-0.5 rounded-md">
+              <Text className="text-[10px] font-bold text-emerald-700">Conforme ANPDP</Text>
             </View>
-            <Text className="text-purple-700 font-bold text-xs">ممتاز</Text>
+          </View>
+          <View className="flex-row justify-between items-center">
+            <Text className="text-xs text-slate-500">Consentement Dossier Médical</Text>
+            <Text className="text-xs font-bold text-emerald-600">OTP Actif (2h)</Text>
           </View>
         </View>
+
+        {/* Accès Rapide Carte Chifa 3D & SOS */}
+        <View className="flex-row gap-3 mb-4">
+          <TouchableOpacity
+            onPress={() => router.push('/chifa-card')}
+            className="flex-1 bg-emerald-700 p-4 rounded-2xl items-center"
+          >
+            <Text className="text-xl mb-1">💳</Text>
+            <Text className="text-white text-xs font-bold">Carte Chifa 3D</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => router.push('/emergency-sos')}
+            className="flex-1 bg-rose-600 p-4 rounded-2xl items-center"
+          >
+            <Text className="text-xl mb-1">🚨</Text>
+            <Text className="text-white text-xs font-bold">Urgence SOS</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Déconnexion */}
+        <TouchableOpacity
+          onPress={() =>
+            Alert.alert(
+              'Déconnexion',
+              'Êtes-vous sûr de vouloir vous déconnecter ?',
+              [
+                { text: 'Annuler', style: 'cancel' },
+                {
+                  text: 'Déconnexion',
+                  style: 'destructive',
+                  onPress: () => Alert.alert('Session fermée', 'Vous avez été déconnecté.'),
+                },
+              ]
+            )
+          }
+          className="w-full py-3.5 bg-rose-50 rounded-2xl items-center mb-6"
+        >
+          <Text className="text-rose-700 font-bold text-xs">Déconnexion Sécurisée</Text>
+        </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
   );
