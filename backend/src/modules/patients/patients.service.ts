@@ -10,7 +10,8 @@ import { User } from '../../entities/user.entity';
 import { MedicalRecord } from '../../entities/medical-record.entity';
 import { SelfMedication } from '../../entities/self-medication.entity';
 import { EmergencyContact } from '../../entities/emergency-contact.entity';
-import { MedicalDocument } from '../../entities/medical-document.entity';
+import { Doctor } from '../../entities/doctor.entity';
+import { MedicalDocument, DocumentType } from '../../entities/medical-document.entity';
 
 @Injectable()
 export class PatientsService {
@@ -19,6 +20,8 @@ export class PatientsService {
     private patientRepo: Repository<Patient>,
     @InjectRepository(User)
     private userRepo: Repository<User>,
+    @InjectRepository(Doctor)
+    private doctorRepo: Repository<Doctor>,
     @InjectRepository(MedicalRecord)
     private recordRepo: Repository<MedicalRecord>,
     @InjectRepository(SelfMedication)
@@ -156,5 +159,46 @@ export class PatientsService {
       where: { patientId },
       order: { createdAt: 'DESC' },
     });
+  }
+
+  // Ajouter / Téléverser une analyse ou radio
+  async addDocument(patientId: number, data: {
+    title: string;
+    documentType?: DocumentType;
+    fileUrl?: string;
+    fileSize?: number;
+    mimeType?: string;
+  }) {
+    const doc = this.docRepo.create({
+      patientId,
+      title: data.title || 'Document Médical Téléversé',
+      documentType: data.documentType || DocumentType.LAB_RESULT,
+      fileUrl: data.fileUrl || '/uploads/analyses/bilan-standard.pdf',
+      fileSize: data.fileSize || 1024 * 350,
+      mimeType: data.mimeType || 'application/pdf',
+      uploadedBy: 'PATIENT',
+    });
+    return this.docRepo.save(doc);
+  }
+
+  // Ajouter une consultation / compte-rendu médical au dossier
+  async addRecord(patientId: number, doctorUserId: number, data: {
+    specialty?: string;
+    diagnosis: string;
+    clinicalNotes?: string;
+    treatmentPlan?: string;
+  }) {
+    const doctor = await this.doctorRepo.findOne({ where: { userId: doctorUserId } });
+    const doctorId = doctor ? doctor.id : 1;
+
+    const record = this.recordRepo.create({
+      patientId,
+      doctorId,
+      specialty: data.specialty || doctor?.specialty || 'طبيب عام (Médecine Générale)',
+      diagnosis: data.diagnosis,
+      clinicalNotes: data.clinicalNotes || null,
+      treatmentPlan: data.treatmentPlan || null,
+    });
+    return this.recordRepo.save(record);
   }
 }

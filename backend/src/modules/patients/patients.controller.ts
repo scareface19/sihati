@@ -90,6 +90,23 @@ export class PatientsController {
     return this.patientsService.getDocuments(profile.id);
   }
 
+  @ApiOperation({ summary: 'Téléverser une analyse ou radio dans mon dossier' })
+  @Post('me/documents')
+  async uploadDocument(@CurrentUser() user: any, @Body() data: any) {
+    const profile = await this.patientsService.getProfileByUserId(user.id);
+    return this.patientsService.addDocument(profile.id, data);
+  }
+
+  @ApiOperation({ summary: 'Ajouter une consultation médicale au dossier du patient (Médecin)' })
+  @Post(':id/records')
+  async addRecordForPatient(
+    @CurrentUser() user: any,
+    @Param('id', ParseIntPipe) patientId: number,
+    @Body() data: any,
+  ) {
+    return this.patientsService.addRecord(patientId, user.id, data);
+  }
+
   @ApiOperation({ summary: 'Accès praticien à un patient spécifique (avec contrôle)' })
   @Get(':id')
   getPatientById(@Param('id', ParseIntPipe) id: number) {
