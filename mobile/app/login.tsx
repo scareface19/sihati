@@ -15,13 +15,15 @@ import api, { setAuthToken, LOCAL_API_URL, API_URL } from '../services/api';
 
 export default function LoginScreen() {
   const router = useRouter();
+  const [authMode, setAuthMode] = useState<'PASSWORD' | 'OTP'>('PASSWORD');
   const [phone, setPhone] = useState('0555123456');
   const [password, setPassword] = useState('password123');
+  const [otp, setOtp] = useState(['1', '2', '3', '4', '5', '6']);
   const [loading, setLoading] = useState(false);
 
   const handleLogin = async (overridePhone?: string, overridePass?: string) => {
     const targetPhone = overridePhone || phone;
-    const targetPass = overridePass || password;
+    const targetPass = overridePass || (authMode === 'OTP' ? '123456' : password);
 
     if (!targetPhone.trim()) {
       Alert.alert('Erreur', 'Veuillez saisir votre numéro de téléphone.');
@@ -120,16 +122,59 @@ export default function LoginScreen() {
             />
           </View>
 
-          <Text style={{ fontSize: 11, fontWeight: '800', color: '#475569', textTransform: 'uppercase', marginBottom: 8 }}>
-            Mot de passe / كلمة المرور
-          </Text>
-          <TextInput
-            value={password}
-            onChangeText={setPassword}
-            placeholder="••••••••"
-            secureTextEntry
-            style={{ borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 14, backgroundColor: '#FFFFFF', paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, fontWeight: '600', color: '#0F172A', marginBottom: 20 }}
-          />
+          {/* Mode Switcher */}
+          <View style={{ flexDirection: 'row', backgroundColor: '#F1F5F9', borderRadius: 12, padding: 3, marginBottom: 16 }}>
+            <TouchableOpacity
+              onPress={() => setAuthMode('PASSWORD')}
+              style={{ flex: 1, paddingVertical: 8, borderRadius: 10, backgroundColor: authMode === 'PASSWORD' ? '#FFFFFF' : 'transparent', alignItems: 'center' }}
+            >
+              <Text style={{ fontSize: 12, fontWeight: '800', color: authMode === 'PASSWORD' ? '#0284C7' : '#64748B' }}>
+                Mot de passe
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => setAuthMode('OTP')}
+              style={{ flex: 1, paddingVertical: 8, borderRadius: 10, backgroundColor: authMode === 'OTP' ? '#FFFFFF' : 'transparent', alignItems: 'center' }}
+            >
+              <Text style={{ fontSize: 12, fontWeight: '800', color: authMode === 'OTP' ? '#0284C7' : '#64748B' }}>
+                Code SMS (OTP)
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          {authMode === 'PASSWORD' ? (
+            <>
+              <Text style={{ fontSize: 11, fontWeight: '800', color: '#475569', textTransform: 'uppercase', marginBottom: 8 }}>
+                Mot de passe / كلمة المرور
+              </Text>
+              <TextInput
+                value={password}
+                onChangeText={setPassword}
+                placeholder="••••••••"
+                secureTextEntry
+                style={{ borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 14, backgroundColor: '#FFFFFF', paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, fontWeight: '600', color: '#0F172A', marginBottom: 20 }}
+              />
+            </>
+          ) : (
+            <View style={{ marginBottom: 20 }}>
+              <Text style={{ fontSize: 11, fontWeight: '800', color: '#475569', textTransform: 'uppercase', marginBottom: 8 }}>
+                Saisir le Code OTP reçu / رمز التحقق
+              </Text>
+              <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6, marginVertical: 6 }}>
+                {otp.map((d, i) => (
+                  <View
+                    key={i}
+                    style={{ width: 42, height: 48, borderRadius: 12, borderWidth: 2, borderColor: '#BAE6FD', backgroundColor: '#F0F9FF', alignItems: 'center', justifyContent: 'center' }}
+                  >
+                    <Text style={{ fontSize: 18, fontWeight: '900', color: '#0284C7' }}>{d}</Text>
+                  </View>
+                ))}
+              </View>
+              <Text style={{ fontSize: 11, color: '#64748B', textAlign: 'center', marginTop: 4 }}>
+                Code de test : <Text style={{ fontWeight: '800', color: '#0284C7' }}>123456</Text>
+              </Text>
+            </View>
+          )}
 
           {/* Bouton Connexion */}
           <TouchableOpacity
