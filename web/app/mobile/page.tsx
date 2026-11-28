@@ -35,6 +35,74 @@ import {
 
 import api from '@/lib/api';
 
+const PHARMACIES_LIST = [
+  {
+    id: 1,
+    name: 'صيدلية بلمعزة • Pharmacie Belmaaza',
+    pharmacist: 'د. يوسف بلمعزة',
+    commune: 'Sétif Centre',
+    address: 'شارع 8 ماي 1945، بالقرب من ساحة عين الفوارة',
+    phone: '036 84 12 55',
+    isNightGuard: true,
+    openingHours: '24h/24h (حراسة ليلية)',
+    distance: '0.8 km',
+    chifa: true,
+    availableMeds: ['Doliprane 1000mg', 'Co-Aprovel 150mg', 'Tareg 80mg', 'Kardégic 75mg', 'Augmentin 1g'],
+  },
+  {
+    id: 2,
+    name: 'صيدلية النور • Pharmacie En-Nour',
+    pharmacist: 'د. خديجة عماري',
+    commune: 'Sétif - Bizard',
+    address: 'حي بيزار، مقابل العيادة المركزية متعددة الخدمات',
+    phone: '036 91 45 20',
+    isNightGuard: true,
+    openingHours: '24h/24h (حراسة ليلية)',
+    distance: '2.1 km',
+    chifa: true,
+    availableMeds: ['Insuline Lantus', 'Ventoline 100µg', 'Amoxicilline 500mg', 'Solupred 20mg'],
+  },
+  {
+    id: 3,
+    name: 'صيدلية الهضاب • Pharmacie El Hidhab',
+    pharmacist: 'د. سمير مبروك',
+    commune: 'El Eulma',
+    address: 'شارع دبي التجاري، العلمة، سطيف',
+    phone: '036 87 60 90',
+    isNightGuard: true,
+    openingHours: '24h/24h (حراسة ليلية)',
+    distance: '18 km',
+    chifa: true,
+    availableMeds: ['Glucophage 850mg', 'Lovenox 4000 UI', 'Dafalgan 1g', 'Aspegic 100mg'],
+  },
+  {
+    id: 4,
+    name: 'صيدلية عين الفوارة • Pharmacie Ain Fouara',
+    pharmacist: 'د. نسيمة حمودي',
+    commune: 'Sétif Centre',
+    address: 'ساحة عين الفوارة، مقابل المسجد العتيق',
+    phone: '036 83 22 11',
+    isNightGuard: false,
+    openingHours: '08:00 - 21:00',
+    distance: '0.5 km',
+    chifa: true,
+    availableMeds: ['Panadol 500mg', 'Clamoxyl 1g', 'Mopral 20mg', 'Spasfon'],
+  },
+  {
+    id: 5,
+    name: 'صيدلية الأمل • Pharmacie El Amel',
+    pharmacist: 'د. أمين قادري',
+    commune: 'Hydra (Alger)',
+    address: 'Boulevard des Martyrs, Hydra, Alger',
+    phone: '021 60 45 10',
+    isNightGuard: true,
+    openingHours: '24h/24h (حراسة ليلية)',
+    distance: '1.2 km',
+    chifa: true,
+    availableMeds: ['Co-Aprovel 150mg', 'Tahor 20mg', 'Aprovel 300mg', 'Kardégic'],
+  },
+];
+
 export default function MobilePatientCompanionPage() {
   // Navigation states: 'AUTH_PHONE' | 'AUTH_OTP' | 'AUTH_REGISTER' | 'AUTH_PENDING_VALIDATION' | 'MAIN'
   const [authStep, setAuthStep] = useState<
@@ -63,8 +131,13 @@ export default function MobilePatientCompanionPage() {
     isActive: true,
   });
 
-  // Tabs within MAIN: 'accueil' | 'dossier' | 'medecins' | 'profil'
-  const [currentTab, setCurrentTab] = useState<'accueil' | 'dossier' | 'medecins' | 'profil'>('accueil');
+  // Tabs within MAIN: 'accueil' | 'dossier' | 'pharmacies' | 'medecins' | 'profil'
+  const [currentTab, setCurrentTab] = useState<'accueil' | 'dossier' | 'pharmacies' | 'medecins' | 'profil'>('accueil');
+
+  // Radar des Pharmacies State
+  const [pharmacySearch, setPharmacySearch] = useState('');
+  const [pharmacyNightOnly, setPharmacyNightOnly] = useState(false);
+  const [selectedPharmacyCommune, setSelectedPharmacyCommune] = useState('ALL');
 
   // Sub-screens within dossier: null | 'CARDIOLOGIE'
   const [dossierFolder, setDossierFolder] = useState<string | null>(null);
@@ -628,6 +701,32 @@ export default function MobilePatientCompanionPage() {
                     </div>
                   </div>
 
+                  {/* Carte Accès Radar des Pharmacies de Garde */}
+                  <div
+                    onClick={() => setCurrentTab('pharmacies')}
+                    className="bg-gradient-to-r from-emerald-600 to-teal-600 rounded-2xl p-3.5 text-white shadow-md shadow-emerald-900/10 cursor-pointer hover:opacity-95 transition flex items-center justify-between"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-xl shrink-0">
+                        🏥
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-1.5">
+                          <h4 className="text-xs font-black text-white">Radar des Pharmacies</h4>
+                          <span className="bg-emerald-400/30 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full border border-white/20 animate-pulse">
+                            🌙 24h/24
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-emerald-100 font-medium leading-tight mt-0.5">
+                          صيدليات الحراسة ومخزون الأدوية المتوفرة
+                        </p>
+                      </div>
+                    </div>
+                    <span className="bg-white/20 px-2.5 py-1 rounded-lg text-[10px] font-bold shrink-0">
+                      Ouvrir →
+                    </span>
+                  </div>
+
                   {/* Prochain Rendez-vous */}
                   <div className="space-y-2 pt-1">
                     <h3 className="text-xs font-black text-slate-900 uppercase tracking-wider">
@@ -1060,6 +1159,150 @@ export default function MobilePatientCompanionPage() {
               )}
 
               {/* =================================================================== */}
+              {/* ONGLET 3 : RADAR DES PHARMACIES DE GARDE (صيدليات الحراسة)            */}
+              {/* =================================================================== */}
+              {currentTab === 'pharmacies' && (
+                <div className="space-y-3.5 animate-fadeIn">
+                  {/* Titre */}
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h2 className="text-base font-black text-slate-900 leading-tight">Radar des Pharmacies</h2>
+                      <p className="text-[11px] text-slate-400">صيدليات الحراسة ومخزون الأدوية المتوفرة</p>
+                    </div>
+                    <span className="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                      Direct 24/24
+                    </span>
+                  </div>
+
+                  {/* Barre de Recherche Médicament ou Pharmacie */}
+                  <div className="relative">
+                    <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                    <input
+                      type="text"
+                      value={pharmacySearch}
+                      onChange={(e) => setPharmacySearch(e.target.value)}
+                      placeholder="Chercher un médicament (Doliprane, Insuline...)"
+                      className="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-xs outline-none focus:ring-2 focus:ring-emerald-500 shadow-xs"
+                    />
+                  </div>
+
+                  {/* Filtre Garde de nuit + Communes */}
+                  <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
+                    <button
+                      onClick={() => setPharmacyNightOnly(!pharmacyNightOnly)}
+                      className={`px-3 py-1.5 rounded-xl font-bold transition shrink-0 flex items-center gap-1.5 ${
+                        pharmacyNightOnly
+                          ? 'bg-emerald-600 text-white shadow-xs'
+                          : 'bg-white border border-slate-200 text-slate-600'
+                      }`}
+                    >
+                      <span>🌙</span>
+                      <span>Garde 24h/24 ({PHARMACIES_LIST.filter((p) => p.isNightGuard).length})</span>
+                    </button>
+
+                    {['ALL', 'Sétif Centre', 'El Eulma', 'Hydra (Alger)'].map((comm) => (
+                      <button
+                        key={comm}
+                        onClick={() => setSelectedPharmacyCommune(comm)}
+                        className={`px-3 py-1.5 rounded-xl font-bold transition shrink-0 ${
+                          selectedPharmacyCommune === comm
+                            ? 'bg-slate-900 text-white'
+                            : 'bg-white border border-slate-200 text-slate-600'
+                        }`}
+                      >
+                        {comm === 'ALL' ? 'Toutes les zones' : comm}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Liste des Pharmacies filtrées */}
+                  <div className="space-y-3 pt-1">
+                    {PHARMACIES_LIST.filter((p) => {
+                      if (pharmacyNightOnly && !p.isNightGuard) return false;
+                      if (selectedPharmacyCommune !== 'ALL' && !p.commune.includes(selectedPharmacyCommune)) return false;
+                      if (pharmacySearch.trim()) {
+                        const q = pharmacySearch.toLowerCase();
+                        const matchName = p.name.toLowerCase().includes(q) || p.address.toLowerCase().includes(q);
+                        const matchMed = p.availableMeds.some((m) => m.toLowerCase().includes(q));
+                        return matchName || matchMed;
+                      }
+                      return true;
+                    }).map((p) => (
+                      <div
+                        key={p.id}
+                        className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2.5 hover:border-emerald-400 transition"
+                      >
+                        {/* Haut carte */}
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <h3 className="text-xs font-black text-slate-900">{p.name}</h3>
+                              {p.isNightGuard && (
+                                <span className="bg-emerald-50 text-emerald-700 text-[9px] font-bold px-1.5 py-0.5 rounded-md border border-emerald-200">
+                                  🌙 24h/24
+                                </span>
+                              )}
+                              {p.chifa && (
+                                <span className="bg-sky-50 text-sky-700 text-[9px] font-bold px-1.5 py-0.5 rounded-md border border-sky-200">
+                                  Chifa
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-[11px] text-slate-500 font-medium mt-0.5">{p.pharmacist}</p>
+                            <p className="text-[10px] text-slate-400 mt-0.5">📍 {p.address}</p>
+                          </div>
+                          <span className="text-[11px] font-black text-emerald-600 bg-emerald-50 px-2 py-1 rounded-lg shrink-0">
+                            {p.distance}
+                          </span>
+                        </div>
+
+                        {/* Médicaments en stock */}
+                        <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                          <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                            Médicaments vérifiés en stock :
+                          </p>
+                          <div className="flex flex-wrap gap-1">
+                            {p.availableMeds.map((med, mIdx) => (
+                              <span
+                                key={mIdx}
+                                className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${
+                                  pharmacySearch.trim() && med.toLowerCase().includes(pharmacySearch.toLowerCase())
+                                    ? 'bg-emerald-600 text-white ring-2 ring-emerald-300'
+                                    : 'bg-white text-slate-700 border border-slate-200'
+                                }`}
+                              >
+                                {med}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Actions : Appeler & Itinéraire */}
+                        <div className="flex items-center gap-2 pt-1">
+                          <a
+                            href={`tel:${p.phone.replace(/\s+/g, '')}`}
+                            className="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition"
+                          >
+                            <Phone className="w-3.5 h-3.5" />
+                            <span>Appeler ({p.phone})</span>
+                          </a>
+
+                          <button
+                            onClick={() => triggerToast(`Itinéraire vers ${p.name.split('•')[0]} calculé.`)}
+                            className="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs flex items-center justify-center gap-1 transition"
+                          >
+                            <MapPin className="w-3.5 h-3.5 text-slate-500" />
+                            <span>Itinéraire</span>
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* =================================================================== */}
               {/* ONGLET 4 : PROFIL PATIENT                                           */}
               {/* =================================================================== */}
               {currentTab === 'profil' && (
@@ -1153,7 +1396,21 @@ export default function MobilePatientCompanionPage() {
                 <span className="text-[10px] font-bold">Dossier</span>
               </button>
 
-              {/* 3. Médecins */}
+              {/* 3. Radar Pharmacies */}
+              <button
+                onClick={() => {
+                  setCurrentTab('pharmacies');
+                  setDossierFolder(null);
+                }}
+                className={`flex flex-col items-center gap-0.5 transition ${
+                  currentTab === 'pharmacies' ? 'text-emerald-600' : 'text-slate-400 hover:text-slate-600'
+                }`}
+              >
+                <Activity className="w-5 h-5 stroke-[2.2]" />
+                <span className="text-[10px] font-bold">Pharmacies</span>
+              </button>
+
+              {/* 4. Médecins */}
               <button
                 onClick={() => {
                   setCurrentTab('medecins');

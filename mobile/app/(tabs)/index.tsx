@@ -76,6 +76,28 @@ export default function HomeScreen() {
           </View>
         </View>
 
+        {/* Radar des Pharmacies de Garde (صيدليات الحراسة) */}
+        <TouchableOpacity
+          activeOpacity={0.85}
+          onPress={() => router.push('/pharmacies-radar')}
+          style={{ backgroundColor: '#059669', borderRadius: 18, padding: 14, marginBottom: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', shadowColor: '#059669', shadowOpacity: 0.2, shadowRadius: 8, elevation: 3 }}
+        >
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <View style={{ width: 42, height: 42, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ fontSize: 22 }}>🏥</Text>
+            </View>
+            <View>
+              <Text style={{ fontSize: 13, fontWeight: '900', color: '#FFFFFF' }}>Radar des Pharmacies de Garde</Text>
+              <Text style={{ fontSize: 11, color: '#D1FAE5', fontWeight: '600', marginTop: 2 }}>
+                🌙 24h/24 • صيدليات الحراسة ومخزون الأدوية
+              </Text>
+            </View>
+          </View>
+          <View style={{ backgroundColor: 'rgba(255,255,255,0.25)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8 }}>
+            <Text style={{ fontSize: 11, fontWeight: '800', color: '#FFFFFF' }}>Explorer →</Text>
+          </View>
+        </TouchableOpacity>
+
         {/* Prochain Rendez-vous / الموعد المقبل */}
         <View className="mb-4">
           <Text className="text-xs font-black text-slate-900 uppercase tracking-wider mb-2">
@@ -93,6 +115,28 @@ export default function HomeScreen() {
             </View>
           </View>
         </View>
+
+        {/* Radar des Pharmacies de Garde (صيدليات الحراسة) */}
+        <TouchableOpacity
+          activeOpacity={0.85}
+          onPress={() => router.push('/pharmacies-radar')}
+          style={{ backgroundColor: '#059669', borderRadius: 18, padding: 14, marginBottom: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', shadowColor: '#059669', shadowOpacity: 0.2, shadowRadius: 8, elevation: 3 }}
+        >
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <View style={{ width: 42, height: 42, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ fontSize: 22 }}>🏥</Text>
+            </View>
+            <View>
+              <Text style={{ fontSize: 13, fontWeight: '900', color: '#FFFFFF' }}>Radar des Pharmacies de Garde</Text>
+              <Text style={{ fontSize: 11, color: '#D1FAE5', fontWeight: '600', marginTop: 2 }}>
+                🌙 24h/24 • صيدليات الحراسة ومخزون الأدوية
+              </Text>
+            </View>
+          </View>
+          <View style={{ backgroundColor: 'rgba(255,255,255,0.25)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8 }}>
+            <Text style={{ fontSize: 11, fontWeight: '800', color: '#FFFFFF' }}>Explorer →</Text>
+          </View>
+        </TouchableOpacity>
 
         {/* Rappels de Médicaments / الأدوية اليومية */}
         <View className="mb-6">

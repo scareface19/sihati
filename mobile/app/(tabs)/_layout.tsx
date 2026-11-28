@@ -43,7 +43,18 @@ export default function TabLayout() {
         }}
       />
 
-      {/* 3. Médecins & Rendez-vous */}
+      {/* 3. Radar des Pharmacies de Garde */}
+      <Tabs.Screen
+        name="pharmacies"
+        options={{
+          title: 'Pharmacies',
+          tabBarIcon: ({ focused }) => (
+            <Text style={{ fontSize: 20 }}>{focused ? '🏥' : '💊'}</Text>
+          ),
+        }}
+      />
+
+      {/* 4. Médecins & Rendez-vous */}
       <Tabs.Screen
         name="appointments"
         options={{
