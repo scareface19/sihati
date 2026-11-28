@@ -16,6 +16,7 @@ import {
   AlertCircle,
   Loader2,
   X,
+  Smartphone,
 } from 'lucide-react';
 
 function LoginFormContent() {
@@ -52,7 +53,7 @@ function LoginFormContent() {
     if (role === 'ADMIN') return '/admin';
     if (role === 'DOCTOR') return '/dashboard';
     if (role === 'PHARMACY') return '/pharmacies';
-    return '/patients/1';
+    return '/mobile';
   };
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -62,6 +63,10 @@ function LoginFormContent() {
 
     try {
       const loggedUser = await login(phoneOrEmail, password);
+      if (loggedUser && loggedUser.role === 'PATIENT') {
+        router.push('/mobile');
+        return;
+      }
       const destination = getRedirectForRole(loggedUser.role, redirectUrl);
       router.push(destination);
     } catch (err: any) {
@@ -122,6 +127,22 @@ function LoginFormContent() {
             <span>{error}</span>
           </div>
         )}
+
+        {/* Information : Portail Pro Web vs App Mobile Patient */}
+        <div className="mb-4 bg-sky-50 border border-sky-200/90 rounded-2xl p-3 flex items-center justify-between text-xs text-sky-900 shadow-xs">
+          <div className="flex items-center gap-2">
+            <Smartphone className="w-4 h-4 text-sky-600 shrink-0" />
+            <span className="text-[11px] font-medium">
+              بوابة الويب مخصصة للكوادر الطبية. ملفات المرضى متاحة عبر تطبيق الهاتف.
+            </span>
+          </div>
+          <Link
+            href="/mobile"
+            className="font-bold underline text-sky-700 hover:text-sky-900 shrink-0 text-[11px] bg-white px-2.5 py-1 rounded-lg border border-sky-200"
+          >
+            تطبيق المريض 📱
+          </Link>
+        </div>
 
         <form onSubmit={handleLogin} className="space-y-4">
           <div>
@@ -240,23 +261,17 @@ function LoginFormContent() {
               <span className="text-[10px] text-purple-700 font-semibold truncate max-w-full">Admin National</span>
             </button>
 
-            {/* 4. PATIENT */}
-            <button
-              onClick={() => handleQuickDemoLogin('patient@sihati.dz', 'PATIENT')}
-              type="button"
-              disabled={!!activeRoleLoading}
-              className="h-24 w-full p-2.5 rounded-2xl border text-center flex flex-col items-center justify-center gap-1.5 transition-all bg-blue-50/50 hover:bg-blue-100/70 border-blue-200 hover:border-blue-300 hover:shadow-md disabled:opacity-60 group"
+            {/* 4. COMPAGNON MOBILE PATIENT */}
+            <Link
+              href="/mobile"
+              className="h-24 w-full p-2.5 rounded-2xl border text-center flex flex-col items-center justify-center gap-1.5 transition-all bg-sky-50/70 hover:bg-sky-100/80 border-sky-200 hover:border-sky-300 hover:shadow-md group"
             >
-              {activeRoleLoading === 'PATIENT' ? (
-                <Loader2 className="w-5 h-5 text-blue-600 animate-spin" />
-              ) : (
-                <div className="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center group-hover:scale-110 transition">
-                  <User className="w-4 h-4" />
-                </div>
-              )}
-              <span className="text-xs font-bold text-slate-900 leading-tight">مريض</span>
-              <span className="text-[10px] text-blue-700 font-semibold truncate max-w-full">Mohamed Amine</span>
-            </button>
+              <div className="w-8 h-8 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center group-hover:scale-110 transition">
+                <Smartphone className="w-4 h-4" />
+              </div>
+              <span className="text-xs font-bold text-slate-900 leading-tight">تطبيق المريض</span>
+              <span className="text-[10px] text-sky-700 font-semibold truncate max-w-full">Espace Mobile 📱</span>
+            </Link>
           </div>
           <p className="text-[10px] text-slate-400 text-center mt-3 font-mono">
             Mot de passe commun : password123 (Base MySQL active)

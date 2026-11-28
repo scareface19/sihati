@@ -24,6 +24,7 @@ import {
   Plus,
   Sparkles,
   ShieldCheck,
+  Smartphone,
 } from 'lucide-react';
 
 export default function Navbar() {
@@ -227,6 +228,13 @@ export default function Navbar() {
           ) : (
             /* Utilisateur non connecté : boutons de connexion et d'inscription */
             <div className="flex items-center gap-1.5 sm:gap-2">
+              <Link
+                href="/mobile"
+                className="hidden md:flex items-center gap-1.5 px-3 py-2 bg-sky-50 text-sky-700 hover:bg-sky-100 rounded-xl text-xs font-bold transition border border-sky-200"
+              >
+                <Smartphone className="w-3.5 h-3.5 text-sky-600" />
+                <span>{dir === 'rtl' ? 'تطبيق المريض 📱' : 'App Mobile 📱'}</span>
+              </Link>
               <Link
                 href="/login"
                 className="px-3.5 py-2 text-slate-700 hover:text-emerald-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold transition flex items-center gap-1.5"

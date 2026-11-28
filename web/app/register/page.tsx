@@ -20,14 +20,15 @@ import {
   Sparkles,
   ShieldCheck,
   HeartPulse,
+  Smartphone,
 } from 'lucide-react';
 
 export default function RegisterPage() {
   const router = useRouter();
   const { dir, language } = useLanguage();
 
-  // Mode: Patient (Citoyen), Médecin, ou Pharmacien
-  const [role, setRole] = useState<'PATIENT' | 'DOCTOR' | 'PHARMACY'>('PATIENT');
+  // Mode: Professionnels Médecin, Pharmacien, ou Patient
+  const [role, setRole] = useState<'PATIENT' | 'DOCTOR' | 'PHARMACY'>('DOCTOR');
   const [step, setStep] = useState<1 | 2 | 3>(1);
 
   // Form State
@@ -382,6 +383,24 @@ export default function RegisterPage() {
               {/* STEP 1: Civil & Account Info */}
               {step === 1 && (
                 <div className="space-y-4 animate-fadeIn">
+                  {/* Notice Application Mobile pour les Patients */}
+                  <div className="p-3 bg-sky-50 border border-sky-200 rounded-2xl flex items-center justify-between text-xs text-sky-900 mb-3">
+                    <div className="flex items-center gap-2">
+                      <Smartphone className="w-4 h-4 text-sky-600 shrink-0" />
+                      <span>
+                        {language === 'ar'
+                          ? 'تسجيل المرضى متاح ومفضل عبر تطبيق الهاتف المحمول SIHATI.'
+                          : 'L’inscription des patients est simplifiée et accessible sur l’App Mobile SIHATI.'}
+                      </span>
+                    </div>
+                    <Link
+                      href="/mobile"
+                      className="font-bold underline text-sky-700 hover:text-sky-900 shrink-0 text-[11px] bg-white px-2.5 py-1 rounded-lg border border-sky-200"
+                    >
+                      {language === 'ar' ? 'تطبيق المريض 📱' : 'App Mobile 📱'}
+                    </Link>
+                  </div>
+
                   {/* Account Type Selector (3 ROLES) */}
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-2">
