@@ -91,18 +91,18 @@ export default function LoginScreen() {
           >
             <Text style={{ fontSize: 36, color: '#0284C7', fontWeight: '900' }}>+</Text>
           </View>
-          <Text style={{ fontSize: 28, fontWeight: '900', color: '#0F172A', letterSpacing: -0.5 }}>
-            SIHATI • صحتي
+          <Text style={{ fontSize: 28, fontWeight: '900', color: '#0F172A', letterSpacing: -0.5, fontFamily: 'Cairo_900Black' }}>
+            SIHATI • صحّتي
           </Text>
-          <Text style={{ fontSize: 13, color: '#64748B', textAlign: 'center', marginTop: 6, maxWidth: 280 }}>
-            Espace Citoyen & Dossier Médical Numérique National
+          <Text style={{ fontSize: 13, color: '#64748B', textAlign: 'center', marginTop: 6, maxWidth: 280, fontFamily: 'Cairo_600SemiBold' }}>
+            فضاء المواطن والملف الطبي الرقمي الوطني
           </Text>
         </View>
 
         {/* Formulaire */}
         <View style={{ backgroundColor: '#FFFFFF', padding: 20, borderRadius: 24, borderWidth: 1, borderColor: '#E2E8F0', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2 }}>
-          <Text style={{ fontSize: 11, fontWeight: '800', color: '#475569', textTransform: 'uppercase', marginBottom: 8 }}>
-            Numéro de téléphone / رقم الهاتف
+          <Text style={{ fontSize: 11, fontWeight: '800', color: '#475569', textTransform: 'uppercase', marginBottom: 8, fontFamily: 'Cairo_700Bold' }}>
+            رقم الهاتف / Numéro de téléphone
           </Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 14, backgroundColor: '#FFFFFF', overflow: 'hidden', marginBottom: 16 }}>
             <View style={{ backgroundColor: '#F1F5F9', paddingHorizontal: 12, paddingVertical: 14, borderRightWidth: 1, borderRightColor: '#CBD5E1' }}>
@@ -123,24 +123,24 @@ export default function LoginScreen() {
               onPress={() => setAuthMode('PASSWORD')}
               style={{ flex: 1, paddingVertical: 8, borderRadius: 10, backgroundColor: authMode === 'PASSWORD' ? '#FFFFFF' : 'transparent', alignItems: 'center' }}
             >
-              <Text style={{ fontSize: 12, fontWeight: '800', color: authMode === 'PASSWORD' ? '#0284C7' : '#64748B' }}>
-                Mot de passe
+              <Text style={{ fontSize: 12, fontWeight: '800', color: authMode === 'PASSWORD' ? '#0284C7' : '#64748B', fontFamily: 'Cairo_700Bold' }}>
+                كلمة المرور
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
               onPress={() => setAuthMode('OTP')}
               style={{ flex: 1, paddingVertical: 8, borderRadius: 10, backgroundColor: authMode === 'OTP' ? '#FFFFFF' : 'transparent', alignItems: 'center' }}
             >
-              <Text style={{ fontSize: 12, fontWeight: '800', color: authMode === 'OTP' ? '#0284C7' : '#64748B' }}>
-                Code SMS (OTP)
+              <Text style={{ fontSize: 12, fontWeight: '800', color: authMode === 'OTP' ? '#0284C7' : '#64748B', fontFamily: 'Cairo_700Bold' }}>
+                رمز التحقق (OTP)
               </Text>
             </TouchableOpacity>
           </View>
 
           {authMode === 'PASSWORD' ? (
             <>
-              <Text style={{ fontSize: 11, fontWeight: '800', color: '#475569', textTransform: 'uppercase', marginBottom: 8 }}>
-                Mot de passe / كلمة المرور
+              <Text style={{ fontSize: 11, fontWeight: '800', color: '#475569', textTransform: 'uppercase', marginBottom: 8, fontFamily: 'Cairo_700Bold' }}>
+                كلمة المرور / Mot de passe
               </Text>
               <TextInput
                 value={password}
@@ -180,8 +180,8 @@ export default function LoginScreen() {
             {loading ? (
               <ActivityIndicator color="#FFFFFF" />
             ) : (
-              <Text style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '800' }}>
-                Se Connecter
+              <Text style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '800', fontFamily: 'Cairo_700Bold' }}>
+                تسجيل الدخول / Se Connecter
               </Text>
             )}
           </TouchableOpacity>
@@ -192,20 +192,20 @@ export default function LoginScreen() {
             disabled={loading}
             style={{ backgroundColor: '#F0F9FF', paddingVertical: 13, borderRadius: 14, alignItems: 'center', borderWidth: 1, borderColor: '#BAE6FD' }}
           >
-            <Text style={{ color: '#0369A1', fontSize: 13, fontWeight: '800' }}>
-              ⚡ Compte Démo Patient (1 clic)
+            <Text style={{ color: '#0369A1', fontSize: 13, fontWeight: '800', fontFamily: 'Cairo_700Bold' }}>
+              ⚡ حساب تجريبي للمريض (نقرة واحدة)
             </Text>
           </TouchableOpacity>
         </View>
 
         {/* Lien Inscription */}
         <View style={{ alignItems: 'center', marginTop: 24 }}>
-          <Text style={{ fontSize: 13, color: '#64748B' }}>
-            Vous n'avez pas encore de dossier ?
+          <Text style={{ fontSize: 13, color: '#64748B', fontFamily: 'Cairo_600SemiBold' }}>
+            ليس لديك ملف طبي بعد؟
           </Text>
           <TouchableOpacity onPress={() => router.push('/register')} style={{ marginTop: 6 }}>
-            <Text style={{ fontSize: 14, fontWeight: '900', color: '#0284C7' }}>
-              Créer mon Dossier Médical Citoyen →
+            <Text style={{ fontSize: 14, fontWeight: '900', color: '#0284C7', fontFamily: 'Cairo_900Black' }}>
+              إنشاء ملفي الطبي المواطني →
             </Text>
           </TouchableOpacity>
         </View>

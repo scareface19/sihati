@@ -12,9 +12,11 @@
     "build:ios": "eas build -p ios --profile production"
   },
   "dependencies": {
+    "@expo-google-fonts/cairo": "^0.4.2",
     "axios": "^1.6.8",
     "expo": "^58.0.0",
     "expo-constants": "~58.0.16",
+    "expo-font": "~58.0.12",
     "expo-haptics": "~58.0.8",
     "expo-linking": "~58.0.17",
     "expo-router": "~58.0.33",

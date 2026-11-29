@@ -305,13 +305,29 @@ export default function MedicalRecordScreen() {
         </TouchableOpacity>
       </ScrollView>
 
-      {/* FAB (+) */}
+      {/* FAB (+) — above Android nav bar */}
       <TouchableOpacity
         activeOpacity={0.9}
         onPress={() => setShowUploadModal(true)}
-        className="absolute right-5 bottom-5 w-13 h-13 rounded-full bg-rose-500 items-center justify-center shadow-lg shadow-rose-300"
+        style={{
+          position: 'absolute',
+          right: 20,
+          bottom: 90,
+          width: 56,
+          height: 56,
+          borderRadius: 28,
+          backgroundColor: '#F43F5E',
+          alignItems: 'center',
+          justifyContent: 'center',
+          elevation: 12,
+          zIndex: 9999,
+          shadowColor: '#F43F5E',
+          shadowOffset: { width: 0, height: 4 },
+          shadowOpacity: 0.35,
+          shadowRadius: 8,
+        }}
       >
-        <Text className="text-white text-2xl font-black mb-0.5">+</Text>
+        <Text style={{ color: '#FFFFFF', fontSize: 28, fontWeight: '900', marginBottom: 2, fontFamily: 'Cairo_900Black' }}>+</Text>
       </TouchableOpacity>
 
       {/* MODAL TÉLÉVERSEMENT DOCUMENT RÉEL */}

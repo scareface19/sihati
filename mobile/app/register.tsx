@@ -79,20 +79,20 @@ export default function RegisterScreen() {
       <ScrollView contentContainerStyle={{ padding: 24, paddingTop: 40 }}>
         {/* En-tête */}
         <TouchableOpacity onPress={() => router.back()} style={{ marginBottom: 16 }}>
-          <Text style={{ fontSize: 14, fontWeight: '800', color: '#0284C7' }}>← Retour Connexion</Text>
+          <Text style={{ fontSize: 14, fontWeight: '800', color: '#0284C7', fontFamily: 'Cairo_700Bold' }}>← رجوع لتسجيل الدخول</Text>
         </TouchableOpacity>
 
-        <Text style={{ fontSize: 24, fontWeight: '900', color: '#0F172A', marginBottom: 4 }}>
-          Créer un Dossier Citoyen
+        <Text style={{ fontSize: 24, fontWeight: '900', color: '#0F172A', marginBottom: 4, fontFamily: 'Cairo_900Black' }}>
+          إنشاء ملف مواطني
         </Text>
-        <Text style={{ fontSize: 13, color: '#64748B', marginBottom: 24 }}>
-          Enregistrement national Sihati • Validation administrative requise
+        <Text style={{ fontSize: 13, color: '#64748B', marginBottom: 24, fontFamily: 'Cairo_600SemiBold' }}>
+          التسجيل الوطني صحتي • التحقق الإداري مطلوب
         </Text>
 
         <View style={{ backgroundColor: '#FFFFFF', padding: 20, borderRadius: 24, borderWidth: 1, borderColor: '#E2E8F0', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2 }}>
           {/* Prénom */}
-          <Text style={{ fontSize: 11, fontWeight: '800', color: '#475569', textTransform: 'uppercase', marginBottom: 6 }}>
-            Prénom / الاسم
+          <Text style={{ fontSize: 11, fontWeight: '800', color: '#475569', textTransform: 'uppercase', marginBottom: 6, fontFamily: 'Cairo_700Bold' }}>
+            الاسم / Prénom
           </Text>
           <TextInput
             value={firstName}
@@ -102,8 +102,8 @@ export default function RegisterScreen() {
           />
 
           {/* Nom */}
-          <Text style={{ fontSize: 11, fontWeight: '800', color: '#475569', textTransform: 'uppercase', marginBottom: 6 }}>
-            Nom / اللقب
+          <Text style={{ fontSize: 11, fontWeight: '800', color: '#475569', textTransform: 'uppercase', marginBottom: 6, fontFamily: 'Cairo_700Bold' }}>
+            اللقب / Nom
           </Text>
           <TextInput
             value={lastName}
@@ -113,8 +113,8 @@ export default function RegisterScreen() {
           />
 
           {/* Téléphone */}
-          <Text style={{ fontSize: 11, fontWeight: '800', color: '#475569', textTransform: 'uppercase', marginBottom: 6 }}>
-            Numéro de téléphone / رقم الهاتف (+213)
+          <Text style={{ fontSize: 11, fontWeight: '800', color: '#475569', textTransform: 'uppercase', marginBottom: 6, fontFamily: 'Cairo_700Bold' }}>
+            رقم الهاتف (+213) / Numéro de téléphone
           </Text>
           <TextInput
             value={phone}
@@ -125,8 +125,8 @@ export default function RegisterScreen() {
           />
 
           {/* Wilaya Selection */}
-          <Text style={{ fontSize: 11, fontWeight: '800', color: '#475569', textTransform: 'uppercase', marginBottom: 6 }}>
-            Wilaya de résidence / الولاية
+          <Text style={{ fontSize: 11, fontWeight: '800', color: '#475569', textTransform: 'uppercase', marginBottom: 6, fontFamily: 'Cairo_700Bold' }}>
+            الولاية / Wilaya de résidence
           </Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexDirection: 'row', marginBottom: 14 }}>
             {WILAYAS.map((w) => (
@@ -149,8 +149,8 @@ export default function RegisterScreen() {
           </ScrollView>
 
           {/* Groupe Sanguin */}
-          <Text style={{ fontSize: 11, fontWeight: '800', color: '#475569', textTransform: 'uppercase', marginBottom: 6 }}>
-            Groupe Sanguin / فصيلة الدم
+          <Text style={{ fontSize: 11, fontWeight: '800', color: '#475569', textTransform: 'uppercase', marginBottom: 6, fontFamily: 'Cairo_700Bold' }}>
+            فصيلة الدم / Groupe Sanguin
           </Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 14 }}>
             {BLOOD_GROUPS.map((bg) => (
@@ -172,8 +172,8 @@ export default function RegisterScreen() {
           </View>
 
           {/* Mot de passe */}
-          <Text style={{ fontSize: 11, fontWeight: '800', color: '#475569', textTransform: 'uppercase', marginBottom: 6 }}>
-            Mot de passe sécurisé / كلمة المرور
+          <Text style={{ fontSize: 11, fontWeight: '800', color: '#475569', textTransform: 'uppercase', marginBottom: 6, fontFamily: 'Cairo_700Bold' }}>
+            كلمة المرور / Mot de passe sécurisé
           </Text>
           <TextInput
             value={password}
@@ -192,15 +192,15 @@ export default function RegisterScreen() {
             {loading ? (
               <ActivityIndicator color="#FFFFFF" />
             ) : (
-              <Text style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '800' }}>
-                Enregistrer mon Dossier Médical
+              <Text style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '800', fontFamily: 'Cairo_700Bold' }}>
+                تسجيل ملفي الطبي
               </Text>
             )}
           </TouchableOpacity>
         </View>
 
-        <Text style={{ fontSize: 11, color: '#94A3B8', textAlign: 'center', marginTop: 18, lineHeight: 16 }}>
-          Conformément à la Loi 18-07, votre compte sera activé par l'administrateur de santé de votre wilaya avant d'être accessible aux médecins.
+        <Text style={{ fontSize: 11, color: '#94A3B8', textAlign: 'center', marginTop: 18, lineHeight: 16, fontFamily: 'Cairo_400Regular' }}>
+          وفقًا للقانون 18-07، سيتم تفعيل حسابك من طرف مسؤول الصحة بولايتك قبل أن يكون متاحًا للأطباء.
         </Text>
       </ScrollView>
     </KeyboardAvoidingView>

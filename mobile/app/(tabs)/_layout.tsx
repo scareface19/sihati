@@ -8,69 +8,73 @@ export default function TabLayout() {
       screenOptions={{
         headerShown: false,
         tabBarStyle: {
-          height: 64,
-          paddingBottom: 8,
+          height: 70,
+          paddingBottom: 12,
           paddingTop: 8,
           backgroundColor: '#ffffff',
           borderTopColor: '#e2e8f0',
+          borderTopWidth: 1,
+          elevation: 20, // Android: on top of everything
+          zIndex: 1000,
         },
         tabBarActiveTintColor: '#0284c7',
         tabBarInactiveTintColor: '#94a3b8',
         tabBarLabelStyle: {
           fontSize: 11,
           fontWeight: '700',
+          fontFamily: 'Cairo_700Bold',
         },
       }}
     >
-      {/* 1. Accueil */}
+      {/* 1. الرئيسية / Accueil */}
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Accueil',
+          title: 'الرئيسية',
           tabBarIcon: ({ focused }) => (
             <Text style={{ fontSize: 20 }}>{focused ? '🏠' : '🏡'}</Text>
           ),
         }}
       />
 
-      {/* 2. Dossier Médical */}
+      {/* 2. الملف الطبي / Dossier Médical */}
       <Tabs.Screen
         name="medical-record"
         options={{
-          title: 'Dossier',
+          title: 'الملف',
           tabBarIcon: ({ focused }) => (
             <Text style={{ fontSize: 20 }}>{focused ? '📂' : '📁'}</Text>
           ),
         }}
       />
 
-      {/* 3. Radar des Pharmacies de Garde */}
+      {/* 3. الصيدليات / Pharmacies */}
       <Tabs.Screen
         name="pharmacies"
         options={{
-          title: 'Pharmacies',
+          title: 'الصيدليات',
           tabBarIcon: ({ focused }) => (
             <Text style={{ fontSize: 20 }}>{focused ? '🏥' : '💊'}</Text>
           ),
         }}
       />
 
-      {/* 4. Médecins & Rendez-vous */}
+      {/* 4. الأطباء / Médecins */}
       <Tabs.Screen
         name="appointments"
         options={{
-          title: 'Médecins',
+          title: 'الأطباء',
           tabBarIcon: ({ focused }) => (
             <Text style={{ fontSize: 20 }}>{focused ? '🔍' : '🔎'}</Text>
           ),
         }}
       />
 
-      {/* 4. Profil */}
+      {/* 5. ملفي / Profil */}
       <Tabs.Screen
         name="more"
         options={{
-          title: 'Profil',
+          title: 'ملفي',
           tabBarIcon: ({ focused }) => (
             <Text style={{ fontSize: 20 }}>{focused ? '👤' : '👥'}</Text>
           ),

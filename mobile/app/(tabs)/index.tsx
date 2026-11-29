@@ -89,11 +89,11 @@ export default function HomeScreen() {
         <View className="flex-row justify-between items-center mb-4">
           <View className="flex-row items-center gap-3">
             <View className="w-11 h-11 rounded-full bg-sky-100 items-center justify-center border border-sky-200">
-              <Text className="text-sky-700 font-black text-sm">{initials}</Text>
+              <Text style={{ fontFamily: 'Cairo_900Black' }} className="text-sky-700 font-black text-sm">{initials}</Text>
             </View>
             <View>
-              <Text className="text-[11px] text-slate-400 font-medium">Saha, Bienvenue / مرحبا</Text>
-              <Text className="text-base font-black text-slate-900 leading-tight">{userName}</Text>
+              <Text style={{ fontFamily: 'Cairo_600SemiBold' }} className="text-[11px] text-slate-400 font-medium">مرحبا بك / Bienvenue</Text>
+              <Text style={{ fontFamily: 'Cairo_900Black' }} className="text-base font-black text-slate-900 leading-tight">{userName}</Text>
             </View>
           </View>
           <TouchableOpacity
@@ -109,7 +109,7 @@ export default function HomeScreen() {
         <View className="bg-rose-50 border border-rose-200 rounded-2xl p-3.5 mb-4 flex-row items-start gap-2.5">
           <Text className="text-rose-500 text-base mt-0.5">⚠️</Text>
           <View className="flex-1">
-            <Text className="text-xs font-black text-rose-700">Rappel Important</Text>
+            <Text style={{ fontFamily: 'Cairo_900Black' }} className="text-xs font-black text-rose-700">تذكير هام / Rappel Important</Text>
             <Text className="text-[11px] text-rose-600 font-medium leading-relaxed mt-0.5">
               Pensez à renouveler votre ordonnance de Cardiologie avant le 30 mai.
             </Text>
@@ -200,7 +200,7 @@ export default function HomeScreen() {
         {/* Prochain Rendez-vous / الموعد المقبل */}
         <View className="mb-4">
           <Text className="text-xs font-black text-slate-900 uppercase tracking-wider mb-2">
-            Prochain Rendez-vous / الموعد المقبل
+            الموعد المقبل / Prochain Rendez-vous
           </Text>
           <TouchableOpacity
             activeOpacity={0.85}
@@ -221,8 +221,8 @@ export default function HomeScreen() {
 
         {/* Rappels de Médicaments / الأدوية اليومية */}
         <View className="mb-6">
-          <Text className="text-xs font-black text-slate-900 uppercase tracking-wider mb-2">
-            Rappels de Médicaments / الأدوية اليومية
+          <Text style={{ fontFamily: 'Cairo_900Black' }} className="text-xs font-black text-slate-900 uppercase tracking-wider mb-2">
+            الأدوية اليومية / Rappels de Médicaments
           </Text>
           <TouchableOpacity
             activeOpacity={0.8}
@@ -252,13 +252,29 @@ export default function HomeScreen() {
         </View>
       </ScrollView>
 
-      {/* Floating Action Button (+) en rose/rouge */}
+      {/* Floating Action Button (+) — above Android nav bar */}
       <TouchableOpacity
         activeOpacity={0.9}
         onPress={() => router.push('/(tabs)/medical-record')}
-        className="absolute right-5 bottom-5 w-13 h-13 rounded-full bg-rose-500 items-center justify-center shadow-lg shadow-rose-300"
+        style={{
+          position: 'absolute',
+          right: 20,
+          bottom: 90,
+          width: 56,
+          height: 56,
+          borderRadius: 28,
+          backgroundColor: '#F43F5E',
+          alignItems: 'center',
+          justifyContent: 'center',
+          elevation: 12,
+          zIndex: 9999,
+          shadowColor: '#F43F5E',
+          shadowOffset: { width: 0, height: 4 },
+          shadowOpacity: 0.35,
+          shadowRadius: 8,
+        }}
       >
-        <Text className="text-white text-2xl font-black mb-0.5">+</Text>
+        <Text style={{ color: '#FFFFFF', fontSize: 28, fontWeight: '900', marginBottom: 2, fontFamily: 'Cairo_900Black' }}>+</Text>
       </TouchableOpacity>
     </SafeAreaView>
   );
