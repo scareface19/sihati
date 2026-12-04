@@ -533,34 +533,39 @@ export default function PharmaciesRadarScreen() {
               </View>
             </View>
 
-            {/* Action Buttons */}
-            <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', gap: 8, paddingTop: 10, borderTopWidth: 1, borderTopColor: '#F1F5F9' }}>
-              <TouchableOpacity
-                onPress={() => handleCall(pharmacy.phone)}
-                className="flex-1 py-2.5 bg-slate-100 active:bg-slate-200 rounded-xl flex-row items-center justify-center gap-1 border border-slate-200"
-              >
-                <Phone color="#1E293B" size={13} />
-                <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-[11px] font-bold text-slate-800">
-                  {pCopy.callBtn}
-                </Text>
-              </TouchableOpacity>
+            {/* Action Buttons (2-row layout: Call + GPS Map on row 1, Reserve full-width on row 2) */}
+            <View style={{ gap: 8, paddingTop: 10, borderTopWidth: 1, borderTopColor: '#F1F5F9' }}>
+              <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', gap: 8 }}>
+                <TouchableOpacity
+                  onPress={() => handleCall(pharmacy.phone)}
+                  className="flex-1 py-2.5 bg-slate-100 active:bg-slate-200 rounded-xl items-center justify-center border border-slate-200"
+                  style={{ flexDirection: isRTL ? 'row-reverse' : 'row', gap: 6 }}
+                >
+                  <Phone color="#1E293B" size={14} />
+                  <Text numberOfLines={1} style={fontBold ? { fontFamily: fontBold } : undefined} className="text-xs font-bold text-slate-800">
+                    {pCopy.callBtn}
+                  </Text>
+                </TouchableOpacity>
 
-              <TouchableOpacity
-                onPress={() => handleOpenMap(pharmacy)}
-                className="flex-1 py-2.5 bg-sky-50 active:bg-sky-100 rounded-xl flex-row items-center justify-center gap-1 border border-sky-200"
-              >
-                <Navigation color="#0369A1" size={13} />
-                <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-[11px] font-bold text-sky-800">
-                  {lang === 'ar' ? 'خريطة GPS' : lang === 'en' ? 'GPS Map' : 'Carte GPS'}
-                </Text>
-              </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => handleOpenMap(pharmacy)}
+                  className="flex-1 py-2.5 bg-sky-50 active:bg-sky-100 rounded-xl items-center justify-center border border-sky-200"
+                  style={{ flexDirection: isRTL ? 'row-reverse' : 'row', gap: 6 }}
+                >
+                  <Navigation color="#0369A1" size={14} />
+                  <Text numberOfLines={1} style={fontBold ? { fontFamily: fontBold } : undefined} className="text-xs font-bold text-sky-800">
+                    {lang === 'ar' ? 'خريطة GPS' : lang === 'en' ? 'GPS Map' : 'Carte GPS'}
+                  </Text>
+                </TouchableOpacity>
+              </View>
 
               <TouchableOpacity
                 onPress={() => handleOpenReserve(pharmacy)}
-                className="flex-1 py-2.5 bg-emerald-600 active:bg-emerald-700 rounded-xl flex-row items-center justify-center gap-1 shadow-sm"
+                className="w-full py-2.5 bg-emerald-600 active:bg-emerald-700 rounded-xl items-center justify-center shadow-sm"
+                style={{ flexDirection: isRTL ? 'row-reverse' : 'row', gap: 6 }}
               >
-                <ShoppingBag color="#FFFFFF" size={13} />
-                <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-[11px] font-bold text-white">
+                <ShoppingBag color="#FFFFFF" size={14} />
+                <Text numberOfLines={1} style={fontBold ? { fontFamily: fontBold } : undefined} className="text-xs font-bold text-white">
                   {pCopy.reserveBtn}
                 </Text>
               </TouchableOpacity>
