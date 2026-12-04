@@ -61,7 +61,7 @@ export class AuthService {
       firstName: dto.firstName,
       lastName: dto.lastName,
       role: dto.role || UserRole.PATIENT,
-      isActive: isPatient ? false : true, // Patients require Admin approval
+      isActive: false, // Tous les comptes (Médecin, Citoyen, Laboratoire, Pharmacie) doivent être validés par l'administrateur
     });
     await this.userRepo.save(user);
 
@@ -92,7 +92,20 @@ export class AuthService {
       await this.doctorRepo.save(doctor);
     }
 
-    return this.generateToken(user);
+    return {
+      accessToken: null,
+      user: {
+        id: user.id,
+        phone: user.phone,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        role: user.role,
+        isActive: user.isActive,
+      },
+      status: 'PENDING_VALIDATION',
+      message: "Votre compte a été créé et est en attente de validation par l'administrateur.",
+    };
   }
 
   async login(dto: LoginDto) {
@@ -251,6 +264,12 @@ export class AuthService {
 
     if (!isMatch) {
       throw new UnauthorizedException('Identifiants incorrects');
+    }
+
+    if (!user.isActive) {
+      throw new UnauthorizedException(
+        "Votre compte est en attente de validation par l'administrateur."
+      );
     }
 
     return this.generateToken(user);

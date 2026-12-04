@@ -61,6 +61,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const res = await api.post('/auth/login', { phoneOrEmail, password });
     const { accessToken, user: loggedUser } = res.data;
 
+    if (!accessToken || loggedUser?.isActive === false) {
+      throw new Error("Votre compte est en attente de validation par l'administrateur.");
+    }
+
     setToken(accessToken);
     setUser(loggedUser);
     localStorage.setItem('sihati_token', accessToken);

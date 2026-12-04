@@ -174,9 +174,11 @@ export default function RegisterPage() {
 
       const res = await api.post('/auth/register', payload);
 
-      if (res.data?.accessToken) {
-        localStorage.setItem('sihati_token', res.data.accessToken);
-        localStorage.setItem('sihati_user', JSON.stringify(res.data.user));
+      if (res.data?.user) {
+        if (res.data?.accessToken && res.data?.user?.isActive !== false) {
+          localStorage.setItem('sihati_token', res.data.accessToken);
+          localStorage.setItem('sihati_user', JSON.stringify(res.data.user));
+        }
         setCreatedUser(res.data.user);
         setSuccess(true);
       }
@@ -265,130 +267,64 @@ export default function RegisterPage() {
             </div>
           )}
 
-          {/* Success Screen */}
+          {/* Success Screen: Pending Admin Validation for All Roles */}
           {success ? (
             <div className="py-8 text-center space-y-6 animate-fadeIn">
-              <div className="w-20 h-20 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mx-auto shadow-inner">
-                <CheckCircle2 className="w-12 h-12 text-emerald-600" />
+              <div className="w-20 h-20 bg-amber-100 text-amber-700 rounded-full flex items-center justify-center mx-auto shadow-inner">
+                <ShieldCheck className="w-11 h-11 text-amber-600" />
               </div>
               <div className="space-y-2">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">
+                  {language === 'ar' ? 'قيد المراجعة والمصادقة الإدارية' : 'En attente de validation administrateur'}
+                </span>
                 <h2 className="text-2xl font-black text-slate-900">
-                  {role === 'PHARMACY'
-                    ? (language === 'ar' ? 'تم تفعيل حساب الصيدلية بنجاح !' : 'Officine Enregistrée avec Succès !')
-                    : (language === 'ar' ? 'مرحباً بك في منظومة صحّتي !' : 'Bienvenue sur SIHATI !')}
+                  {language === 'ar'
+                    ? 'تم تسجيل طلبكم بنجاح !'
+                    : 'Inscription enregistrée avec succès !'}
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-600 max-w-md mx-auto">
-                  {role === 'PHARMACY'
-                    ? (language === 'ar'
-                      ? `تم ربط حساب صيدلية ${formData.pharmacyName || formData.lastName} بصفة رسمية في شبكة سطيف. يمكنك الآن إدارة المخزون ورادار الحراسة وصرف الوصفات.`
-                      : `Votre officine ${formData.pharmacyName || formData.lastName} est active. Vous pouvez gérer le radar de garde et délivrer les ordonnances.`)
-                    : (language === 'ar'
-                      ? `تم إنشاء حسابكم الطبي بنجاح للمواطن: ${createdUser?.firstName} ${createdUser?.lastName} وتوليد بطاقة الطوارئ الرقمية 3D الخاصة بكم.`
-                      : `Votre compte médical a été créé avec succès pour ${createdUser?.firstName} ${createdUser?.lastName}. Votre Carte 3D est désormais active.`)}
+                <p className="text-xs sm:text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
+                  {language === 'ar'
+                    ? `شكراً ${createdUser?.firstName || formData.firstName} ${createdUser?.lastName || formData.lastName}. جميع الحسابات الجديدة (طبيب، مواطن، مخبر، صيدلية) تخضع لمصادقة الإدارة قبل التفعيل. ستتمكن من تسجيل الدخول فور تفعيل حسابك.`
+                    : `Merci ${createdUser?.firstName || formData.firstName} ${createdUser?.lastName || formData.lastName}. Chaque nouveau compte (Médecin, Citoyen, Laboratoire, Pharmacie) doit être validé par un administrateur avant activation.`}
                 </p>
               </div>
 
-              {/* Dynamic Badge / Card Preview based on role */}
-              {role === 'PHARMACY' ? (
-                <div className="max-w-md mx-auto bg-gradient-to-br from-emerald-900 via-teal-900 to-slate-900 p-6 rounded-3xl text-white shadow-xl text-left border-2 border-emerald-400/40 space-y-3" dir="ltr">
-                  <div className="flex justify-between items-center border-b border-white/20 pb-2">
-                    <span className="text-[10px] font-bold text-emerald-300">RÉPUBLIQUE ALGÉRIENNE • ORDRE DES PHARMACIENS</span>
-                    <span className="text-sm">🇩🇿</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center text-emerald-300">
-                      <Pill className="w-6 h-6" />
-                    </div>
-                    <span className={`px-3 py-1 text-xs font-black rounded-xl shadow ${formData.isNightGuard ? 'bg-amber-500 text-slate-950' : 'bg-emerald-600 text-white'}`}>
-                      {formData.isNightGuard ? 'GARDE DE NUIT ACTIVE' : 'OFFICINE CONVENTIONNÉE'}
-                    </span>
-                  </div>
-                  <div>
-                    <p className="font-black text-base text-white">{formData.pharmacyName || `Pharmacie Dr. ${formData.lastName}`}</p>
-                    <p className="text-xs text-emerald-200">Titulaire: Dr. {formData.firstName} {formData.lastName}</p>
-                    <p className="text-[10px] text-slate-300 font-mono mt-0.5">{formData.commune}, Sétif • Agrément DSP-SETIF</p>
-                  </div>
-                  <div className="pt-2 border-t border-white/20 flex justify-between text-[10px] text-emerald-200">
-                    <span>Délivrance Sécurisée CHIFA / CNAS</span>
-                    <span className="text-emerald-400 font-bold">Connecté au Radar</span>
-                  </div>
+              <div className="max-w-md mx-auto bg-slate-50 border border-slate-200 rounded-2xl p-4 text-start space-y-2 text-xs">
+                <div className="flex justify-between">
+                  <span className="text-slate-500">{language === 'ar' ? 'نوع الحساب' : 'Type de compte'}</span>
+                  <span className="font-bold text-slate-900">{role}</span>
                 </div>
-              ) : (
-                <div className="max-w-md mx-auto bg-gradient-to-br from-emerald-800 to-teal-950 p-6 rounded-3xl text-white shadow-xl text-left border-2 border-emerald-400/40 space-y-3" dir="ltr">
-                  <div className="flex justify-between items-center border-b border-white/20 pb-2">
-                    <span className="text-[10px] font-bold text-emerald-200">RÉPUBLIQUE ALGÉRIENNE • CARTE SOS</span>
-                    <span className="text-sm">🇩🇿</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <div className="w-10 h-7 rounded bg-amber-400 border border-amber-600"></div>
-                    <span className="px-3 py-1 bg-red-600 text-white font-black text-lg rounded-xl shadow">
-                      {formData.bloodGroup}
-                    </span>
-                  </div>
-                  <div>
-                    <p className="font-bold text-sm text-white">{formData.firstName} {formData.lastName}</p>
-                    <p className="text-[10px] text-emerald-200 font-mono">DZ-SETIF-{new Date().getFullYear()}-00{createdUser?.id || '89'}</p>
-                  </div>
-                  <div className="pt-2 border-t border-white/20 flex justify-between text-[9px] text-white/80">
-                    <span>Allergie: {formData.allergies || 'Aucune'}</span>
-                    <span className="text-emerald-300 font-bold">Liaison 14 Active</span>
-                  </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500">{language === 'ar' ? 'رقم الهاتف' : 'Téléphone'}</span>
+                  <span className="font-mono font-bold text-slate-900" dir="ltr">{formData.phone}</span>
                 </div>
-              )}
-
-              <div className="flex flex-wrap justify-center gap-3 pt-4">
-                {role === 'PHARMACY' ? (
-                  <>
-                    <Link
-                      href="/pharmacies"
-                      className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl text-xs transition flex items-center gap-2 shadow-lg shadow-emerald-200"
-                    >
-                      <Pill className="w-4 h-4" />
-                      <span>{language === 'ar' ? 'فتح رادار صيدليتي ومخزون الأدوية' : 'Accéder au Radar Officine'}</span>
-                    </Link>
-                    <Link
-                      href="/prescriptions/new"
-                      className="px-6 py-3 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-2xl text-xs transition flex items-center gap-2"
-                    >
-                      <FileText className="w-4 h-4" />
-                      <span>{language === 'ar' ? 'صرف وتأكيد الوصفات الطبية' : 'Délivrance Ordonnances'}</span>
-                    </Link>
-                  </>
-                ) : role === 'DOCTOR' ? (
-                  <>
-                    <Link
-                      href="/dashboard"
-                      className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl text-xs transition flex items-center gap-2 shadow-lg shadow-emerald-200"
-                    >
-                      <Activity className="w-4 h-4" />
-                      <span>{language === 'ar' ? 'لوحة تحكم الطبيب' : 'Tableau de bord'}</span>
-                    </Link>
-                    <Link
-                      href="/prescriptions/new"
-                      className="px-6 py-3 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-2xl text-xs transition flex items-center gap-2"
-                    >
-                      <FileText className="w-4 h-4" />
-                      <span>{language === 'ar' ? 'تحرير وصفة طبية ذكية' : 'Nouvelle Prescription'}</span>
-                    </Link>
-                  </>
-                ) : (
-                  <>
-                    <Link
-                      href="/emergency-card"
-                      className="px-6 py-3 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-2xl text-xs transition flex items-center gap-2"
-                    >
-                      <CreditCard className="w-4 h-4 text-emerald-400" />
-                      <span>{language === 'ar' ? 'استعراض بطاقتي الصحية 3D' : 'Consulter ma Carte 3D'}</span>
-                    </Link>
-                    <Link
-                      href="/patients/1"
-                      className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl text-xs transition flex items-center gap-2"
-                    >
-                      <FolderOpen className="w-4 h-4" />
-                      <span>{language === 'ar' ? 'دخول ملفي الطبي الشامل' : 'Ouvrir mon Dossier Médical'}</span>
-                    </Link>
-                  </>
+                {role === 'PATIENT' && formData.nin && (
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">{language === 'ar' ? 'رقم التعريف الوطني (NIN)' : 'NIN'}</span>
+                    <span className="font-mono font-bold text-sky-700" dir="ltr">{formData.nin}</span>
+                  </div>
                 )}
+                <div className="flex justify-between">
+                  <span className="text-slate-500">{language === 'ar' ? 'الحالة' : 'Statut'}</span>
+                  <span className="font-bold text-amber-700">
+                    {language === 'ar' ? 'في انتظار موافقة الإدارة' : 'En attente de validation'}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap justify-center gap-3 pt-2">
+                <Link
+                  href="/login"
+                  className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl text-xs transition flex items-center gap-2 shadow-lg shadow-emerald-200"
+                >
+                  <span>{language === 'ar' ? 'الانتقال إلى صفحة تسجيل الدخول' : 'Aller à la page de connexion'}</span>
+                </Link>
+                <Link
+                  href="/"
+                  className="px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-2xl text-xs transition flex items-center gap-2"
+                >
+                  <span>{language === 'ar' ? 'الصفحة الرئيسية' : 'Accueil'}</span>
+                </Link>
               </div>
             </div>
           ) : (
