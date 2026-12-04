@@ -10,117 +10,233 @@ import {
   ActivityIndicator,
   RefreshControl,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { apiRequest, getAuthToken, getCurrentSession } from '../../services/api';
+import {
+  FileText,
+  Activity,
+  Pill,
+  FlaskConical,
+  FolderOpen,
+  HeartPulse,
+  Plus,
+  X,
+  Stethoscope,
+  Calendar,
+  CheckCircle2,
+  Upload,
+} from 'lucide-react-native';
+import { apiRequest, getAuthToken, getCurrentSession, setCurrentSession } from '../../services/api';
 import { useMobileLanguage, type MobileLang } from '../../services/i18n';
 
-const RECORD_COPY: Record<
+const SPECIALTIES_15 = [
+  { key: 'général', nameAr: 'الطب العام', nameFr: 'Médecine Générale', route: '' },
+  { key: 'cardio', nameAr: 'أمراض القلب', nameFr: 'Cardiologie', route: '/dossier-cardiologie' },
+  { key: 'endocr', nameAr: 'السكري والغدد', nameFr: 'Endocrinologie', route: '' },
+  { key: 'pneumo', nameAr: 'الأمراض الصدرية', nameFr: 'Pneumologie', route: '' },
+  { key: 'néphro', nameAr: 'أمراض الكلى', nameFr: 'Néphrologie', route: '' },
+  { key: 'gastro', nameAr: 'الجهاز الهضمي', nameFr: 'Gastro-entérologie', route: '' },
+  { key: 'dermato', nameAr: 'الأمراض الجلدية', nameFr: 'Dermatologie', route: '' },
+  { key: 'pédia', nameAr: 'طب الأطفال', nameFr: 'Pédiatrie', route: '' },
+  { key: 'gynéco', nameAr: 'النساء والتوليد', nameFr: 'Gynécologie', route: '' },
+  { key: 'neuro', nameAr: 'طب الأعصاب', nameFr: 'Neurologie', route: '' },
+  { key: 'ortho', nameAr: 'العظام والمفاصل', nameFr: 'Orthopédie', route: '' },
+  { key: 'ophtalmo', nameAr: 'طب العيون', nameFr: 'Ophtalmologie', route: '' },
+  { key: 'orl', nameAr: 'الأنف والأذن والحنجرة', nameFr: 'ORL', route: '' },
+  { key: 'dent', nameAr: 'طب الأسنان', nameFr: 'Dentisterie', route: '' },
+  { key: 'onco', nameAr: 'الأورام', nameFr: 'Oncologie', route: '' },
+];
+
+const DOC_TYPES: { key: string; ar: string; fr: string; en: string }[] = [
+  { key: 'LAB_RESULT', ar: 'تحليل مخبري', fr: 'Analyse Labo', en: 'Lab Result' },
+  { key: 'XRAY', ar: 'أشعة سينية', fr: 'Radiographie', en: 'X-Ray' },
+  { key: 'SCANNER', ar: 'سكانير / رنين', fr: 'Scanner / IRM', en: 'CT / MRI' },
+  { key: 'REPORT', ar: 'تقرير طبي', fr: 'Compte-rendu', en: 'Report' },
+];
+
+const COPY: Record<
   MobileLang,
   {
     title: string;
     subtitle: string;
-    emergencyCard: string;
+    vitalsTitle: string;
     blood: string;
+    weight: string;
+    height: string;
+    bmi: string;
     allergies: string;
     chronic: string;
-    tabHistory: string;
-    tabSpecialties: string;
-    historyTitle: string;
+    none: string;
+    tabConsults: string;
+    tabRx: string;
+    tabLabs: string;
+    tabSpecs: string;
+    emptyConsults: string;
+    emptyRx: string;
+    emptyLabs: string;
+    addDocBtn: string;
+    modalTitle: string;
+    docTitleLabel: string;
+    docTitlePlaceholder: string;
+    docTypeLabel: string;
+    docNotesLabel: string;
+    docNotesPlaceholder: string;
+    saveDocBtn: string;
+    archived: string;
+    treatment: string;
+    files: string;
+    uploadSuccess: string;
+    uploadError: string;
+    requiredTitle: string;
   }
 > = {
   ar: {
-    title: 'الملف الطبي',
-    subtitle: 'منظم حسب التخصص الطبي • مزامنة سحابية',
-    emergencyCard: 'بطاقة الطوارئ السريعة',
-    blood: 'فصيلة الدم',
-    allergies: 'الحساسية الحرجة',
+    title: 'الملف الطبي الشامل',
+    subtitle: 'بيانات حية متزامنة مع رعايتي • قانون 18-07',
+    vitalsTitle: 'المؤشرات الحيوية والبطاقة الطارئة',
+    blood: 'الفصيلة',
+    weight: 'الوزن',
+    height: 'الطول',
+    bmi: 'مؤشر الكتلة',
+    allergies: 'الحساسية',
     chronic: 'الأمراض المزمنة',
-    tabHistory: '📋 السجل السريري',
-    tabSpecialties: '📁 التخصصات (15)',
-    historyTitle: 'السجل السريري الموحد',
+    none: 'لا توجد',
+    tabConsults: 'الاستشارات',
+    tabRx: 'الوصفات',
+    tabLabs: 'التحاليل',
+    tabSpecs: 'التخصصات',
+    emptyConsults: 'لا توجد استشارات طبية مسجلة بعد.',
+    emptyRx: 'لا توجد وصفات طبية مسجلة بعد.',
+    emptyLabs: 'لا توجد تحاليل أو أشعة مودعة بعد.',
+    addDocBtn: 'إضافة تحليل أو أشعة',
+    modalTitle: 'إيداع وثيقة طبية في الملف',
+    docTitleLabel: 'عنوان التحليل أو الأشعة',
+    docTitlePlaceholder: 'مثال: تحليل دم شامل NFS أو أشعة صدر',
+    docTypeLabel: 'نوع الوثيقة',
+    docNotesLabel: 'ملاحظات أو خلاصة النتيجة',
+    docNotesPlaceholder: 'مثال: النتيجة طبيعية، الهيموغلوبين 14.2',
+    saveDocBtn: 'حفظ في الملف الطبي',
+    archived: 'محفوظ',
+    treatment: 'العلاج',
+    files: 'ملف',
+    uploadSuccess: 'تمت إضافة الوثيقة إلى ملفك الطبي بنجاح.',
+    uploadError: 'تعذر حفظ الوثيقة.',
+    requiredTitle: 'يرجى إدخال عنوان الوثيقة.',
   },
   fr: {
-    title: 'Dossier Médical',
-    subtitle: 'Organisé par spécialité médicale • Synchronisé Cloud',
-    emergencyCard: "Fiche d'Urgence Rapide",
-    blood: 'Groupe Sanguin',
-    allergies: 'Allergies Critiques',
+    title: 'Dossier Médical Complet',
+    subtitle: 'Données synchronisées en direct • Loi 18-07',
+    vitalsTitle: 'Constantes Vitales & Fiche Urgence',
+    blood: 'Groupe',
+    weight: 'Poids',
+    height: 'Taille',
+    bmi: 'IMC',
+    allergies: 'Allergies',
     chronic: 'Maladies Chroniques',
-    tabHistory: '📋 Historique Clinique',
-    tabSpecialties: '📁 Spécialités (15)',
-    historyTitle: 'Historique Clinique Unifié',
+    none: 'Aucune',
+    tabConsults: 'Consultations',
+    tabRx: 'Ordonnances',
+    tabLabs: 'Analyses',
+    tabSpecs: 'Spécialités',
+    emptyConsults: 'Aucune consultation médicale enregistrée.',
+    emptyRx: 'Aucune ordonnance électronique enregistrée.',
+    emptyLabs: 'Aucune analyse ou radiographie déposée.',
+    addDocBtn: 'Ajouter Analyse / Radio',
+    modalTitle: 'Déposer un document médical',
+    docTitleLabel: "Titre de l'analyse ou radio",
+    docTitlePlaceholder: 'Ex: Bilan NFS ou Radio thoracique',
+    docTypeLabel: 'Type de document',
+    docNotesLabel: 'Notes / Résumé',
+    docNotesPlaceholder: 'Ex: Résultat normal, CRP 4 mg/L',
+    saveDocBtn: 'Enregistrer au dossier',
+    archived: 'Archivé',
+    treatment: 'Traitement',
+    files: 'dossier(s)',
+    uploadSuccess: 'Document ajouté à votre dossier médical.',
+    uploadError: "Impossible d'ajouter le document.",
+    requiredTitle: 'Veuillez saisir un titre.',
   },
   en: {
-    title: 'Medical Record',
-    subtitle: 'Organized by specialty • Cloud Synchronized',
-    emergencyCard: 'Quick Emergency Card',
-    blood: 'Blood Group',
-    allergies: 'Critical Allergies',
-    chronic: 'Chronic Diseases',
-    tabHistory: '📋 Clinical History',
-    tabSpecialties: '📁 Specialties (15)',
-    historyTitle: 'Unified Clinical History',
+    title: 'Complete Medical Record',
+    subtitle: 'Live synchronized data • Law 18-07',
+    vitalsTitle: 'Vital Signs & Emergency Summary',
+    blood: 'Blood',
+    weight: 'Weight',
+    height: 'Height',
+    bmi: 'BMI',
+    allergies: 'Allergies',
+    chronic: 'Chronic Conditions',
+    none: 'None',
+    tabConsults: 'Consults',
+    tabRx: 'Rx',
+    tabLabs: 'Labs',
+    tabSpecs: 'Specialties',
+    emptyConsults: 'No medical consultations recorded yet.',
+    emptyRx: 'No electronic prescriptions recorded yet.',
+    emptyLabs: 'No lab results or imaging uploaded yet.',
+    addDocBtn: 'Upload Lab / X-Ray',
+    modalTitle: 'Upload Medical Document',
+    docTitleLabel: 'Document / Lab Title',
+    docTitlePlaceholder: 'e.g. Complete Blood Count (CBC)',
+    docTypeLabel: 'Document Type',
+    docNotesLabel: 'Summary / Notes',
+    docNotesPlaceholder: 'e.g. Normal range',
+    saveDocBtn: 'Save to Medical Record',
+    archived: 'Archived',
+    treatment: 'Treatment',
+    files: 'record(s)',
+    uploadSuccess: 'Document saved to your medical record.',
+    uploadError: 'Unable to save document.',
+    requiredTitle: 'Please enter a title.',
   },
 };
 
-const SPECIALTIES_15 = [
-  { key: 'général', name: 'الطب العام', nameFr: 'Médecine Générale', icon: '🩺', bg: 'bg-teal-50' },
-  { key: 'cardio', name: 'أمراض القلب', nameFr: 'Cardiologie', icon: '❤️', bg: 'bg-rose-50', route: '/dossier-cardiologie' },
-  { key: 'endocr', name: 'السكري والغدد الصماء', nameFr: 'Endocrinologie', icon: '🩸', bg: 'bg-red-50' },
-  { key: 'pneumo', name: 'الأمراض الصدرية', nameFr: 'Pneumologie', icon: '🫁', bg: 'bg-sky-50' },
-  { key: 'néphro', name: 'أمراض الكلى', nameFr: 'Néphrologie', icon: '💧', bg: 'bg-cyan-50' },
-  { key: 'gastro', name: 'الجهاز الهضمي', nameFr: 'Gastro-entérologie', icon: '🧬', bg: 'bg-amber-50' },
-  { key: 'dermato', name: 'الأمراض الجلدية', nameFr: 'Dermatologie', icon: '🧴', bg: 'bg-orange-50' },
-  { key: 'pédia', name: 'طب الأطفال', nameFr: 'Pédiatrie', icon: '👶', bg: 'bg-pink-50' },
-  { key: 'gynéco', name: 'النساء والتوليد', nameFr: 'Gynécologie', icon: '🤰', bg: 'bg-fuchsia-50' },
-  { key: 'neuro', name: 'طب الأعصاب', nameFr: 'Neurologie', icon: '🧠', bg: 'bg-purple-50' },
-  { key: 'ortho', name: 'العظام والمفاصل', nameFr: 'Orthopédie', icon: '🦴', bg: 'bg-stone-100' },
-  { key: 'ophtalmo', name: 'طب العيون', nameFr: 'Ophtalmologie', icon: '👁️', bg: 'bg-yellow-50' },
-  { key: 'orl', name: 'الأنف والأذن والحنجرة', nameFr: 'ORL', icon: '👂', bg: 'bg-lime-50' },
-  { key: 'dent', name: 'طب الأسنان', nameFr: 'Dentisterie', icon: '🦷', bg: 'bg-indigo-50' },
-  { key: 'onco', name: 'الأورام', nameFr: 'Oncologie', icon: '🎗️', bg: 'bg-violet-50' },
-];
-
-const DOC_TYPES = [
-  { key: 'LAB_RESULT', label: 'Analyse Labo 🔬' },
-  { key: 'XRAY', label: 'Radiographie 🫁' },
-  { key: 'SCANNER', label: 'Scanner / IRM 🧠' },
-  { key: 'REPORT', label: 'Compte-rendu 📄' },
-];
-
 export default function MedicalRecordScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { lang, isRTL, fontRegular, fontBold, fontBlack } = useMobileLanguage();
-  const copy = RECORD_COPY[lang];
+  const copy = COPY[lang];
   const session = getCurrentSession();
 
   const [profile, setProfile] = useState<any>(session.profile || null);
   const [records, setRecords] = useState<any[]>([]);
+  const [prescriptions, setPrescriptions] = useState<any[]>([]);
   const [documents, setDocuments] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [viewMode, setViewMode] = useState<'HISTORY' | 'SPECIALTIES'>('HISTORY');
+  const [activeTab, setActiveTab] = useState<'CONSULTS' | 'RX' | 'LABS' | 'SPECS'>('CONSULTS');
 
-  // Upload Document Modal
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [docTitle, setDocTitle] = useState('');
   const [docType, setDocType] = useState('LAB_RESULT');
+  const [docNotes, setDocNotes] = useState('');
   const [uploading, setUploading] = useState(false);
 
   const loadMedicalData = useCallback(async () => {
     const token = getAuthToken();
-    if (!token) return;
+    if (!token) {
+      setLoading(false);
+      return;
+    }
     try {
-      const [pData, rData, dData] = await Promise.all([
+      const [pData, rData, rxData, dData] = await Promise.all([
         apiRequest({ method: 'GET', url: '/patients/me' }).catch(() => null),
         apiRequest({ method: 'GET', url: '/patients/me/records' }).catch(() => []),
+        apiRequest({ method: 'GET', url: '/prescriptions/my-prescriptions' }).catch(() => []),
         apiRequest({ method: 'GET', url: '/patients/me/documents' }).catch(() => []),
       ]);
-      if (pData) setProfile(pData);
-      if (Array.isArray(rData)) setRecords(rData);
-      if (Array.isArray(dData)) setDocuments(dData);
+
+      if (pData) {
+        setProfile(pData);
+        if (pData.user) setCurrentSession(pData.user, pData);
+      }
+      setRecords(Array.isArray(rData) ? rData : []);
+      setPrescriptions(Array.isArray(rxData) ? rxData : []);
+      setDocuments(Array.isArray(dData) ? dData : []);
     } catch {
-      // Keep graceful defaults
+      // ignore
+    } finally {
+      setLoading(false);
     }
   }, []);
 
@@ -134,42 +250,30 @@ export default function MedicalRecordScreen() {
     setRefreshing(false);
   };
 
-  const handleUploadDocument = async () => {
+  const handleUploadDoc = async () => {
     if (!docTitle.trim()) {
-      Alert.alert('Titre requis', 'Veuillez saisir le titre du document (ex: Bilan Glycémie).');
+      Alert.alert('Info', copy.requiredTitle);
       return;
     }
-
     setUploading(true);
     try {
-      const token = getAuthToken();
-      if (token) {
-        await apiRequest({
-          method: 'POST',
-          url: '/patients/me/documents',
-          data: {
-            title: docTitle.trim(),
-            documentType: docType,
-            fileUrl: `/uploads/mobile/${Date.now()}.pdf`,
-          },
-        });
-        await loadMedicalData();
-      } else {
-        setDocuments((prev) => [
-          {
-            id: Date.now(),
-            title: docTitle.trim(),
-            documentType: docType,
-            createdAt: new Date().toISOString(),
-          },
-          ...prev,
-        ]);
-      }
+      await apiRequest({
+        method: 'POST',
+        url: '/patients/me/documents',
+        data: {
+          title: docTitle.trim(),
+          documentType: docType,
+          notes: docNotes.trim() || undefined,
+          uploadedBy: 'PATIENT',
+        },
+      });
       setDocTitle('');
+      setDocNotes('');
       setShowUploadModal(false);
-      Alert.alert('Succès', 'Document médical ajouté à votre dossier sur le cloud Sihati.');
+      await loadMedicalData();
+      Alert.alert('✓', copy.uploadSuccess);
     } catch (err: any) {
-      Alert.alert('Erreur', err.response?.data?.message || 'Impossible de téléverser le document.');
+      Alert.alert('Erreur', err?.response?.data?.message || copy.uploadError);
     } finally {
       setUploading(false);
     }
@@ -178,336 +282,459 @@ export default function MedicalRecordScreen() {
   const countBySpecialty = (keyword: string) =>
     records.filter((r) => (r.specialty || '').toLowerCase().includes(keyword.toLowerCase())).length;
 
+  const weight = Number(profile?.weightKg) || 0;
+  const heightM = (Number(profile?.heightCm) || 0) / 100;
+  const bmi = weight > 0 && heightM > 0 ? (weight / (heightM * heightM)).toFixed(1) : '—';
+
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#F8FAFC' }}>
-      <ScrollView
-        className="px-4 py-3"
-        showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+    <View style={{ flex: 1, backgroundColor: '#F8FAFC' }}>
+      {/* Institutional Emerald Header */}
+      <View
+        style={{
+          backgroundColor: '#064E3B',
+          paddingHorizontal: 16,
+          paddingTop: Math.max(insets.top, 20) + 10,
+          paddingBottom: 18,
+          borderBottomLeftRadius: 24,
+          borderBottomRightRadius: 24,
+        }}
       >
-        {/* Titre */}
-        <View style={{ marginBottom: 16, alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
-          <Text style={{ textAlign: isRTL ? 'right' : 'left', ...(fontBlack ? { fontFamily: fontBlack } : {}) }} className="text-xl font-black text-slate-900">
-            {copy.title}
-          </Text>
-          <Text style={{ textAlign: isRTL ? 'right' : 'left', ...(fontRegular ? { fontFamily: fontRegular } : {}) }} className="text-xs text-slate-400">
-            {copy.subtitle}
-          </Text>
-        </View>
-
-        {/* Fiche d'Urgence Rapide */}
-        <View className="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3.5 mb-5 space-y-2">
-          <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
-            <Text className="text-rose-600 font-bold text-sm">+</Text>
-            <Text style={fontBlack ? { fontFamily: fontBlack } : undefined} className="text-xs font-black text-rose-600">
-              {copy.emergencyCard}
+        <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <View style={{ flex: 1, alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
+            <Text style={{ fontSize: 19, fontWeight: '900', color: '#FFFFFF', textAlign: isRTL ? 'right' : 'left', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>
+              {copy.title}
+            </Text>
+            <Text style={{ fontSize: 11, fontWeight: '600', color: '#A7F3D0', marginTop: 2, textAlign: isRTL ? 'right' : 'left', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+              {copy.subtitle}
             </Text>
           </View>
-
-          <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', justifyContent: 'space-between', paddingTop: 4, borderTopWidth: 1, borderTopColor: '#D1FAE5' }}>
-            <View style={{ flex: 1, alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
-              <Text style={fontRegular ? { fontFamily: fontRegular } : undefined} className="text-[10px] text-slate-400">{copy.blood}</Text>
-              <Text className="text-xs font-black text-slate-900">{profile?.bloodGroup || 'O+'}</Text>
-            </View>
-            <View style={{ flex: 1, alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
-              <Text style={fontRegular ? { fontFamily: fontRegular } : undefined} className="text-[10px] text-slate-400">{copy.allergies}</Text>
-              <Text className="text-xs font-bold text-rose-700">{profile?.allergies || 'Pénicilline'}</Text>
-            </View>
-          </View>
-
-          <View style={{ paddingTop: 4, borderTopWidth: 1, borderTopColor: '#D1FAE5', alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
-            <Text style={fontRegular ? { fontFamily: fontRegular } : undefined} className="text-[10px] text-slate-400">{copy.chronic}</Text>
-            <Text style={{ textAlign: isRTL ? 'right' : 'left' }} className="text-[11px] font-semibold text-slate-800">
-              {profile?.chronicDiseases || 'Hypertension Artérielle, Diabète Type 2'}
-            </Text>
-          </View>
-        </View>
-
-        {/* Sélecteur Simple : Historique Clinique vs 15 Spécialités */}
-        <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row' }} className="bg-slate-200/70 p-1 rounded-2xl mb-4">
           <TouchableOpacity
-            onPress={() => setViewMode('HISTORY')}
-            className={`flex-1 py-2.5 rounded-xl items-center ${viewMode === 'HISTORY' ? 'bg-white shadow-xs' : ''}`}
+            onPress={() => setShowUploadModal(true)}
+            style={{
+              backgroundColor: '#10B981',
+              paddingHorizontal: 12,
+              paddingVertical: 8,
+              borderRadius: 12,
+              flexDirection: isRTL ? 'row-reverse' : 'row',
+              alignItems: 'center',
+              gap: 5,
+            }}
           >
-            <Text style={fontBold ? { fontFamily: fontBold } : undefined} className={`text-xs font-bold ${viewMode === 'HISTORY' ? 'text-emerald-700' : 'text-slate-600'}`}>
-              {copy.tabHistory} ({records.length || 2})
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => setViewMode('SPECIALTIES')}
-            className={`flex-1 py-2.5 rounded-xl items-center ${viewMode === 'SPECIALTIES' ? 'bg-white shadow-xs' : ''}`}
-          >
-            <Text style={fontBold ? { fontFamily: fontBold } : undefined} className={`text-xs font-bold ${viewMode === 'SPECIALTIES' ? 'text-emerald-700' : 'text-slate-600'}`}>
-              {copy.tabSpecialties}
+            <Plus color="#FFFFFF" size={15} />
+            <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '800', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+              {lang === 'ar' ? 'إضافة' : lang === 'en' ? 'Add' : 'Ajouter'}
             </Text>
           </TouchableOpacity>
         </View>
+      </View>
 
-        {viewMode === 'HISTORY' ? (
-          /* HISTORIQUE CLINIQUE CHRONOLOGIQUE SIMPLE */
-          <View className="mb-5 space-y-3">
-            <Text style={{ textAlign: isRTL ? 'right' : 'left', ...(fontBlack ? { fontFamily: fontBlack } : {}) }} className="text-xs font-black text-slate-900 uppercase tracking-wider mb-1">
-              {copy.historyTitle}
+      <ScrollView
+        style={{ flex: 1, paddingHorizontal: 16 }}
+        contentContainerStyle={{ paddingTop: 14, paddingBottom: 32 }}
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#059669" />}
+      >
+        {/* Vitals & Emergency Card */}
+        <View
+          style={{
+            backgroundColor: '#FFFFFF',
+            borderRadius: 20,
+            padding: 16,
+            borderWidth: 1,
+            borderColor: '#D1FAE5',
+            marginBottom: 14,
+          }}
+        >
+          <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', alignItems: 'center', gap: 6, marginBottom: 12 }}>
+            <HeartPulse color="#059669" size={16} />
+            <Text style={{ fontSize: 13, fontWeight: '900', color: '#064E3B', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>
+              {copy.vitalsTitle}
             </Text>
-            {(records.length > 0
-              ? records
-              : [
-                  {
-                    id: 'demo-1',
-                    specialty: 'طب القلب • Cardiologie',
-                    diagnosis: 'متابعة ضغط الدم الشرياني (HTA)',
-                    clinicalNotes: 'الضغط مستقر 124/78. تخطيط القلب سليم.',
-                    treatmentPlan: 'Valsartan 80mg 1x/j',
-                    createdAt: new Date().toISOString(),
-                    doctor: { user: { firstName: 'محمد', lastName: 'علي' } },
-                  },
-                  {
-                    id: 'demo-2',
-                    specialty: 'طب عام • Médecine Générale',
-                    diagnosis: 'فحص دوري وتحاليل دم شاملة',
-                    clinicalNotes: 'النتائج طبيعية، استمرار على الفيتامين D.',
-                    treatmentPlan: 'Vitamine D3',
-                    createdAt: new Date(Date.now() - 86400000 * 15).toISOString(),
-                    doctor: { user: { firstName: 'سارة', lastName: 'أحمد' } },
-                  },
-                ]
-            ).map((rec: any) => {
+          </View>
+
+          <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', gap: 8, marginBottom: 12 }}>
+            {[
+              { label: copy.blood, value: profile?.bloodGroup || 'O+', color: '#DC2626' },
+              { label: copy.weight, value: weight ? `${weight} kg` : '—', color: '#0F172A' },
+              { label: copy.height, value: profile?.heightCm ? `${profile.heightCm} cm` : '—', color: '#0F172A' },
+              { label: copy.bmi, value: bmi, color: '#059669' },
+            ].map((stat, i) => (
+              <View
+                key={i}
+                style={{
+                  flex: 1,
+                  backgroundColor: '#F8FAFC',
+                  borderRadius: 12,
+                  paddingVertical: 8,
+                  paddingHorizontal: 6,
+                  alignItems: 'center',
+                  borderWidth: 1,
+                  borderColor: '#E2E8F0',
+                }}
+              >
+                <Text style={{ fontSize: 10, color: '#64748B', ...(fontRegular ? { fontFamily: fontRegular } : {}) }}>
+                  {stat.label}
+                </Text>
+                <Text style={{ fontSize: 13, fontWeight: '900', color: stat.color, marginTop: 2 }}>
+                  {stat.value}
+                </Text>
+              </View>
+            ))}
+          </View>
+
+          <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', gap: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: '#F1F5F9' }}>
+            <View style={{ flex: 1, alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
+              <Text style={{ fontSize: 10, color: '#64748B', ...(fontRegular ? { fontFamily: fontRegular } : {}) }}>
+                {copy.allergies}
+              </Text>
+              <Text style={{ fontSize: 12, fontWeight: '800', color: '#BE123C', marginTop: 2, textAlign: isRTL ? 'right' : 'left', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+                {profile?.allergies || copy.none}
+              </Text>
+            </View>
+            <View style={{ flex: 1, alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
+              <Text style={{ fontSize: 10, color: '#64748B', ...(fontRegular ? { fontFamily: fontRegular } : {}) }}>
+                {copy.chronic}
+              </Text>
+              <Text style={{ fontSize: 12, fontWeight: '700', color: '#0F172A', marginTop: 2, textAlign: isRTL ? 'right' : 'left', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+                {profile?.chronicDiseases || copy.none}
+              </Text>
+            </View>
+          </View>
+        </View>
+
+        {/* 4 Tabs Selector */}
+        <View
+          style={{
+            flexDirection: isRTL ? 'row-reverse' : 'row',
+            backgroundColor: '#E2E8F0',
+            padding: 4,
+            borderRadius: 16,
+            marginBottom: 14,
+            gap: 4,
+          }}
+        >
+          {(
+            [
+              { key: 'CONSULTS', label: `${copy.tabConsults} (${records.length})`, Icon: Stethoscope },
+              { key: 'RX', label: `${copy.tabRx} (${prescriptions.length})`, Icon: Pill },
+              { key: 'LABS', label: `${copy.tabLabs} (${documents.length})`, Icon: FlaskConical },
+              { key: 'SPECS', label: copy.tabSpecs, Icon: FolderOpen },
+            ] as const
+          ).map((tab) => {
+            const active = activeTab === tab.key;
+            return (
+              <TouchableOpacity
+                key={tab.key}
+                onPress={() => setActiveTab(tab.key)}
+                style={{
+                  flex: 1,
+                  paddingVertical: 8,
+                  paddingHorizontal: 4,
+                  borderRadius: 12,
+                  backgroundColor: active ? '#FFFFFF' : 'transparent',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 3,
+                }}
+              >
+                <tab.Icon color={active ? '#059669' : '#64748B'} size={14} />
+                <Text
+                  numberOfLines={1}
+                  style={{
+                    fontSize: 10,
+                    fontWeight: '800',
+                    color: active ? '#064E3B' : '#64748B',
+                    ...(fontBold ? { fontFamily: fontBold } : {}),
+                  }}
+                >
+                  {tab.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+
+        {loading ? (
+          <View style={{ paddingVertical: 40, alignItems: 'center' }}>
+            <ActivityIndicator size="large" color="#059669" />
+          </View>
+        ) : activeTab === 'CONSULTS' ? (
+          records.length === 0 ? (
+            <View style={{ backgroundColor: '#FFFFFF', borderRadius: 18, padding: 28, alignItems: 'center', borderWidth: 1, borderColor: '#E2E8F0' }}>
+              <Activity color="#94A3B8" size={28} />
+              <Text style={{ fontSize: 12, color: '#64748B', marginTop: 8, textAlign: 'center', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+                {copy.emptyConsults}
+              </Text>
+            </View>
+          ) : (
+            records.map((rec: any) => {
               const docName = rec.doctor?.user
-                ? `د. ${rec.doctor.user.firstName} ${rec.doctor.user.lastName}`
-                : 'طبيب مختص';
+                ? `Dr. ${rec.doctor.user.firstName} ${rec.doctor.user.lastName}`
+                : 'Reayati';
               const dt = rec.createdAt ? new Date(rec.createdAt).toLocaleDateString('fr-FR') : '';
               return (
-                <View key={rec.id} className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs mb-2.5">
-                  <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row' }} className="justify-between items-center mb-1.5">
-                    <View className="bg-emerald-50 px-2.5 py-0.5 rounded-lg border border-emerald-200">
-                      <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-[10px] font-bold text-emerald-700">
-                        {rec.specialty}
+                <View
+                  key={rec.id}
+                  style={{
+                    backgroundColor: '#FFFFFF',
+                    borderRadius: 18,
+                    padding: 15,
+                    borderWidth: 1,
+                    borderColor: '#E2E8F0',
+                    marginBottom: 10,
+                  }}
+                >
+                  <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                    <View style={{ backgroundColor: '#ECFDF5', paddingHorizontal: 10, paddingVertical: 3, borderRadius: 8, borderWidth: 1, borderColor: '#A7F3D0' }}>
+                      <Text style={{ fontSize: 10, fontWeight: '800', color: '#065F46', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+                        {rec.specialty || 'Consultation'}
                       </Text>
                     </View>
-                    <Text className="text-[10px] text-slate-400 font-semibold">{dt}</Text>
+                    <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', alignItems: 'center', gap: 4 }}>
+                      <Calendar color="#94A3B8" size={12} />
+                      <Text style={{ fontSize: 10, color: '#64748B', fontWeight: '600' }}>{dt}</Text>
+                    </View>
                   </View>
-                  <Text style={{ textAlign: isRTL ? 'right' : 'left', ...(fontBlack ? { fontFamily: fontBlack } : {}) }} className="text-xs font-black text-slate-900 mt-1">
+
+                  <Text style={{ fontSize: 14, fontWeight: '900', color: '#0F172A', textAlign: isRTL ? 'right' : 'left', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>
                     {rec.diagnosis}
                   </Text>
-                  <Text style={{ textAlign: isRTL ? 'right' : 'left', ...(fontBold ? { fontFamily: fontBold } : {}) }} className="text-[11px] text-emerald-700 font-semibold mt-0.5">
+                  <Text style={{ fontSize: 11, color: '#059669', fontWeight: '700', marginTop: 2, textAlign: isRTL ? 'right' : 'left', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
                     {docName}
                   </Text>
-                  {rec.clinicalNotes && (
-                    <Text style={{ textAlign: isRTL ? 'right' : 'left', ...(fontRegular ? { fontFamily: fontRegular } : {}) }} className="text-[11px] text-slate-600 mt-2 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+
+                  {rec.clinicalNotes ? (
+                    <Text style={{ fontSize: 12, color: '#475569', backgroundColor: '#F8FAFC', padding: 10, borderRadius: 10, marginTop: 8, textAlign: isRTL ? 'right' : 'left', ...(fontRegular ? { fontFamily: fontRegular } : {}) }}>
                       {rec.clinicalNotes}
                     </Text>
-                  )}
-                  {rec.treatmentPlan && (
-                    <Text style={{ textAlign: isRTL ? 'right' : 'left', ...(fontBold ? { fontFamily: fontBold } : {}) }} className="text-[11px] font-bold text-indigo-700 mt-1.5">
-                      💊 {lang === 'ar' ? 'العلاج:' : 'Traitement:'} {rec.treatmentPlan}
+                  ) : null}
+                  {rec.treatmentPlan ? (
+                    <Text style={{ fontSize: 11, fontWeight: '700', color: '#1D4ED8', marginTop: 8, textAlign: isRTL ? 'right' : 'left', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+                      {copy.treatment}: {rec.treatmentPlan}
                     </Text>
-                  )}
+                  ) : null}
                 </View>
               );
-            })}
-          </View>
-        ) : (
-        /* Section Dossiers Médicaux / المجلدات الطبية (15 تخصصاً) */
-        <View className="mb-4">
-          <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row' }} className="justify-between items-center mb-3">
-            <Text style={fontBlack ? { fontFamily: fontBlack } : undefined} className="text-xs font-black text-slate-900 uppercase tracking-wider">
-              {lang === 'ar' ? 'المجلدات الطبية (15 تخصصاً)' : lang === 'en' ? 'Medical Folders (15)' : 'Dossiers par Spécialité (15)'}
-            </Text>
+            })
+          )
+        ) : activeTab === 'RX' ? (
+          prescriptions.length === 0 ? (
+            <View style={{ backgroundColor: '#FFFFFF', borderRadius: 18, padding: 28, alignItems: 'center', borderWidth: 1, borderColor: '#E2E8F0' }}>
+              <Pill color="#94A3B8" size={28} />
+              <Text style={{ fontSize: 12, color: '#64748B', marginTop: 8, textAlign: 'center', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+                {copy.emptyRx}
+              </Text>
+            </View>
+          ) : (
+            prescriptions.map((rx: any, idx: number) => (
+              <View
+                key={`rx-${rx.id ?? idx}`}
+                style={{ backgroundColor: '#FFFFFF', borderRadius: 18, padding: 15, borderWidth: 1, borderColor: '#E2E8F0', marginBottom: 10 }}
+              >
+                <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                  <Text style={{ fontSize: 12, fontWeight: '800', color: '#059669', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+                    Dr. {rx.doctor?.user?.firstName || ''} {rx.doctor?.user?.lastName || ''}
+                  </Text>
+                  <Text style={{ fontSize: 10, color: '#64748B' }}>
+                    {rx.createdAt ? new Date(rx.createdAt).toLocaleDateString('fr-FR') : ''}
+                  </Text>
+                </View>
+                {(rx.items || []).map((item: any, j: number) => (
+                  <View key={`item-${j}`} style={{ paddingVertical: 6, borderTopWidth: 1, borderTopColor: '#F1F5F9', alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
+                    <Text style={{ fontSize: 13, fontWeight: '800', color: '#0F172A' }}>
+                      {item.medicationName || item.medication?.brandName || item.name}
+                    </Text>
+                    <Text style={{ fontSize: 11, color: '#64748B', marginTop: 2 }}>
+                      {item.dosage} • {item.frequency} • {item.duration}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            ))
+          )
+        ) : activeTab === 'LABS' ? (
+          <View>
             <TouchableOpacity
-              onPress={() => router.push('/(tabs)/medications')}
-              className="bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-xl"
+              onPress={() => setShowUploadModal(true)}
+              style={{
+                backgroundColor: '#ECFDF5',
+                borderWidth: 1,
+                borderStyle: 'dashed',
+                borderColor: '#10B981',
+                borderRadius: 16,
+                padding: 14,
+                marginBottom: 12,
+                flexDirection: isRTL ? 'row-reverse' : 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 8,
+              }}
             >
-              <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-[10px] font-bold text-emerald-700">
-                💊 {lang === 'ar' ? 'الأدوية والوصفات' : lang === 'en' ? 'Medications' : 'Traitements'}
+              <Upload color="#059669" size={16} />
+              <Text style={{ fontSize: 12, fontWeight: '800', color: '#065F46', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+                {copy.addDocBtn}
               </Text>
             </TouchableOpacity>
-          </View>
 
-          {/* Grille 2 Colonnes (15 Spécialités) */}
-          <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row' }} className="flex-wrap justify-between gap-y-3">
+            {documents.length === 0 ? (
+              <View style={{ backgroundColor: '#FFFFFF', borderRadius: 18, padding: 28, alignItems: 'center', borderWidth: 1, borderColor: '#E2E8F0' }}>
+                <FlaskConical color="#94A3B8" size={28} />
+                <Text style={{ fontSize: 12, color: '#64748B', marginTop: 8, textAlign: 'center', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+                  {copy.emptyLabs}
+                </Text>
+              </View>
+            ) : (
+              documents.map((doc: any) => (
+                <View
+                  key={doc.id}
+                  style={{
+                    backgroundColor: '#FFFFFF',
+                    borderRadius: 18,
+                    padding: 14,
+                    borderWidth: 1,
+                    borderColor: '#E2E8F0',
+                    marginBottom: 10,
+                    flexDirection: isRTL ? 'row-reverse' : 'row',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 10,
+                  }}
+                >
+                  <View style={{ flex: 1, alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
+                    <Text style={{ fontSize: 13, fontWeight: '800', color: '#0F172A', textAlign: isRTL ? 'right' : 'left', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+                      {doc.title}
+                    </Text>
+                    <Text style={{ fontSize: 10, color: '#64748B', marginTop: 2 }}>
+                      {doc.documentType} • {doc.uploadedBy || 'LAB'} • {doc.createdAt ? new Date(doc.createdAt).toLocaleDateString('fr-FR') : ''}
+                    </Text>
+                    {doc.notes ? (
+                      <Text style={{ fontSize: 11, color: '#475569', marginTop: 4, textAlign: isRTL ? 'right' : 'left' }}>
+                        {doc.notes}
+                      </Text>
+                    ) : null}
+                  </View>
+                  <View style={{ backgroundColor: '#ECFDF5', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                    <CheckCircle2 color="#059669" size={12} />
+                    <Text style={{ fontSize: 10, fontWeight: '800', color: '#065F46', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+                      {copy.archived}
+                    </Text>
+                  </View>
+                </View>
+              ))
+            )}
+          </View>
+        ) : (
+          <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 10 }}>
             {SPECIALTIES_15.map((spec) => {
               const count = countBySpecialty(spec.key);
               return (
                 <TouchableOpacity
                   key={spec.key}
-                  activeOpacity={0.8}
                   onPress={() => {
                     if (spec.route) {
                       router.push(spec.route as any);
                     } else {
-                      const specRecords = records.filter((r) =>
-                        (r.specialty || '').toLowerCase().includes(spec.key.toLowerCase()),
-                      );
-                      Alert.alert(
-                        `${spec.name} (${spec.nameFr})`,
-                        specRecords.length > 0
-                          ? `${specRecords.length} استشارة مسجلة.\nآخر تشخيص: ${specRecords[0].diagnosis}\n💊 الأدوية المشتراة: مسجلة مع تاريخ الشراء.`
-                          : `قسم ${spec.name} محمي ومخصص لتقارير الطبيب المختص، الوصفات، والأدوية المشتراة مع تاريخ الشراء.`,
-                      );
+                      setActiveTab('CONSULTS');
                     }
                   }}
-                  className="w-[48%] bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs items-center"
+                  style={{
+                    width: '48%',
+                    backgroundColor: '#FFFFFF',
+                    borderRadius: 18,
+                    padding: 14,
+                    borderWidth: 1,
+                    borderColor: '#E2E8F0',
+                    alignItems: isRTL ? 'flex-end' : 'flex-start',
+                  }}
                 >
-                  <View className={`w-11 h-11 rounded-2xl ${spec.bg} items-center justify-center mb-2`}>
-                    <Text className="text-xl">{spec.icon}</Text>
+                  <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: '#ECFDF5', alignItems: 'center', justifyContent: 'center', marginBottom: 8 }}>
+                    <FileText color="#059669" size={16} />
                   </View>
-                  <Text style={{ fontFamily: 'Cairo_700Bold' }} className="text-xs font-bold text-slate-900 text-center">
-                    {spec.name}
+                  <Text style={{ fontSize: 12, fontWeight: '800', color: '#0F172A', textAlign: isRTL ? 'right' : 'left', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+                    {lang === 'ar' ? spec.nameAr : spec.nameFr}
                   </Text>
-                  <Text className="text-[10px] text-slate-400 text-center">{spec.nameFr}</Text>
-                  <View className="bg-slate-100 px-2 py-0.5 rounded-full mt-2">
-                    <Text className="text-[10px] font-bold text-slate-600">{count} ملف</Text>
-                  </View>
+                  <Text style={{ fontSize: 10, color: '#64748B', marginTop: 2 }}>
+                    {count} {copy.files}
+                  </Text>
                 </TouchableOpacity>
               );
             })}
           </View>
-        </View>
         )}
-
-        {/* Documents récents téléversés (Backend) */}
-        {documents.length > 0 && (
-          <View className="mb-4">
-            <Text style={{ textAlign: isRTL ? 'right' : 'left', ...(fontBlack ? { fontFamily: fontBlack } : {}) }} className="text-xs font-black text-slate-900 uppercase tracking-wider mb-2">
-              {lang === 'ar'
-                ? `التحاليل والوثائق المودعة (${documents.length})`
-                : lang === 'en'
-                ? `Uploaded Labs & Documents (${documents.length})`
-                : `Analyses & Documents Téléversés (${documents.length})`}
-            </Text>
-            {documents.map((doc: any) => (
-              <View
-                key={doc.id}
-                style={{ flexDirection: isRTL ? 'row-reverse' : 'row' }}
-                className="bg-white rounded-2xl p-3.5 border border-slate-200/80 mb-2 items-center justify-between"
-              >
-                <View className="flex-1 px-2" style={{ alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
-                  <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-xs font-bold text-slate-900">{doc.title}</Text>
-                  <Text className="text-[10px] text-slate-400 mt-0.5">
-                    {doc.documentType} • {new Date(doc.createdAt).toLocaleDateString('fr-FR')}
-                  </Text>
-                </View>
-                <View className="bg-emerald-50 px-2 py-1 rounded-lg">
-                  <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-[10px] font-bold text-emerald-700">
-                    {lang === 'ar' ? 'محفوظ ✓' : lang === 'en' ? 'Archived ✓' : 'Archivé ✓'}
-                  </Text>
-                </View>
-              </View>
-            ))}
-          </View>
-        )}
-
-        {/* Zone Pointillée : Ajouter un Document Médical */}
-        <TouchableOpacity
-          activeOpacity={0.8}
-          onPress={() => setShowUploadModal(true)}
-          className="border-2 border-dashed border-slate-300 rounded-2xl p-5 items-center mb-6 bg-slate-50/50"
-        >
-          <Text className="text-2xl mb-1">☁️</Text>
-          <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-xs font-bold text-slate-800">
-            {lang === 'ar' ? 'إضافة وثيقة طبية أو تحليل' : lang === 'en' ? 'Add a medical document' : 'Ajouter un document médical'}
-          </Text>
-          <Text style={fontRegular ? { fontFamily: fontRegular } : undefined} className="text-[10px] text-slate-400 mt-0.5">
-            {lang === 'ar'
-              ? 'وصفة، تحاليل، أشعة (PDF أو صورة)'
-              : lang === 'en'
-              ? 'Scan prescription, lab test, X-ray (PDF, Image)'
-              : 'Scanner ordonnance, analyse, radio (PDF, Image)'}
-          </Text>
-        </TouchableOpacity>
       </ScrollView>
 
-      {/* FAB (+) — above Android nav bar */}
-      <TouchableOpacity
-        activeOpacity={0.9}
-        onPress={() => setShowUploadModal(true)}
-        style={{
-          position: 'absolute',
-          right: 20,
-          bottom: 90,
-          width: 56,
-          height: 56,
-          borderRadius: 28,
-          backgroundColor: '#F43F5E',
-          alignItems: 'center',
-          justifyContent: 'center',
-          elevation: 12,
-          zIndex: 9999,
-          shadowColor: '#F43F5E',
-          shadowOffset: { width: 0, height: 4 },
-          shadowOpacity: 0.35,
-          shadowRadius: 8,
-        }}
-      >
-        <Text style={{ color: '#FFFFFF', fontSize: 28, fontWeight: '900', marginBottom: 2, fontFamily: 'Cairo_900Black' }}>+</Text>
-      </TouchableOpacity>
-
-      {/* MODAL TÉLÉVERSEMENT DOCUMENT RÉEL */}
-      <Modal
-        visible={showUploadModal}
-        animationType="slide"
-        transparent={true}
-        onRequestClose={() => setShowUploadModal(false)}
-      >
-        <View className="flex-1 justify-end bg-black/60">
-          <View className="bg-white rounded-t-3xl p-5">
-            <View className="flex-row justify-between items-center pb-3 border-b border-slate-100 mb-3">
-              <Text className="text-sm font-black text-slate-900">Nouveau Document Médical</Text>
-              <TouchableOpacity
-                onPress={() => setShowUploadModal(false)}
-                className="w-7 h-7 rounded-full bg-slate-100 items-center justify-center"
-              >
-                <Text className="text-slate-600 font-bold">✕</Text>
+      {/* Upload Document Modal */}
+      <Modal visible={showUploadModal} animationType="slide" transparent onRequestClose={() => setShowUploadModal(false)}>
+        <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.55)' }}>
+          <View style={{ backgroundColor: '#FFFFFF', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20 }}>
+            <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+              <Text style={{ fontSize: 15, fontWeight: '900', color: '#0F172A', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>
+                {copy.modalTitle}
+              </Text>
+              <TouchableOpacity onPress={() => setShowUploadModal(false)} style={{ padding: 4 }}>
+                <X color="#64748B" size={18} />
               </TouchableOpacity>
             </View>
 
-            <Text className="text-[10px] font-bold text-slate-500 uppercase mb-1.5">
-              Titre du document / اسم الوثيقة
+            <Text style={{ fontSize: 11, fontWeight: '800', color: '#334155', marginBottom: 6, textAlign: isRTL ? 'right' : 'left', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+              {copy.docTitleLabel}
             </Text>
             <TextInput
               value={docTitle}
               onChangeText={setDocTitle}
-              placeholder="Ex: Bilan Glycémie & HBA1c"
-              className="border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-slate-800 bg-slate-50 mb-4"
+              placeholder={copy.docTitlePlaceholder}
+              style={{ borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontSize: 13, marginBottom: 12, textAlign: isRTL ? 'right' : 'left' }}
             />
 
-            <Text className="text-[10px] font-bold text-slate-500 uppercase mb-1.5">
-              Catégorie / النوع
+            <Text style={{ fontSize: 11, fontWeight: '800', color: '#334155', marginBottom: 6, textAlign: isRTL ? 'right' : 'left', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+              {copy.docTypeLabel}
             </Text>
-            <View className="flex-row flex-wrap gap-2 mb-5">
-              {DOC_TYPES.map((t) => (
+            <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', flexWrap: 'wrap', gap: 6, marginBottom: 12 }}>
+              {DOC_TYPES.map((dt) => (
                 <TouchableOpacity
-                  key={t.key}
-                  onPress={() => setDocType(t.key)}
-                  className={`px-3 py-2 rounded-xl border ${
-                    docType === t.key ? 'bg-sky-500 border-sky-500' : 'bg-white border-slate-200'
-                  }`}
+                  key={dt.key}
+                  onPress={() => setDocType(dt.key)}
+                  style={{
+                    paddingHorizontal: 10,
+                    paddingVertical: 7,
+                    borderRadius: 10,
+                    backgroundColor: docType === dt.key ? '#059669' : '#F1F5F9',
+                  }}
                 >
-                  <Text
-                    className={`text-xs font-bold ${
-                      docType === t.key ? 'text-white' : 'text-slate-700'
-                    }`}
-                  >
-                    {t.label}
+                  <Text style={{ fontSize: 11, fontWeight: '700', color: docType === dt.key ? '#FFFFFF' : '#475569', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+                    {lang === 'ar' ? dt.ar : lang === 'en' ? dt.en : dt.fr}
                   </Text>
                 </TouchableOpacity>
               ))}
             </View>
 
+            <Text style={{ fontSize: 11, fontWeight: '800', color: '#334155', marginBottom: 6, textAlign: isRTL ? 'right' : 'left', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+              {copy.docNotesLabel}
+            </Text>
+            <TextInput
+              value={docNotes}
+              onChangeText={setDocNotes}
+              placeholder={copy.docNotesPlaceholder}
+              multiline
+              style={{ borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontSize: 13, marginBottom: 16, minHeight: 64, textAlign: isRTL ? 'right' : 'left' }}
+            />
+
             <TouchableOpacity
-              onPress={handleUploadDocument}
+              onPress={handleUploadDoc}
               disabled={uploading}
-              className="w-full py-3.5 bg-sky-500 rounded-xl items-center"
+              style={{ backgroundColor: '#059669', paddingVertical: 14, borderRadius: 14, alignItems: 'center' }}
             >
               {uploading ? (
                 <ActivityIndicator color="#FFFFFF" />
               ) : (
-                <Text className="text-white font-bold text-xs">Enregistrer dans mon Dossier Cloud</Text>
+                <Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '800', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+                  {copy.saveDocBtn}
+                </Text>
               )}
             </TouchableOpacity>
           </View>
         </View>
       </Modal>
-    </SafeAreaView>
+    </View>
   );
 }
