@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { I18nManager, View, ActivityIndicator, Text } from 'react-native';
+import { useEffect, useState } from 'react';
+import { View, ActivityIndicator, Text } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
@@ -10,34 +10,31 @@ import {
   Cairo_900Black,
 } from '@expo-google-fonts/cairo';
 
-// Force RTL for Arabic support
-if (!I18nManager.isRTL) {
-  I18nManager.allowRTL(true);
-  I18nManager.forceRTL(true);
-}
-
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
     Cairo_400Regular,
     Cairo_600SemiBold,
     Cairo_700Bold,
     Cairo_900Black,
-    // Alias names for easier usage
     'Cairo-Regular': Cairo_400Regular,
     'Cairo-SemiBold': Cairo_600SemiBold,
     'Cairo-Bold': Cairo_700Bold,
     'Cairo-Black': Cairo_900Black,
   });
+  const [timedOut, setTimedOut] = useState(false);
 
   useEffect(() => {
-    // Fonts ready
-  }, [fontsLoaded, fontError]);
+    const timer = setTimeout(() => setTimedOut(true), 1500);
+    return () => clearTimeout(timer);
+  }, []);
 
-  if (!fontsLoaded && !fontError) {
+  if (!fontsLoaded && !fontError && !timedOut) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F8FAFC' }}>
-        <ActivityIndicator size="large" color="#059669" />
-        <Text style={{ marginTop: 12, color: '#64748B', fontSize: 13 }}>جاري التحميل...</Text>
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#064E3B' }}>
+        <ActivityIndicator size="large" color="#6EE7B7" />
+        <Text style={{ marginTop: 12, color: '#D1FAE5', fontSize: 14, fontWeight: '700' }}>
+          Reayati • جاري التحميل...
+        </Text>
       </View>
     );
   }
