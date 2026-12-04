@@ -293,18 +293,18 @@ function LoginFormContent() {
           <div className="absolute -bottom-24 -start-24 w-64 h-64 bg-teal-400/10 rounded-full blur-3xl pointer-events-none" />
 
           <div className="relative z-10">
-            <div className="inline-flex items-center gap-3.5 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-4 py-3 mb-8">
+            <div className="flex items-center gap-4 mb-8">
               <img
-                src="/images/reayati-logo.png"
+                src="/images/reayati-icon.png"
                 alt="Reayati Logo"
-                className="w-11 h-11 rounded-xl object-contain bg-white p-1 shadow-sm"
+                className="w-20 h-20 sm:w-24 sm:h-24 object-contain shrink-0 drop-shadow-[0_0_22px_rgba(255,255,255,0.55)]"
               />
               <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xl font-black tracking-tight text-white">Reayati</span>
-                  <span className="text-sm font-bold text-emerald-300" dir="rtl">رعايتي</span>
+                <div className="flex items-center gap-2.5">
+                  <span className="text-2xl sm:text-3xl font-black tracking-tight text-white">Reayati</span>
+                  <span className="text-lg sm:text-xl font-bold text-emerald-300" dir="rtl">رعايتي</span>
                 </div>
-                <p className="text-[11px] font-medium text-emerald-100/80 tracking-wide">
+                <p className="text-xs font-medium text-emerald-100/85 tracking-wide mt-0.5">
                   {copy.brandSub}
                 </p>
               </div>
