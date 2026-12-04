@@ -70,8 +70,23 @@ function DashboardContent() {
     (a) => a.status === 'PENDING' || a.status === 'CONFIRMED' || a.status === 'IN_PROGRESS'
   ).length;
 
+  const statusLabel = (s: string) => {
+    if (language === 'ar') {
+      if (s === 'PENDING') return 'قيد الانتظار';
+      if (s === 'CONFIRMED') return 'مؤكد';
+      if (s === 'IN_PROGRESS') return 'قيد الفحص';
+      if (s === 'COMPLETED') return 'مكتمل';
+      if (s === 'CANCELLED') return 'ملغى';
+    }
+    return s;
+  };
+
   return (
-    <div className="max-w-[1550px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8" dir={dir}>
+    <div
+      className="max-w-[1550px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8"
+      dir={dir}
+      style={{ fontFamily: "'Cairo', 'Noto Sans Arabic', sans-serif" }}
+    >
       {/* Top Banner Doctor Station */}
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center pb-6 border-b border-slate-200 gap-4 bg-white p-6 rounded-3xl shadow-sm border">
         <div>
@@ -137,7 +152,7 @@ function DashboardContent() {
           <div className="flex items-baseline justify-between mt-3">
             <span className="text-4xl font-extrabold text-amber-600">7</span>
             <span className="text-xs font-bold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full border border-amber-200">
-              Sécurité Thérapeutique
+              {language === 'ar' ? 'السلامة الدوائية' : language === 'en' ? 'Drug Safety' : 'Sécurité Thérapeutique'}
             </span>
           </div>
           <p className="text-[12px] text-slate-500 mt-2">{t.dashboard.statAlertsDesc}</p>
@@ -148,7 +163,7 @@ function DashboardContent() {
           <div className="flex items-baseline justify-between mt-3">
             <span className="text-4xl font-extrabold text-red-600">14</span>
             <span className="text-xs font-bold text-red-800 bg-red-100 px-2.5 py-0.5 rounded-full border border-red-200">
-              Protection Civile
+              {language === 'ar' ? 'الحماية المدنية' : language === 'en' ? 'Civil Protection' : 'Protection Civile'}
             </span>
           </div>
           <p className="text-[12px] text-slate-500 mt-2">{t.dashboard.statSosDesc}</p>
@@ -265,7 +280,7 @@ function DashboardContent() {
                                 : 'bg-emerald-100 text-emerald-800 border-emerald-300'
                             }`}
                           >
-                            {appt.status}
+                            {statusLabel(appt.status)}
                           </span>
                         </div>
 
