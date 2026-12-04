@@ -12,18 +12,19 @@ import {
   Image,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { Lock, LogIn, Eye, EyeOff, ShieldCheck, UserCheck, KeyRound } from 'lucide-react-native';
 import { apiRequest, setAuthToken, setCurrentSession } from '../services/api';
 import { useMobileLanguage, type MobileLang } from '../services/i18n';
 
-type Lang = MobileLang;
-
 const COPY: Record<
-  Lang,
+  MobileLang,
   {
     brandSub: string;
-    heroTitle: string;
+    cardTitle: string;
+    cardSub: string;
     lawTag: string;
     phoneLabel: string;
+    phonePlaceholder: string;
     passMode: string;
     otpMode: string;
     passLabel: string;
@@ -36,69 +37,67 @@ const COPY: Record<
     errTitle: string;
     errEmptyPhone: string;
     errLogin: string;
-    showPass: string;
-    hidePass: string;
   }
 > = {
   ar: {
     brandSub: 'الملف الطبي الرقمي الوطني',
-    heroTitle: 'فضاء المريض والمواطن',
-    lawTag: 'حماية المعطيات · القانون 18-07',
-    phoneLabel: 'رقم التعريف الوطني (NIN) أو رقم الهاتف',
+    cardTitle: 'تسجيل الدخول',
+    cardSub: 'فضاء المواطن والمريض المؤمّن',
+    lawTag: 'حماية المعطيات الصحية · القانون 18-07',
+    phoneLabel: 'رقم التعريف الوطني (NIN) أو الهاتف',
+    phonePlaceholder: '1995... أو 0555123456',
     passMode: 'كلمة المرور',
-    otpMode: 'رمز التحقق (OTP)',
+    otpMode: 'رمز التحقق OTP',
     passLabel: 'كلمة المرور',
     otpLabel: 'أدخل رمز التحقق المؤقت',
     otpHint: 'رمز تجريبي: 123456',
     loginBtn: 'تسجيل الدخول',
-    demoBtn: '⚡ دخول تجريبي للمريض (نقرة واحدة)',
+    demoBtn: 'دخول تجريبي سريع',
     noAccount: 'ليس لديك ملف طبي بعد؟',
-    registerLink: 'إنشاء حساب برقم التعريف الوطني (NIN) ←',
-    errTitle: 'فشل تسجيل الدخول',
-    errEmptyPhone: 'يرجى إدخال رقم الهاتف.',
-    errLogin: 'بيانات الدخول غير صحيحة أو الحساب في انتظار موافقة الإدارة.',
-    showPass: 'إظهار',
-    hidePass: 'إخفاء',
+    registerLink: 'إنشاء حساب برقم التعريف الوطني (NIN)',
+    errTitle: 'تعذر تسجيل الدخول',
+    errEmptyPhone: 'يرجى إدخال رقم التعريف الوطني أو الهاتف.',
+    errLogin: 'بيانات الدخول غير صحيحة أو الحساب في انتظار مصادقة الإدارة.',
   },
   fr: {
     brandSub: 'Dossier Médical Numérique National',
-    heroTitle: 'Espace Mobile Citoyen & Patient',
+    cardTitle: 'Connexion',
+    cardSub: 'Espace Citoyen & Patient sécurisé',
     lawTag: 'Protection des données · Loi 18-07',
     phoneLabel: 'NIN ou Numéro de téléphone',
+    phonePlaceholder: '1995... ou 0555123456',
     passMode: 'Mot de passe',
     otpMode: 'Code OTP',
     passLabel: 'Mot de passe',
     otpLabel: 'Saisir le code OTP reçu',
     otpHint: 'Code de test : 123456',
     loginBtn: 'Se connecter',
-    demoBtn: '⚡ Compte démo Patient (1 clic)',
+    demoBtn: 'Accès démo rapide',
     noAccount: 'Pas encore de dossier médical ?',
-    registerLink: 'Créer mon compte avec NIN →',
+    registerLink: 'Créer un compte avec NIN',
     errTitle: 'Échec de connexion',
-    errEmptyPhone: 'Veuillez saisir votre numéro de téléphone.',
+    errEmptyPhone: 'Veuillez saisir votre NIN ou numéro de téléphone.',
     errLogin: 'Identifiants invalides ou compte en attente de validation.',
-    showPass: 'Afficher',
-    hidePass: 'Masquer',
   },
   en: {
     brandSub: 'National Digital Medical Record',
-    heroTitle: 'Citizen & Patient Mobile Portal',
+    cardTitle: 'Sign In',
+    cardSub: 'Secure Citizen & Patient Portal',
     lawTag: 'Data Protection · Law 18-07',
     phoneLabel: 'National ID (NIN) or Phone',
+    phonePlaceholder: '1995... or 0555123456',
     passMode: 'Password',
     otpMode: 'OTP Code',
     passLabel: 'Password',
     otpLabel: 'Enter received OTP code',
     otpHint: 'Test code: 123456',
     loginBtn: 'Sign In',
-    demoBtn: '⚡ Quick Patient Demo (1-click)',
+    demoBtn: 'Quick demo access',
     noAccount: 'No medical record yet?',
-    registerLink: 'Create account with NIN →',
+    registerLink: 'Create account with NIN',
     errTitle: 'Login failed',
-    errEmptyPhone: 'Please enter your phone number.',
-    errLogin: 'Invalid credentials or account pending admin approval.',
-    showPass: 'Show',
-    hidePass: 'Hide',
+    errEmptyPhone: 'Please enter your NIN or phone number.',
+    errLogin: 'Invalid credentials or account pending approval.',
   },
 };
 
@@ -106,8 +105,8 @@ export default function LoginScreen() {
   const router = useRouter();
   const { lang, setLang, dir, isRTL, fontRegular, fontBold, fontBlack } = useMobileLanguage();
   const [authMode, setAuthMode] = useState<'PASSWORD' | 'OTP'>('PASSWORD');
-  const [phone, setPhone] = useState('0555123456');
-  const [password, setPassword] = useState('password123');
+  const [phone, setPhone] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [otp] = useState(['1', '2', '3', '4', '5', '6']);
   const [loading, setLoading] = useState(false);
@@ -115,8 +114,8 @@ export default function LoginScreen() {
   const copy = COPY[lang];
 
   const handleLogin = async (overridePhone?: string, overridePass?: string) => {
-    const targetPhone = overridePhone || phone;
-    const targetPass = overridePass || (authMode === 'OTP' ? '123456' : password);
+    const targetPhone = overridePhone ?? phone;
+    const targetPass = overridePass ?? (authMode === 'OTP' ? '123456' : password);
 
     if (!targetPhone.trim()) {
       Alert.alert(copy.errTitle, copy.errEmptyPhone);
@@ -162,13 +161,13 @@ export default function LoginScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={{ flex: 1, backgroundColor: '#F8FAFC', direction: dir }}
     >
-      <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
-        {/* Institutional Emerald Header matching Reayati Web */}
+      <ScrollView contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>
+        {/* Institutional Emerald Header */}
         <View
           style={{
             backgroundColor: '#064E3B',
-            paddingTop: 52,
-            paddingBottom: 34,
+            paddingTop: 50,
+            paddingBottom: 42,
             paddingHorizontal: 24,
             borderBottomLeftRadius: 32,
             borderBottomRightRadius: 32,
@@ -180,30 +179,24 @@ export default function LoginScreen() {
             style={{
               flexDirection: isRTL ? 'row-reverse' : 'row',
               backgroundColor: 'rgba(255,255,255,0.12)',
-              borderRadius: 12,
+              borderRadius: 10,
               padding: 3,
               alignSelf: isRTL ? 'flex-start' : 'flex-end',
-              marginBottom: 12,
+              marginBottom: 14,
             }}
           >
-            {(['ar', 'fr', 'en'] as Lang[]).map((l) => (
+            {(['ar', 'fr', 'en'] as MobileLang[]).map((l) => (
               <TouchableOpacity
                 key={l}
                 onPress={() => setLang(l)}
                 style={{
                   paddingHorizontal: 10,
                   paddingVertical: 4,
-                  borderRadius: 9,
+                  borderRadius: 8,
                   backgroundColor: lang === l ? '#FFFFFF' : 'transparent',
                 }}
               >
-                <Text
-                  style={{
-                    fontSize: 11,
-                    fontWeight: '800',
-                    color: lang === l ? '#064E3B' : '#D1FAE5',
-                  }}
-                >
+                <Text style={{ fontSize: 11, fontWeight: '800', color: lang === l ? '#064E3B' : '#D1FAE5' }}>
                   {l === 'ar' ? 'عربي' : l.toUpperCase()}
                 </Text>
               </TouchableOpacity>
@@ -213,95 +206,70 @@ export default function LoginScreen() {
           {/* Clean Frameless Reayati Icon */}
           <Image
             source={require('../assets/reayati-icon.png')}
-            style={{ width: 92, height: 92, marginBottom: 10 }}
+            style={{ width: 84, height: 84, marginBottom: 10 }}
             resizeMode="contain"
           />
 
           <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', alignItems: 'center', gap: 8 }}>
-            <Text style={{ fontSize: 26, fontWeight: '900', color: '#FFFFFF', letterSpacing: -0.5 }}>
+            <Text style={{ fontSize: 25, fontWeight: '900', color: '#FFFFFF', letterSpacing: -0.5 }}>
               Reayati
             </Text>
-            <Text style={{ fontSize: 22, fontWeight: '800', color: '#6EE7B7', fontFamily: 'Cairo_700Bold' }}>
+            <Text style={{ fontSize: 21, fontWeight: '800', color: '#6EE7B7', fontFamily: 'Cairo_700Bold' }}>
               رعايتي
             </Text>
           </View>
-          <Text style={{ fontSize: 12, color: '#D1FAE5', marginTop: 4, fontWeight: '600', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+          <Text
+            style={{
+              fontSize: 12,
+              color: '#D1FAE5',
+              marginTop: 4,
+              fontWeight: '600',
+              ...(fontBold ? { fontFamily: fontBold } : {}),
+            }}
+          >
             {copy.brandSub}
-          </Text>
-          <Text style={{ fontSize: 15, color: '#FFFFFF', marginTop: 10, fontWeight: '800', textAlign: 'center', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>
-            {copy.heroTitle}
           </Text>
         </View>
 
-        {/* Login Card */}
-        <View style={{ padding: 20, marginTop: -14 }}>
+        {/* Clean Professional Login Card */}
+        <View style={{ paddingHorizontal: 20, marginTop: -22, flex: 1, justifyContent: 'space-between', paddingBottom: 24 }}>
           <View
             style={{
               backgroundColor: '#FFFFFF',
-              padding: 20,
+              padding: 22,
               borderRadius: 24,
               borderWidth: 1,
               borderColor: '#E2E8F0',
               shadowColor: '#0F172A',
-              shadowOffset: { width: 0, height: 6 },
+              shadowOffset: { width: 0, height: 8 },
               shadowOpacity: 0.06,
-              shadowRadius: 16,
-              elevation: 3,
+              shadowRadius: 18,
+              elevation: 4,
             }}
           >
-            <Text
-              style={{
-                fontSize: 11,
-                fontWeight: '800',
-                color: '#334155',
-                marginBottom: 8,
-                textAlign: lang === 'ar' ? 'right' : 'left',
-                ...(fontBold ? { fontFamily: fontBold } : {}),
-              }}
-            >
-              {copy.phoneLabel}
-            </Text>
-            <View
-              style={{
-                flexDirection: isRTL ? 'row-reverse' : 'row',
-                alignItems: 'center',
-                borderWidth: 1,
-                borderColor: '#CBD5E1',
-                borderRadius: 14,
-                backgroundColor: '#F8FAFC',
-                overflow: 'hidden',
-                marginBottom: 16,
-              }}
-            >
-              <View
+            <View style={{ marginBottom: 18 }}>
+              <Text
                 style={{
-                  backgroundColor: '#ECFDF5',
-                  paddingHorizontal: 12,
-                  paddingVertical: 14,
-                  borderLeftWidth: isRTL ? 1 : 0,
-                  borderRightWidth: isRTL ? 0 : 1,
-                  borderColor: '#CBD5E1',
-                }}
-              >
-                <Text style={{ fontSize: 12, fontWeight: '800', color: '#065F46' }}>ID / DZ</Text>
-              </View>
-              <TextInput
-                value={phone}
-                onChangeText={setPhone}
-                placeholder="1995... (NIN) / 0555123456"
-                keyboardType="default"
-                autoCapitalize="none"
-                style={{
-                  flex: 1,
-                  paddingHorizontal: 14,
-                  paddingVertical: 12,
-                  fontSize: 14,
-                  fontWeight: '600',
+                  fontSize: 20,
+                  fontWeight: '900',
                   color: '#0F172A',
                   textAlign: isRTL ? 'right' : 'left',
-                  writingDirection: dir,
+                  ...(fontBlack ? { fontFamily: fontBlack } : {}),
                 }}
-              />
+              >
+                {copy.cardTitle}
+              </Text>
+              <Text
+                style={{
+                  fontSize: 12,
+                  color: '#64748B',
+                  marginTop: 2,
+                  textAlign: isRTL ? 'right' : 'left',
+                  ...(fontRegular ? { fontFamily: fontRegular } : {}),
+                }}
+              >
+                {copy.cardSub}
+              </Text>
             </View>
 
             {/* Mode Switcher */}
@@ -311,7 +279,7 @@ export default function LoginScreen() {
                 backgroundColor: '#F1F5F9',
                 borderRadius: 12,
                 padding: 3,
-                marginBottom: 16,
+                marginBottom: 18,
               }}
             >
               <TouchableOpacity
@@ -358,6 +326,52 @@ export default function LoginScreen() {
               </TouchableOpacity>
             </View>
 
+            {/* Identifier (NIN or Phone) */}
+            <Text
+              style={{
+                fontSize: 11,
+                fontWeight: '800',
+                color: '#334155',
+                marginBottom: 6,
+                textAlign: isRTL ? 'right' : 'left',
+                ...(fontBold ? { fontFamily: fontBold } : {}),
+              }}
+            >
+              {copy.phoneLabel}
+            </Text>
+            <View
+              style={{
+                flexDirection: isRTL ? 'row-reverse' : 'row',
+                alignItems: 'center',
+                borderWidth: 1,
+                borderColor: '#CBD5E1',
+                borderRadius: 14,
+                backgroundColor: '#F8FAFC',
+                paddingHorizontal: 12,
+                marginBottom: 14,
+                gap: 10,
+              }}
+            >
+              <UserCheck color="#64748B" size={18} />
+              <TextInput
+                value={phone}
+                onChangeText={setPhone}
+                placeholder={copy.phonePlaceholder}
+                placeholderTextColor="#94A3B8"
+                keyboardType="default"
+                autoCapitalize="none"
+                style={{
+                  flex: 1,
+                  paddingVertical: 12,
+                  fontSize: 14,
+                  fontWeight: '600',
+                  color: '#0F172A',
+                  textAlign: isRTL ? 'right' : 'left',
+                  writingDirection: dir,
+                }}
+              />
+            </View>
+
             {authMode === 'PASSWORD' ? (
               <>
                 <Text
@@ -365,8 +379,8 @@ export default function LoginScreen() {
                     fontSize: 11,
                     fontWeight: '800',
                     color: '#334155',
-                    marginBottom: 8,
-                    textAlign: lang === 'ar' ? 'right' : 'left',
+                    marginBottom: 6,
+                    textAlign: isRTL ? 'right' : 'left',
                     ...(fontBold ? { fontFamily: fontBold } : {}),
                   }}
                 >
@@ -380,115 +394,147 @@ export default function LoginScreen() {
                     borderColor: '#CBD5E1',
                     borderRadius: 14,
                     backgroundColor: '#F8FAFC',
+                    paddingHorizontal: 12,
                     marginBottom: 20,
-                    paddingLeft: isRTL ? 12 : 0,
-                    paddingRight: isRTL ? 0 : 12,
+                    gap: 10,
                   }}
                 >
+                  <Lock color="#64748B" size={18} />
                   <TextInput
                     value={password}
                     onChangeText={setPassword}
                     placeholder="••••••••"
+                    placeholderTextColor="#94A3B8"
                     secureTextEntry={!showPassword}
                     style={{
                       flex: 1,
-                      paddingHorizontal: 14,
                       paddingVertical: 12,
-                      fontSize: 15,
+                      fontSize: 14,
                       fontWeight: '600',
                       color: '#0F172A',
                       textAlign: isRTL ? 'right' : 'left',
                       writingDirection: dir,
                     }}
                   />
-                  <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
-                    <Text style={{ fontSize: 11, fontWeight: '700', color: '#059669', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
-                      {showPassword ? copy.hidePass : copy.showPass}
-                    </Text>
+                  <TouchableOpacity onPress={() => setShowPassword(!showPassword)} style={{ padding: 4 }}>
+                    {showPassword ? <EyeOff color="#64748B" size={18} /> : <Eye color="#64748B" size={18} />}
                   </TouchableOpacity>
                 </View>
               </>
             ) : (
               <View style={{ marginBottom: 20 }}>
-                <Text style={{ fontSize: 11, fontWeight: '800', color: '#334155', marginBottom: 8, textAlign: 'center' }}>
+                <Text
+                  style={{
+                    fontSize: 11,
+                    fontWeight: '800',
+                    color: '#334155',
+                    marginBottom: 8,
+                    textAlign: 'center',
+                    ...(fontBold ? { fontFamily: fontBold } : {}),
+                  }}
+                >
                   {copy.otpLabel}
                 </Text>
-                <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6, marginVertical: 6 }}>
+                <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6, marginVertical: 4 }}>
                   {otp.map((d, i) => (
                     <View
                       key={i}
                       style={{
-                        width: 42,
-                        height: 48,
+                        width: 40,
+                        height: 46,
                         borderRadius: 12,
-                        borderWidth: 2,
-                        borderColor: '#A7F3D0',
+                        borderWidth: 1.5,
+                        borderColor: '#10B981',
                         backgroundColor: '#ECFDF5',
                         alignItems: 'center',
                         justifyContent: 'center',
                       }}
                     >
-                      <Text style={{ fontSize: 18, fontWeight: '900', color: '#059669' }}>{d}</Text>
+                      <Text style={{ fontSize: 18, fontWeight: '900', color: '#064E3B' }}>{d}</Text>
                     </View>
                   ))}
                 </View>
-                <Text style={{ fontSize: 11, color: '#64748B', textAlign: 'center', marginTop: 4 }}>
+                <Text
+                  style={{
+                    fontSize: 11,
+                    color: '#64748B',
+                    textAlign: 'center',
+                    marginTop: 6,
+                    ...(fontRegular ? { fontFamily: fontRegular } : {}),
+                  }}
+                >
                   {copy.otpHint}
                 </Text>
               </View>
             )}
 
-            {/* Login Button */}
+            {/* Primary CTA */}
             <TouchableOpacity
               onPress={() => handleLogin()}
               disabled={loading}
               style={{
                 backgroundColor: '#059669',
-                paddingVertical: 15,
+                paddingVertical: 14,
                 borderRadius: 14,
                 alignItems: 'center',
-                marginBottom: 12,
+                justifyContent: 'center',
+                flexDirection: isRTL ? 'row-reverse' : 'row',
+                gap: 8,
               }}
             >
               {loading ? (
                 <ActivityIndicator color="#FFFFFF" />
               ) : (
-                <Text style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '800', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
-                  {copy.loginBtn}
-                </Text>
+                <>
+                  <LogIn color="#FFFFFF" size={18} />
+                  <Text style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '800', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+                    {copy.loginBtn}
+                  </Text>
+                </>
               )}
             </TouchableOpacity>
 
-            {/* Demo Button */}
+            {/* Discreet 1-tap Demo Link */}
             <TouchableOpacity
               onPress={() => handleLogin('0555123456', 'password123')}
               disabled={loading}
               style={{
-                backgroundColor: '#ECFDF5',
-                paddingVertical: 13,
-                borderRadius: 14,
+                marginTop: 12,
+                paddingVertical: 10,
+                borderRadius: 12,
                 alignItems: 'center',
+                justifyContent: 'center',
+                flexDirection: isRTL ? 'row-reverse' : 'row',
+                gap: 6,
+                backgroundColor: '#F8FAFC',
                 borderWidth: 1,
-                borderColor: '#A7F3D0',
+                borderColor: '#E2E8F0',
               }}
             >
-              <Text style={{ color: '#065F46', fontSize: 13, fontWeight: '800', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+              <KeyRound color="#059669" size={14} />
+              <Text style={{ color: '#065F46', fontSize: 12, fontWeight: '700', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
                 {copy.demoBtn}
               </Text>
             </TouchableOpacity>
           </View>
 
-          {/* Register Link & Law 18-07 Footer */}
-          <View style={{ alignItems: 'center', marginTop: 20, marginBottom: 16 }}>
-            <Text style={{ fontSize: 13, color: '#64748B', ...(fontRegular ? { fontFamily: fontRegular } : {}) }}>{copy.noAccount}</Text>
+          {/* Register & Law 18-07 Footer */}
+          <View style={{ alignItems: 'center', marginTop: 22 }}>
+            <Text style={{ fontSize: 12, color: '#64748B', ...(fontRegular ? { fontFamily: fontRegular } : {}) }}>
+              {copy.noAccount}
+            </Text>
             <TouchableOpacity onPress={() => router.push('/register')} style={{ marginTop: 6 }}>
               <Text style={{ fontSize: 14, fontWeight: '900', color: '#059669', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>
                 {copy.registerLink}
               </Text>
             </TouchableOpacity>
-            <Text style={{ fontSize: 11, color: '#94A3B8', marginTop: 14, ...(fontRegular ? { fontFamily: fontRegular } : {}) }}>
-              {copy.lawTag}
-            </Text>
+
+            <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', alignItems: 'center', gap: 5, marginTop: 16 }}>
+              <ShieldCheck color="#94A3B8" size={14} />
+              <Text style={{ fontSize: 11, color: '#94A3B8', ...(fontRegular ? { fontFamily: fontRegular } : {}) }}>
+                {copy.lawTag}
+              </Text>
+            </View>
           </View>
         </View>
       </ScrollView>
