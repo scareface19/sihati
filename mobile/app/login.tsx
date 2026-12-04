@@ -151,7 +151,14 @@ export default function LoginScreen() {
       setCurrentSession(user);
       router.replace('/(tabs)');
     } catch (err: any) {
-      const msg = err?.response?.data?.message || copy.errLogin;
+      const isNetworkErr = !err?.response;
+      const msg = isNetworkErr
+        ? lang === 'ar'
+          ? 'تعذر الاتصال بالخادم السحابي (قد يكون في وضع السكون، أعد المحاولة بعد ثوانٍ).'
+          : lang === 'en'
+            ? 'Unable to reach the cloud server (waking up, please retry in a few seconds).'
+            : 'Impossible de joindre le serveur cloud (réveil en cours, réessayez dans quelques secondes).'
+        : err?.response?.data?.message || copy.errLogin;
       Alert.alert(copy.errTitle, msg);
     } finally {
       setLoading(false);
