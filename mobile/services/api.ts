@@ -6,7 +6,7 @@ export const LOCAL_API_URL = 'http://10.61.73.12:3005';
 
 const api = axios.create({
   baseURL: API_URL,
-  timeout: 12000,
+  timeout: 45000,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -73,7 +73,7 @@ export async function uploadDocumentFile(path: string, formData: FormData): Prom
     new Promise((resolve, reject) => {
       const xhr = new XMLHttpRequest();
       xhr.open('POST', `${base}${path}`);
-      xhr.timeout = 25000;
+      xhr.timeout = 45000;
       if (authToken) {
         xhr.setRequestHeader('Authorization', `Bearer ${authToken}`);
       }
