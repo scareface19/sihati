@@ -246,7 +246,7 @@ export default function MedicalRecordScreen() {
         {viewMode === 'HISTORY' ? (
           /* HISTORIQUE CLINIQUE CHRONOLOGIQUE SIMPLE */
           <View className="mb-5 space-y-3">
-            <Text style={fontBlack ? { fontFamily: fontBlack } : undefined} className="text-xs font-black text-slate-900 uppercase tracking-wider mb-1">
+            <Text style={{ textAlign: isRTL ? 'right' : 'left', ...(fontBlack ? { fontFamily: fontBlack } : {}) }} className="text-xs font-black text-slate-900 uppercase tracking-wider mb-1">
               {copy.historyTitle}
             </Text>
             {(records.length > 0
@@ -278,28 +278,28 @@ export default function MedicalRecordScreen() {
               const dt = rec.createdAt ? new Date(rec.createdAt).toLocaleDateString('fr-FR') : '';
               return (
                 <View key={rec.id} className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs mb-2.5">
-                  <View className="flex-row justify-between items-center mb-1.5">
-                    <View className="bg-sky-50 px-2.5 py-0.5 rounded-lg border border-sky-200">
-                      <Text style={{ fontFamily: 'Cairo_700Bold' }} className="text-[10px] font-bold text-sky-700">
+                  <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row' }} className="justify-between items-center mb-1.5">
+                    <View className="bg-emerald-50 px-2.5 py-0.5 rounded-lg border border-emerald-200">
+                      <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-[10px] font-bold text-emerald-700">
                         {rec.specialty}
                       </Text>
                     </View>
                     <Text className="text-[10px] text-slate-400 font-semibold">{dt}</Text>
                   </View>
-                  <Text style={{ fontFamily: 'Cairo_900Black' }} className="text-xs font-black text-slate-900 mt-1">
+                  <Text style={{ textAlign: isRTL ? 'right' : 'left', ...(fontBlack ? { fontFamily: fontBlack } : {}) }} className="text-xs font-black text-slate-900 mt-1">
                     {rec.diagnosis}
                   </Text>
-                  <Text style={{ fontFamily: 'Cairo_600SemiBold' }} className="text-[11px] text-emerald-700 font-semibold mt-0.5">
-                    👨‍⚕️ {docName}
+                  <Text style={{ textAlign: isRTL ? 'right' : 'left', ...(fontBold ? { fontFamily: fontBold } : {}) }} className="text-[11px] text-emerald-700 font-semibold mt-0.5">
+                    {docName}
                   </Text>
                   {rec.clinicalNotes && (
-                    <Text className="text-[11px] text-slate-600 mt-2 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                    <Text style={{ textAlign: isRTL ? 'right' : 'left', ...(fontRegular ? { fontFamily: fontRegular } : {}) }} className="text-[11px] text-slate-600 mt-2 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
                       {rec.clinicalNotes}
                     </Text>
                   )}
                   {rec.treatmentPlan && (
-                    <Text className="text-[11px] font-bold text-indigo-700 mt-1.5">
-                      💊 العلاج: {rec.treatmentPlan}
+                    <Text style={{ textAlign: isRTL ? 'right' : 'left', ...(fontBold ? { fontFamily: fontBold } : {}) }} className="text-[11px] font-bold text-indigo-700 mt-1.5">
+                      💊 {lang === 'ar' ? 'العلاج:' : 'Traitement:'} {rec.treatmentPlan}
                     </Text>
                   )}
                 </View>
@@ -309,22 +309,22 @@ export default function MedicalRecordScreen() {
         ) : (
         /* Section Dossiers Médicaux / المجلدات الطبية (15 تخصصاً) */
         <View className="mb-4">
-          <View className="flex-row justify-between items-center mb-3">
-            <Text style={{ fontFamily: 'Cairo_900Black' }} className="text-xs font-black text-slate-900 uppercase tracking-wider">
-              المجلدات الطبية (15 تخصصاً)
+          <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row' }} className="justify-between items-center mb-3">
+            <Text style={fontBlack ? { fontFamily: fontBlack } : undefined} className="text-xs font-black text-slate-900 uppercase tracking-wider">
+              {lang === 'ar' ? 'المجلدات الطبية (15 تخصصاً)' : lang === 'en' ? 'Medical Folders (15)' : 'Dossiers par Spécialité (15)'}
             </Text>
             <TouchableOpacity
               onPress={() => router.push('/(tabs)/medications')}
               className="bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-xl"
             >
-              <Text style={{ fontFamily: 'Cairo_700Bold' }} className="text-[10px] font-bold text-emerald-700">
-                💊 العلاج الذاتي
+              <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-[10px] font-bold text-emerald-700">
+                💊 {lang === 'ar' ? 'الأدوية والوصفات' : lang === 'en' ? 'Medications' : 'Traitements'}
               </Text>
             </TouchableOpacity>
           </View>
 
           {/* Grille 2 Colonnes (15 Spécialités) */}
-          <View className="flex-row flex-wrap justify-between gap-y-3">
+          <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row' }} className="flex-wrap justify-between gap-y-3">
             {SPECIALTIES_15.map((spec) => {
               const count = countBySpecialty(spec.key);
               return (
@@ -368,22 +368,29 @@ export default function MedicalRecordScreen() {
         {/* Documents récents téléversés (Backend) */}
         {documents.length > 0 && (
           <View className="mb-4">
-            <Text className="text-xs font-black text-slate-900 uppercase tracking-wider mb-2">
-              Analyses & Documents Téléversés ({documents.length})
+            <Text style={{ textAlign: isRTL ? 'right' : 'left', ...(fontBlack ? { fontFamily: fontBlack } : {}) }} className="text-xs font-black text-slate-900 uppercase tracking-wider mb-2">
+              {lang === 'ar'
+                ? `التحاليل والوثائق المودعة (${documents.length})`
+                : lang === 'en'
+                ? `Uploaded Labs & Documents (${documents.length})`
+                : `Analyses & Documents Téléversés (${documents.length})`}
             </Text>
             {documents.map((doc: any) => (
               <View
                 key={doc.id}
-                className="bg-white rounded-2xl p-3.5 border border-slate-200/80 mb-2 flex-row items-center justify-between"
+                style={{ flexDirection: isRTL ? 'row-reverse' : 'row' }}
+                className="bg-white rounded-2xl p-3.5 border border-slate-200/80 mb-2 items-center justify-between"
               >
-                <View className="flex-1 pr-2">
-                  <Text className="text-xs font-bold text-slate-900">{doc.title}</Text>
+                <View className="flex-1 px-2" style={{ alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
+                  <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-xs font-bold text-slate-900">{doc.title}</Text>
                   <Text className="text-[10px] text-slate-400 mt-0.5">
                     {doc.documentType} • {new Date(doc.createdAt).toLocaleDateString('fr-FR')}
                   </Text>
                 </View>
                 <View className="bg-emerald-50 px-2 py-1 rounded-lg">
-                  <Text className="text-[10px] font-bold text-emerald-700">Archivé ✓</Text>
+                  <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-[10px] font-bold text-emerald-700">
+                    {lang === 'ar' ? 'محفوظ ✓' : lang === 'en' ? 'Archived ✓' : 'Archivé ✓'}
+                  </Text>
                 </View>
               </View>
             ))}
@@ -397,9 +404,15 @@ export default function MedicalRecordScreen() {
           className="border-2 border-dashed border-slate-300 rounded-2xl p-5 items-center mb-6 bg-slate-50/50"
         >
           <Text className="text-2xl mb-1">☁️</Text>
-          <Text className="text-xs font-bold text-slate-800">Ajouter un document médical</Text>
-          <Text className="text-[10px] text-slate-400 mt-0.5">
-            Scanner ordonnance, analyse, radio (PDF, Image)
+          <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-xs font-bold text-slate-800">
+            {lang === 'ar' ? 'إضافة وثيقة طبية أو تحليل' : lang === 'en' ? 'Add a medical document' : 'Ajouter un document médical'}
+          </Text>
+          <Text style={fontRegular ? { fontFamily: fontRegular } : undefined} className="text-[10px] text-slate-400 mt-0.5">
+            {lang === 'ar'
+              ? 'وصفة، تحاليل، أشعة (PDF أو صورة)'
+              : lang === 'en'
+              ? 'Scan prescription, lab test, X-ray (PDF, Image)'
+              : 'Scanner ordonnance, analyse, radio (PDF, Image)'}
           </Text>
         </TouchableOpacity>
       </ScrollView>
