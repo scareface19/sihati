@@ -1,6 +1,6 @@
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Home, FileText, Pill, Stethoscope, User } from 'lucide-react-native';
+import { Home, FileText, Pill, Stethoscope, User, FlaskConical } from 'lucide-react-native';
 import { useMobileLanguage } from '../../services/i18n';
 
 export default function TabLayout() {
@@ -8,9 +8,9 @@ export default function TabLayout() {
   const insets = useSafeAreaInsets();
 
   const titles = {
-    ar: { home: 'الرئيسية', record: 'الملف', pharm: 'الصيدليات', appts: 'الأطباء', profile: 'ملفي' },
-    fr: { home: 'Accueil', record: 'Dossier', pharm: 'Pharmacies', appts: 'Médecins', profile: 'Profil' },
-    en: { home: 'Home', record: 'Record', pharm: 'Pharmacies', appts: 'Doctors', profile: 'Profile' },
+    ar: { home: 'الرئيسية', record: 'الملف', lab: 'المخبر', pharm: 'الصيدليات', appts: 'الأطباء', profile: 'ملفي' },
+    fr: { home: 'Accueil', record: 'Dossier', lab: 'Labo', pharm: 'Pharmacies', appts: 'Médecins', profile: 'Profil' },
+    en: { home: 'Home', record: 'Record', lab: 'Labs', pharm: 'Pharmacies', appts: 'Doctors', profile: 'Profile' },
   }[lang];
   return (
     <Tabs
@@ -52,6 +52,15 @@ export default function TabLayout() {
         options={{
           title: titles.record,
           tabBarIcon: ({ color, size }) => <FileText color={color} size={size || 20} />,
+        }}
+      />
+
+      {/* 3. المخبر والأشعة / Labo & Radios */}
+      <Tabs.Screen
+        name="laboratory"
+        options={{
+          title: titles.lab,
+          tabBarIcon: ({ color, size }) => <FlaskConical color={color} size={size || 20} />,
         }}
       />
 
