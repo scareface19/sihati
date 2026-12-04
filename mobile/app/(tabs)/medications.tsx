@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
@@ -6,175 +6,257 @@ import {
   TouchableOpacity,
   TextInput,
   Modal,
+  RefreshControl,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { apiRequest, getAuthToken } from '../../services/api';
+import { useMobileLanguage, type MobileLang } from '../../services/i18n';
+
+const MED_COPY: Record<
+  MobileLang,
+  {
+    title: string;
+    subtitle: string;
+    tabPrescribed: string;
+    tabSelf: string;
+    noRx: string;
+    rxBy: string;
+    addSelf: string;
+    modalTitle: string;
+    medName: string;
+    medReason: string;
+    save: string;
+    cancel: string;
+  }
+> = {
+  ar: {
+    title: 'الأدوية والوصفات الطبية',
+    subtitle: 'تتبع مواعيد العلاج والوصفات الإلكترونية',
+    tabPrescribed: 'الوصفات الطبية',
+    tabSelf: 'أدوية بدون وصفة',
+    noRx: 'لا توجد وصفات طبية مسجلة حالياً.',
+    rxBy: 'وصفة من الطبيب',
+    addSelf: '+ إضافة دواء شخصي',
+    modalTitle: 'إضافة دواء أو مكمل غذائي',
+    medName: 'اسم الدواء',
+    medReason: 'التكرار أو السبب',
+    save: 'إضافة',
+    cancel: 'إلغاء',
+  },
+  fr: {
+    title: 'Traitements & Ordonnances',
+    subtitle: 'Suivi de vos e-ordonnances et prises personnelles',
+    tabPrescribed: 'Ordonnances',
+    tabSelf: 'Automédication',
+    noRx: 'Aucune ordonnance enregistrée pour le moment.',
+    rxBy: 'Prescrit par',
+    addSelf: '+ Ajouter un traitement',
+    modalTitle: 'Ajouter un médicament personnel',
+    medName: 'Nom du médicament',
+    medReason: 'Fréquence / Motif',
+    save: 'Enregistrer',
+    cancel: 'Annuler',
+  },
+  en: {
+    title: 'Medications & Prescriptions',
+    subtitle: 'Track e-prescriptions and personal treatments',
+    tabPrescribed: 'Prescriptions',
+    tabSelf: 'Self-Medication',
+    noRx: 'No prescriptions recorded yet.',
+    rxBy: 'Prescribed by',
+    addSelf: '+ Add personal medication',
+    modalTitle: 'Add personal medication',
+    medName: 'Medication name',
+    medReason: 'Frequency / Reason',
+    save: 'Save',
+    cancel: 'Cancel',
+  },
+};
 
 export default function MedicationsScreen() {
+  const { lang, dir, fontRegular, fontBold, fontBlack } = useMobileLanguage();
+  const copy = MED_COPY[lang];
+
   const [activeTab, setActiveTab] = useState<'prescribed' | 'selfMed'>('prescribed');
+  const [prescriptions, setPrescriptions] = useState<any[]>([]);
+  const [selfMeds, setSelfMeds] = useState<any[]>([]);
+  const [refreshing, setRefreshing] = useState(false);
+
   const [modalVisible, setModalVisible] = useState(false);
   const [newSelfMedName, setNewSelfMedName] = useState('');
   const [newSelfMedReason, setNewSelfMedReason] = useState('');
 
-  const [selfMeds, setSelfMeds] = useState([
-    {
-      name: 'فيتامين د (Vitamine D)',
-      type: 'مكمل غذائي',
-      dosage: '1000 وحدة',
-      frequency: 'صباحاً بعد الغداء',
-    },
-    {
-      name: 'مغلي البابونج (Tisane)',
-      type: 'أعشاب طبيعية',
-      dosage: 'كوب دافئ',
-      frequency: 'قبل النوم',
-    },
-  ]);
+  const loadData = useCallback(async () => {
+    if (!getAuthToken()) return;
+    try {
+      const [rxData, smData] = await Promise.all([
+        apiRequest({ method: 'GET', url: '/prescriptions/my-prescriptions' }).catch(() => []),
+        apiRequest({ method: 'GET', url: '/patients/me/self-medications' }).catch(() => []),
+      ]);
+      setPrescriptions(Array.isArray(rxData) ? rxData : []);
+      setSelfMeds(Array.isArray(smData) ? smData : []);
+    } catch {
+      // ignore
+    }
+  }, []);
 
-  const handleAddSelfMed = () => {
-    if (!newSelfMedName) return;
-    setSelfMeds([
-      ...selfMeds,
-      {
-        name: newSelfMedName,
-        type: 'علاج بدون وصفة',
-        dosage: 'حسب الحاجة',
-        frequency: newSelfMedReason || 'يومياً',
-      },
-    ]);
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await loadData();
+    setRefreshing(false);
+  };
+
+  const handleAddSelfMed = async () => {
+    if (!newSelfMedName.trim()) return;
+    try {
+      if (getAuthToken()) {
+        await apiRequest({
+          method: 'POST',
+          url: '/patients/me/self-medications',
+          data: {
+            medicationName: newSelfMedName.trim(),
+            reason: newSelfMedReason.trim() || 'Traitement personnel',
+          },
+        });
+        await loadData();
+      } else {
+        setSelfMeds((prev) => [
+          ...prev,
+          { id: Date.now(), medicationName: newSelfMedName.trim(), reason: newSelfMedReason.trim() },
+        ]);
+      }
+    } catch {
+      setSelfMeds((prev) => [
+        ...prev,
+        { id: Date.now(), medicationName: newSelfMedName.trim(), reason: newSelfMedReason.trim() },
+      ]);
+    }
     setNewSelfMedName('');
     setNewSelfMedReason('');
     setModalVisible(false);
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-slate-50">
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#F8FAFC', direction: dir }}>
       <View className="px-4 py-3 bg-white border-b border-slate-200">
-        <Text className="text-xl font-black text-slate-900">الأدوية والتنبيهات</Text>
-        <Text className="text-xs text-slate-400">تتبع مواعيد العلاج وسجل الأدوية المتناولة</Text>
+        <Text style={fontBlack ? { fontFamily: fontBlack } : undefined} className="text-xl font-black text-slate-900">
+          {copy.title}
+        </Text>
+        <Text style={fontRegular ? { fontFamily: fontRegular } : undefined} className="text-xs text-slate-400">
+          {copy.subtitle}
+        </Text>
 
         <View className="flex-row mt-3 bg-slate-100 p-1 rounded-xl">
           <TouchableOpacity
             onPress={() => setActiveTab('prescribed')}
-            className={`flex-1 py-2 rounded-lg items-center ${
-              activeTab === 'prescribed' ? 'bg-white shadow-sm' : ''
-            }`}
+            className={`flex-1 py-2 rounded-lg items-center ${activeTab === 'prescribed' ? 'bg-white shadow-sm' : ''}`}
           >
             <Text
-              className={`text-xs font-bold ${
-                activeTab === 'prescribed' ? 'text-emerald-700' : 'text-slate-500'
-              }`}
+              style={fontBold ? { fontFamily: fontBold } : undefined}
+              className={`text-xs font-bold ${activeTab === 'prescribed' ? 'text-emerald-700' : 'text-slate-600'}`}
             >
-              الوصفات الحالية
+              {copy.tabPrescribed} ({prescriptions.length})
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => setActiveTab('selfMed')}
-            className={`flex-1 py-2 rounded-lg items-center ${
-              activeTab === 'selfMed' ? 'bg-white shadow-sm' : ''
-            }`}
+            className={`flex-1 py-2 rounded-lg items-center ${activeTab === 'selfMed' ? 'bg-white shadow-sm' : ''}`}
           >
             <Text
-              className={`text-xs font-bold ${
-                activeTab === 'selfMed' ? 'text-emerald-700' : 'text-slate-500'
-              }`}
+              style={fontBold ? { fontFamily: fontBold } : undefined}
+              className={`text-xs font-bold ${activeTab === 'selfMed' ? 'text-emerald-700' : 'text-slate-600'}`}
             >
-              العلاج الذاتي (المكملات)
+              {copy.tabSelf} ({selfMeds.length})
             </Text>
           </TouchableOpacity>
         </View>
       </View>
 
-      <ScrollView className="flex-1 px-4 py-4" showsVerticalScrollIndicator={false}>
+      <ScrollView
+        className="px-4 py-4"
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#059669" />}
+      >
         {activeTab === 'prescribed' ? (
-          <View className="space-y-4">
-            {/* Daily Schedule Box */}
-            <View className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
-              <Text className="text-xs font-black text-slate-400 mb-3">أدوية اليوم (Horaires)</Text>
-
-              <View className="space-y-3">
-                <View className="p-3 bg-emerald-50/70 rounded-2xl border border-emerald-100 flex-row justify-between items-center">
-                  <View>
-                    <Text className="text-sm font-bold text-slate-900">Valsartan 80mg</Text>
-                    <Text className="text-[11px] text-emerald-800">قرص واحد بعد الإفطار</Text>
-                  </View>
-                  <Text className="text-sm font-black text-emerald-700">08:00</Text>
-                </View>
-
-                <View className="p-3 bg-blue-50/70 rounded-2xl border border-blue-100 flex-row justify-between items-center">
-                  <View>
-                    <Text className="text-sm font-bold text-slate-900">Vitamine D 1000 UI</Text>
-                    <Text className="text-[11px] text-blue-800">كبسولة بعد الغداء</Text>
-                  </View>
-                  <Text className="text-sm font-black text-blue-700">13:00</Text>
-                </View>
-
-                <View className="p-3 bg-purple-50/70 rounded-2xl border border-purple-100 flex-row justify-between items-center">
-                  <View>
-                    <Text className="text-sm font-bold text-slate-900">Atorvastatine 20mg</Text>
-                    <Text className="text-[11px] text-purple-800">قرص ليلاً قبل النوم</Text>
-                  </View>
-                  <Text className="text-sm font-black text-purple-700">21:00</Text>
-                </View>
-              </View>
+          prescriptions.length === 0 ? (
+            <View className="bg-white rounded-2xl p-6 border border-slate-200 items-center">
+              <Text style={fontRegular ? { fontFamily: fontRegular } : undefined} className="text-xs text-slate-500">
+                {copy.noRx}
+              </Text>
             </View>
-          </View>
-        ) : (
-          <View className="space-y-4">
-            <TouchableOpacity
-              onPress={() => setModalVisible(true)}
-              className="bg-emerald-600 p-4 rounded-2xl flex-row items-center justify-center gap-2 shadow-sm"
-            >
-              <Text className="text-white text-lg font-bold">+</Text>
-              <Text className="text-white text-sm font-bold">تسجيل منتج أو عشب مستعمل بدون وصفة</Text>
-            </TouchableOpacity>
-
-            <View className="space-y-3">
-              {selfMeds.map((m, idx) => (
-                <View key={idx} className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
-                  <View className="flex-row justify-between items-center">
-                    <Text className="text-sm font-bold text-slate-900">{m.name}</Text>
-                    <Text className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
-                      {m.type}
+          ) : (
+            prescriptions.map((rx: any, idx: number) => (
+              <View key={`rx-${rx.id ?? idx}`} className="bg-white rounded-2xl p-4 border border-slate-200 mb-3">
+                <View className="flex-row justify-between items-center mb-2">
+                  <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-xs font-bold text-emerald-700">
+                    {copy.rxBy}: Dr. {rx.doctor?.user?.firstName || ''} {rx.doctor?.user?.lastName || ''}
+                  </Text>
+                  <Text className="text-[10px] text-slate-400">
+                    {rx.createdAt ? new Date(rx.createdAt).toLocaleDateString('fr-FR') : ''}
+                  </Text>
+                </View>
+                {(rx.items || []).map((item: any, j: number) => (
+                  <View key={`item-${j}`} className="py-1.5 border-t border-slate-100">
+                    <Text className="text-xs font-black text-slate-900">
+                      💊 {item.medicationName || item.name}
+                    </Text>
+                    <Text className="text-[11px] text-slate-500">
+                      {item.dosage} • {item.frequency} • {item.duration}
                     </Text>
                   </View>
-                  <Text className="text-xs text-slate-500 mt-1">الجرعة : {m.dosage}</Text>
-                  <Text className="text-xs text-slate-500">التكرار : {m.frequency}</Text>
-                </View>
-              ))}
-            </View>
+                ))}
+              </View>
+            ))
+          )
+        ) : (
+          <View>
+            <TouchableOpacity
+              onPress={() => setModalVisible(true)}
+              className="w-full py-3 bg-emerald-600 rounded-xl items-center mb-3"
+            >
+              <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-white text-xs font-bold">
+                {copy.addSelf}
+              </Text>
+            </TouchableOpacity>
+            {selfMeds.map((sm: any, idx: number) => (
+              <View key={`sm-${sm.id ?? idx}`} className="bg-white rounded-2xl p-4 border border-slate-200 mb-3">
+                <Text className="text-xs font-black text-slate-900">💊 {sm.medicationName || sm.name}</Text>
+                <Text style={fontRegular ? { fontFamily: fontRegular } : undefined} className="text-[11px] text-slate-500 mt-1">
+                  {sm.reason || sm.frequency || '—'}
+                </Text>
+              </View>
+            ))}
           </View>
         )}
       </ScrollView>
 
-      {/* Modal for adding Self-Medication */}
-      <Modal visible={modalVisible} transparent animationType="slide">
-        <View className="flex-1 bg-black/50 justify-end">
-          <View className="bg-white rounded-t-3xl p-6 space-y-4">
-            <Text className="text-lg font-black text-slate-900">تسجيل علاج ذاتي (Auto-médication)</Text>
+      <Modal visible={modalVisible} animationType="slide" transparent onRequestClose={() => setModalVisible(false)}>
+        <View className="flex-1 justify-end bg-black/60">
+          <View className="bg-white rounded-t-3xl p-5" style={{ direction: dir }}>
+            <Text style={fontBlack ? { fontFamily: fontBlack } : undefined} className="text-sm font-black text-slate-900 mb-3">
+              {copy.modalTitle}
+            </Text>
             <TextInput
               value={newSelfMedName}
               onChangeText={setNewSelfMedName}
-              placeholder="اسم المنتج أو الدواء أو العشبة..."
-              className="p-3 border border-slate-200 rounded-xl text-sm"
+              placeholder={copy.medName}
+              className="border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs bg-slate-50 mb-3"
             />
             <TextInput
               value={newSelfMedReason}
               onChangeText={setNewSelfMedReason}
-              placeholder="سبب الاستعمال (مثال: ألم رأس، نوم مضطرب...)"
-              className="p-3 border border-slate-200 rounded-xl text-sm"
+              placeholder={copy.medReason}
+              className="border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs bg-slate-50 mb-4"
             />
-            <View className="flex-row gap-3 pt-2">
-              <TouchableOpacity
-                onPress={handleAddSelfMed}
-                className="flex-1 py-3 bg-emerald-600 rounded-xl items-center"
-              >
-                <Text className="text-white font-bold text-sm">حفظ</Text>
+            <View className="flex-row gap-2">
+              <TouchableOpacity onPress={() => setModalVisible(false)} className="flex-1 py-3 bg-slate-100 rounded-xl items-center">
+                <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-xs font-bold text-slate-700">{copy.cancel}</Text>
               </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => setModalVisible(false)}
-                className="py-3 px-6 bg-slate-100 rounded-xl items-center"
-              >
-                <Text className="text-slate-700 font-bold text-sm">إلغاء</Text>
+              <TouchableOpacity onPress={handleAddSelfMed} className="flex-1 py-3 bg-emerald-600 rounded-xl items-center">
+                <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-xs font-bold text-white">{copy.save}</Text>
               </TouchableOpacity>
             </View>
           </View>

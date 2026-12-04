@@ -13,6 +13,56 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { apiRequest, getAuthToken, getCurrentSession } from '../../services/api';
+import { useMobileLanguage, type MobileLang } from '../../services/i18n';
+
+const RECORD_COPY: Record<
+  MobileLang,
+  {
+    title: string;
+    subtitle: string;
+    emergencyCard: string;
+    blood: string;
+    allergies: string;
+    chronic: string;
+    tabHistory: string;
+    tabSpecialties: string;
+    historyTitle: string;
+  }
+> = {
+  ar: {
+    title: 'الملف الطبي',
+    subtitle: 'منظم حسب التخصص الطبي • مزامنة سحابية',
+    emergencyCard: 'بطاقة الطوارئ السريعة',
+    blood: 'فصيلة الدم',
+    allergies: 'الحساسية الحرجة',
+    chronic: 'الأمراض المزمنة',
+    tabHistory: '📋 السجل السريري',
+    tabSpecialties: '📁 التخصصات (15)',
+    historyTitle: 'السجل السريري الموحد',
+  },
+  fr: {
+    title: 'Dossier Médical',
+    subtitle: 'Organisé par spécialité médicale • Synchronisé Cloud',
+    emergencyCard: "Fiche d'Urgence Rapide",
+    blood: 'Groupe Sanguin',
+    allergies: 'Allergies Critiques',
+    chronic: 'Maladies Chroniques',
+    tabHistory: '📋 Historique Clinique',
+    tabSpecialties: '📁 Spécialités (15)',
+    historyTitle: 'Historique Clinique Unifié',
+  },
+  en: {
+    title: 'Medical Record',
+    subtitle: 'Organized by specialty • Cloud Synchronized',
+    emergencyCard: 'Quick Emergency Card',
+    blood: 'Blood Group',
+    allergies: 'Critical Allergies',
+    chronic: 'Chronic Diseases',
+    tabHistory: '📋 Clinical History',
+    tabSpecialties: '📁 Specialties (15)',
+    historyTitle: 'Unified Clinical History',
+  },
+};
 
 const SPECIALTIES_15 = [
   { key: 'général', name: 'الطب العام', nameFr: 'Médecine Générale', icon: '🩺', bg: 'bg-teal-50' },
@@ -41,6 +91,8 @@ const DOC_TYPES = [
 
 export default function MedicalRecordScreen() {
   const router = useRouter();
+  const { lang, dir, fontRegular, fontBold, fontBlack } = useMobileLanguage();
+  const copy = RECORD_COPY[lang];
   const session = getCurrentSession();
 
   const [profile, setProfile] = useState<any>(session.profile || null);
@@ -127,7 +179,7 @@ export default function MedicalRecordScreen() {
     records.filter((r) => (r.specialty || '').toLowerCase().includes(keyword.toLowerCase())).length;
 
   return (
-    <SafeAreaView className="flex-1 bg-slate-50">
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#F8FAFC', direction: dir }}>
       <ScrollView
         className="px-4 py-3"
         showsVerticalScrollIndicator={false}
@@ -135,30 +187,36 @@ export default function MedicalRecordScreen() {
       >
         {/* Titre */}
         <View className="mb-4">
-          <Text className="text-xl font-black text-slate-900">Dossier Médical</Text>
-          <Text className="text-xs text-slate-400">Organisé par spécialité médicale • Synchronisé Cloud</Text>
+          <Text style={fontBlack ? { fontFamily: fontBlack } : undefined} className="text-xl font-black text-slate-900">
+            {copy.title}
+          </Text>
+          <Text style={fontRegular ? { fontFamily: fontRegular } : undefined} className="text-xs text-slate-400">
+            {copy.subtitle}
+          </Text>
         </View>
 
         {/* Fiche d'Urgence Rapide */}
         <View className="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3.5 mb-5 space-y-2">
           <View className="flex-row items-center gap-1.5 mb-1">
             <Text className="text-rose-600 font-bold text-sm">+</Text>
-            <Text className="text-xs font-black text-rose-600">Fiche d'Urgence Rapide</Text>
+            <Text style={fontBlack ? { fontFamily: fontBlack } : undefined} className="text-xs font-black text-rose-600">
+              {copy.emergencyCard}
+            </Text>
           </View>
 
           <View className="flex-row justify-between pt-1 border-t border-emerald-100">
             <View className="flex-1">
-              <Text className="text-[10px] text-slate-400">Groupe Sanguin</Text>
+              <Text style={fontRegular ? { fontFamily: fontRegular } : undefined} className="text-[10px] text-slate-400">{copy.blood}</Text>
               <Text className="text-xs font-black text-slate-900">{profile?.bloodGroup || 'O+'}</Text>
             </View>
             <View className="flex-1">
-              <Text className="text-[10px] text-slate-400">Allergies Critiques</Text>
+              <Text style={fontRegular ? { fontFamily: fontRegular } : undefined} className="text-[10px] text-slate-400">{copy.allergies}</Text>
               <Text className="text-xs font-bold text-rose-700">{profile?.allergies || 'Pénicilline'}</Text>
             </View>
           </View>
 
           <View className="pt-1 border-t border-emerald-100">
-            <Text className="text-[10px] text-slate-400">Maladie Chronique</Text>
+            <Text style={fontRegular ? { fontFamily: fontRegular } : undefined} className="text-[10px] text-slate-400">{copy.chronic}</Text>
             <Text className="text-[11px] font-semibold text-slate-800">
               {profile?.chronicDiseases || 'Hypertension Artérielle, Diabète Type 2'}
             </Text>
@@ -171,16 +229,16 @@ export default function MedicalRecordScreen() {
             onPress={() => setViewMode('HISTORY')}
             className={`flex-1 py-2.5 rounded-xl items-center ${viewMode === 'HISTORY' ? 'bg-white shadow-xs' : ''}`}
           >
-            <Text style={{ fontFamily: 'Cairo_700Bold' }} className={`text-xs font-bold ${viewMode === 'HISTORY' ? 'text-sky-700' : 'text-slate-600'}`}>
-              📋 السجل السريري ({records.length || 2})
+            <Text style={fontBold ? { fontFamily: fontBold } : undefined} className={`text-xs font-bold ${viewMode === 'HISTORY' ? 'text-emerald-700' : 'text-slate-600'}`}>
+              {copy.tabHistory} ({records.length || 2})
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => setViewMode('SPECIALTIES')}
             className={`flex-1 py-2.5 rounded-xl items-center ${viewMode === 'SPECIALTIES' ? 'bg-white shadow-xs' : ''}`}
           >
-            <Text style={{ fontFamily: 'Cairo_700Bold' }} className={`text-xs font-bold ${viewMode === 'SPECIALTIES' ? 'text-sky-700' : 'text-slate-600'}`}>
-              📁 التخصصات (15)
+            <Text style={fontBold ? { fontFamily: fontBold } : undefined} className={`text-xs font-bold ${viewMode === 'SPECIALTIES' ? 'text-emerald-700' : 'text-slate-600'}`}>
+              {copy.tabSpecialties}
             </Text>
           </TouchableOpacity>
         </View>
@@ -188,8 +246,8 @@ export default function MedicalRecordScreen() {
         {viewMode === 'HISTORY' ? (
           /* HISTORIQUE CLINIQUE CHRONOLOGIQUE SIMPLE */
           <View className="mb-5 space-y-3">
-            <Text style={{ fontFamily: 'Cairo_900Black' }} className="text-xs font-black text-slate-900 uppercase tracking-wider mb-1">
-              السجل السريري الموحد / Historique Clinique
+            <Text style={fontBlack ? { fontFamily: fontBlack } : undefined} className="text-xs font-black text-slate-900 uppercase tracking-wider mb-1">
+              {copy.historyTitle}
             </Text>
             {(records.length > 0
               ? records

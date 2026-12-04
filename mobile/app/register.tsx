@@ -12,12 +12,60 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { apiRequest, setAuthToken, setCurrentSession } from '../services/api';
+import { useMobileLanguage, type MobileLang } from '../services/i18n';
+
+const REG_COPY: Record<
+  MobileLang,
+  {
+    back: string;
+    title: string;
+    sub: string;
+    firstName: string;
+    lastName: string;
+    nin: string;
+    phone: string;
+    wilaya: string;
+  }
+> = {
+  ar: {
+    back: '← رجوع لتسجيل الدخول',
+    title: 'إنشاء ملف مواطني',
+    sub: 'التسجيل الوطني رعايتي • مصادقة الإدارة مطلوبة',
+    firstName: 'الاسم',
+    lastName: 'اللقب',
+    nin: 'رقم التعريف الوطني (NIN) - إجباري',
+    phone: 'رقم الهاتف (+213)',
+    wilaya: 'الولاية',
+  },
+  fr: {
+    back: '← Retour à la connexion',
+    title: 'Créer mon compte Citoyen',
+    sub: 'Inscription Reayati • Validation admin requise',
+    firstName: 'Prénom',
+    lastName: 'Nom',
+    nin: "Numéro d'Identification Nationale (NIN) *",
+    phone: 'Numéro de téléphone (+213)',
+    wilaya: 'Wilaya de résidence',
+  },
+  en: {
+    back: '← Back to login',
+    title: 'Create Citizen Account',
+    sub: 'Reayati National Registration • Admin approval required',
+    firstName: 'First Name',
+    lastName: 'Last Name',
+    nin: 'National Identification Number (NIN) *',
+    phone: 'Phone Number (+213)',
+    wilaya: 'Wilaya',
+  },
+};
 
 const WILAYAS = ['Sétif (19)', 'Alger (16)', 'Oran (31)', 'Constantine (25)', 'Batna (05)', 'Annaba (23)', 'Blida (09)'];
 const BLOOD_GROUPS = ['O+', 'A+', 'B+', 'AB+', 'O-', 'A-', 'B-', 'AB-'];
 
 export default function RegisterScreen() {
   const router = useRouter();
+  const { lang, dir, fontRegular, fontBold, fontBlack } = useMobileLanguage();
+  const regCopy = REG_COPY[lang];
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [nin, setNin] = useState('');
@@ -81,60 +129,62 @@ export default function RegisterScreen() {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      style={{ flex: 1, backgroundColor: '#F8FAFC' }}
+      style={{ flex: 1, backgroundColor: '#F8FAFC', direction: dir }}
     >
       <ScrollView contentContainerStyle={{ padding: 24, paddingTop: 40 }}>
         {/* En-tête */}
         <TouchableOpacity onPress={() => router.back()} style={{ marginBottom: 16 }}>
-          <Text style={{ fontSize: 14, fontWeight: '800', color: '#0284C7', fontFamily: 'Cairo_700Bold' }}>← رجوع لتسجيل الدخول</Text>
+          <Text style={{ fontSize: 14, fontWeight: '800', color: '#059669', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+            {regCopy.back}
+          </Text>
         </TouchableOpacity>
 
-        <Text style={{ fontSize: 24, fontWeight: '900', color: '#0F172A', marginBottom: 4, fontFamily: 'Cairo_900Black' }}>
-          إنشاء ملف مواطني
+        <Text style={{ fontSize: 24, fontWeight: '900', color: '#0F172A', marginBottom: 4, ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>
+          {regCopy.title}
         </Text>
-        <Text style={{ fontSize: 13, color: '#64748B', marginBottom: 24, fontFamily: 'Cairo_600SemiBold' }}>
-          التسجيل الوطني صحتي • التحقق الإداري مطلوب
+        <Text style={{ fontSize: 13, color: '#64748B', marginBottom: 24, ...(fontRegular ? { fontFamily: fontRegular } : {}) }}>
+          {regCopy.sub}
         </Text>
 
         <View style={{ backgroundColor: '#FFFFFF', padding: 20, borderRadius: 24, borderWidth: 1, borderColor: '#E2E8F0', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2 }}>
           {/* Prénom */}
-          <Text style={{ fontSize: 11, fontWeight: '800', color: '#475569', textTransform: 'uppercase', marginBottom: 6, fontFamily: 'Cairo_700Bold' }}>
-            الاسم / Prénom
+          <Text style={{ fontSize: 11, fontWeight: '800', color: '#475569', textTransform: 'uppercase', marginBottom: 6, ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+            {regCopy.firstName}
           </Text>
           <TextInput
             value={firstName}
             onChangeText={setFirstName}
-            placeholder="Ex: Karim"
+            placeholder="Karim"
             style={{ borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10, fontSize: 14, fontWeight: '600', marginBottom: 14 }}
           />
 
           {/* Nom */}
-          <Text style={{ fontSize: 11, fontWeight: '800', color: '#475569', textTransform: 'uppercase', marginBottom: 6, fontFamily: 'Cairo_700Bold' }}>
-            اللقب / Nom
+          <Text style={{ fontSize: 11, fontWeight: '800', color: '#475569', textTransform: 'uppercase', marginBottom: 6, ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+            {regCopy.lastName}
           </Text>
           <TextInput
             value={lastName}
             onChangeText={setLastName}
-            placeholder="Ex: Belkacem"
+            placeholder="Belkacem"
             style={{ borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10, fontSize: 14, fontWeight: '600', marginBottom: 14 }}
           />
 
           {/* NIN (Numéro d'Identification Nationale) */}
-          <Text style={{ fontSize: 11, fontWeight: '800', color: '#0369A1', textTransform: 'uppercase', marginBottom: 6, fontFamily: 'Cairo_700Bold' }}>
-            رقم التعريف الوطني (NIN) / Numéro d'Identification Nationale
+          <Text style={{ fontSize: 11, fontWeight: '800', color: '#065F46', textTransform: 'uppercase', marginBottom: 6, ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+            {regCopy.nin}
           </Text>
           <TextInput
             value={nin}
             onChangeText={setNin}
-            placeholder="Ex: 199819001234567890"
+            placeholder="199819001234567890"
             keyboardType="number-pad"
             maxLength={18}
-            style={{ borderWidth: 1, borderColor: '#7DD3FC', backgroundColor: '#F0F9FF', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10, fontSize: 14, fontWeight: '700', marginBottom: 14 }}
+            style={{ borderWidth: 1, borderColor: '#A7F3D0', backgroundColor: '#ECFDF5', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10, fontSize: 14, fontWeight: '700', marginBottom: 14 }}
           />
 
           {/* Téléphone */}
-          <Text style={{ fontSize: 11, fontWeight: '800', color: '#475569', textTransform: 'uppercase', marginBottom: 6, fontFamily: 'Cairo_700Bold' }}>
-            رقم الهاتف (+213) / Numéro de téléphone
+          <Text style={{ fontSize: 11, fontWeight: '800', color: '#475569', textTransform: 'uppercase', marginBottom: 6, ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+            {regCopy.phone}
           </Text>
           <TextInput
             value={phone}
@@ -145,8 +195,8 @@ export default function RegisterScreen() {
           />
 
           {/* Wilaya Selection */}
-          <Text style={{ fontSize: 11, fontWeight: '800', color: '#475569', textTransform: 'uppercase', marginBottom: 6, fontFamily: 'Cairo_700Bold' }}>
-            الولاية / Wilaya de résidence
+          <Text style={{ fontSize: 11, fontWeight: '800', color: '#475569', textTransform: 'uppercase', marginBottom: 6, ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+            {regCopy.wilaya}
           </Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexDirection: 'row', marginBottom: 14 }}>
             {WILAYAS.map((w) => (

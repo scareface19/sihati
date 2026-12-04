@@ -12,6 +12,44 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { apiRequest, getAuthToken } from '../../services/api';
+import { useMobileLanguage, type MobileLang } from '../../services/i18n';
+
+const APPTS_COPY: Record<
+  MobileLang,
+  {
+    myAppts: string;
+    searchPlaceholder: string;
+    all: string;
+    done: string;
+    inProgress: string;
+    pending: string;
+  }
+> = {
+  ar: {
+    myAppts: 'مواعيدي الطبية',
+    searchPlaceholder: 'ابحث بالاسم، التخصص، الولاية...',
+    all: 'الكل',
+    done: '🟢 مكتمل',
+    inProgress: '🟡 في العيادة',
+    pending: '🔴 قيد الانتظار',
+  },
+  fr: {
+    myAppts: 'Mes Rendez-vous',
+    searchPlaceholder: 'Rechercher nom, cabinet, wilaya...',
+    all: 'Tous',
+    done: '🟢 Terminé',
+    inProgress: '🟡 En cours',
+    pending: '🔴 En attente',
+  },
+  en: {
+    myAppts: 'My Appointments',
+    searchPlaceholder: 'Search name, clinic, wilaya...',
+    all: 'All',
+    done: '🟢 Completed',
+    inProgress: '🟡 In Progress',
+    pending: '🔴 Pending',
+  },
+};
 
 const FALLBACK_DOCTORS = [
   {
@@ -47,6 +85,8 @@ const FALLBACK_DOCTORS = [
 ];
 
 export default function DoctorsAppointmentScreen() {
+  const { lang, dir, fontRegular, fontBold, fontBlack } = useMobileLanguage();
+  const apptsCopy = APPTS_COPY[lang];
   const [search, setSearch] = useState('');
   const [specialty, setSpecialty] = useState<'ALL' | 'Cardiologue' | 'Endocrinologue' | 'Généraliste'>('ALL');
   const [doctors, setDoctors] = useState<any[]>(FALLBACK_DOCTORS);
@@ -190,49 +230,50 @@ export default function DoctorsAppointmentScreen() {
 
         {/* Mes Rendez-vous enregistrés */}
         {myAppointments.length > 0 && (
-          <View className="mb-4">
-            <Text className="text-xs font-black text-slate-900 uppercase tracking-wider mb-2">
-              Mes Rendez-vous ({myAppointments.length})
+          <View className="mb-4" style={{ direction: dir }}>
+            <Text style={fontBlack ? { fontFamily: fontBlack } : undefined} className="text-xs font-black text-slate-900 uppercase tracking-wider mb-2">
+              {apptsCopy.myAppts} ({myAppointments.length})
             </Text>
             {myAppointments.slice(0, 3).map((appt: any) => {
               const dt = new Date(appt.appointmentDate);
               const dName = appt.doctor?.user
                 ? `Dr. ${appt.doctor.user.firstName} ${appt.doctor.user.lastName}`
-                : 'Praticien Sihati';
+                : 'Reayati';
               return (
                 <View
-                  key={appt.id}
-                  className="bg-sky-50 border border-sky-200 rounded-2xl p-3 mb-2 flex-row items-center justify-between"
+                  key={`appt-${appt.id}`}
+                  className="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 mb-2 flex-row items-center justify-between"
                 >
                   <View className="flex-1 pr-2">
-                    <Text className="text-xs font-black text-sky-900">{dName}</Text>
-                    <Text className="text-[10px] text-sky-700 mt-0.5">
-                      📅 {dt.toLocaleDateString('fr-FR')} à {dt.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+                    <Text className="text-xs font-black text-emerald-950">{dName}</Text>
+                    <Text className="text-[10px] text-emerald-700 mt-0.5">
+                      📅 {dt.toLocaleDateString('fr-FR')} • {dt.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
                     </Text>
                   </View>
                   <View
                     className={`px-2.5 py-1 rounded-lg border ${
                       appt.status === 'COMPLETED'
-                        ? 'bg-emerald-50 border-emerald-200'
+                        ? 'bg-emerald-100 border-emerald-300'
                         : appt.status === 'IN_PROGRESS'
                           ? 'bg-amber-50 border-amber-200'
                           : 'bg-rose-50 border-rose-200'
                     }`}
                   >
                     <Text
+                      style={fontBold ? { fontFamily: fontBold } : undefined}
                       className={`text-[10px] font-bold ${
                         appt.status === 'COMPLETED'
-                          ? 'text-emerald-700'
+                          ? 'text-emerald-800'
                           : appt.status === 'IN_PROGRESS'
                             ? 'text-amber-700'
                             : 'text-rose-700'
                       }`}
                     >
                       {appt.status === 'COMPLETED'
-                        ? '🟢 انتهى'
+                        ? apptsCopy.done
                         : appt.status === 'IN_PROGRESS'
-                          ? '🟡 في الداخل'
-                          : '🔴 قيد الانتظار'}
+                          ? apptsCopy.inProgress
+                          : apptsCopy.pending}
                     </Text>
                   </View>
                 </View>
@@ -242,12 +283,12 @@ export default function DoctorsAppointmentScreen() {
         )}
 
         {/* Input Recherche */}
-        <View className="bg-white border border-slate-200 rounded-xl px-3 py-2.5 mb-3 flex-row items-center gap-2">
+        <View className="bg-white border border-slate-200 rounded-xl px-3 py-2.5 mb-3 flex-row items-center gap-2" style={{ direction: dir }}>
           <Text className="text-slate-400">🔍</Text>
           <TextInput
             value={search}
             onChangeText={setSearch}
-            placeholder="Rechercher nom, cabinet, wilaya..."
+            placeholder={apptsCopy.searchPlaceholder}
             className="flex-1 text-xs text-slate-800"
           />
         </View>
@@ -259,11 +300,11 @@ export default function DoctorsAppointmentScreen() {
               key={spec}
               onPress={() => setSpecialty(spec)}
               className={`px-3 py-1.5 rounded-xl mr-2 ${
-                specialty === spec ? 'bg-sky-500' : 'bg-white border border-slate-200'
+                specialty === spec ? 'bg-emerald-600' : 'bg-white border border-slate-200'
               }`}
             >
-              <Text className={`text-xs font-bold ${specialty === spec ? 'text-white' : 'text-slate-600'}`}>
-                {spec === 'ALL' ? 'Tous / الكل' : spec}
+              <Text style={fontBold ? { fontFamily: fontBold } : undefined} className={`text-xs font-bold ${specialty === spec ? 'text-white' : 'text-slate-600'}`}>
+                {spec === 'ALL' ? apptsCopy.all : spec}
               </Text>
             </TouchableOpacity>
           ))}
