@@ -5,297 +5,389 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
 import {
-  Plus,
   Lock,
   LogIn,
-  Sparkles,
   Stethoscope,
   Shield,
-  User,
   Pill,
   AlertCircle,
   Loader2,
   X,
   Smartphone,
   Activity,
+  Eye,
+  EyeOff,
+  CheckCircle2,
+  Building2,
+  FileCheck2,
+  ArrowRight,
+  Mail,
 } from 'lucide-react';
 
 function LoginFormContent() {
+  const { login, user } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectUrl = searchParams.get('redirect');
-  const { login } = useAuth();
+  const redirect = searchParams.get('redirect');
+  const reason = searchParams.get('reason');
 
-  const [phoneOrEmail, setPhoneOrEmail] = useState('dr.ali@sihati.dz');
-  const [password, setPassword] = useState('password123');
-  const [loading, setLoading] = useState(false);
-  const [activeRoleLoading, setActiveRoleLoading] = useState<string | null>(null);
+  const [phoneOrEmail, setPhoneOrEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
-  const [showRedirectNotice, setShowRedirectNotice] = useState(!!redirectUrl);
+  const [loading, setLoading] = useState(false);
 
-  const getRedirectForRole = (role: string, targetRedirect?: string | null) => {
-    // Si redirectUrl correspond au rôle, on l'utilise
-    if (targetRedirect) {
-      if (role === 'DOCTOR' && (targetRedirect.startsWith('/dashboard') || targetRedirect.startsWith('/prescriptions'))) {
-        return targetRedirect;
-      }
-      if (role === 'PHARMACY' && targetRedirect.startsWith('/pharmacies')) {
-        return targetRedirect;
-      }
-      if (role === 'ADMIN') {
-        return targetRedirect;
-      }
-      if (role === 'PATIENT' && (targetRedirect.startsWith('/patients') || targetRedirect.startsWith('/emergency-card') || targetRedirect.startsWith('/appointments'))) {
-        return targetRedirect;
-      }
+  const getRedirectForRole = (role: string, targetRedirect: string | null) => {
+    if (role === 'ADMIN') {
+      if (targetRedirect && targetRedirect.startsWith('/admin')) return targetRedirect;
+      return '/admin';
     }
-
-    // Sinon, redirection vers l'espace par défaut du rôle
-    if (role === 'ADMIN') return '/admin';
-    if (role === 'DOCTOR') return '/dashboard';
-    if (role === 'PHARMACY') return '/pharmacies';
-    if (role === 'LABORATORY') return '/patients';
+    if (role === 'DOCTOR') {
+      if (targetRedirect && !targetRedirect.startsWith('/admin')) return targetRedirect;
+      return '/dashboard';
+    }
+    if (role === 'PHARMACY') {
+      if (targetRedirect && targetRedirect.startsWith('/pharmacies')) return targetRedirect;
+      return '/pharmacies';
+    }
+    if (role === 'LABORATORY') {
+      if (targetRedirect && targetRedirect.startsWith('/patients')) return targetRedirect;
+      return '/patients';
+    }
+    if (targetRedirect) return targetRedirect;
     return '/mobile';
   };
 
+  if (user) {
+    const dest = getRedirectForRole(user.role, redirect);
+    router.replace(dest);
+    return null;
+  }
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
     setError('');
-
+    setLoading(true);
     try {
       const loggedUser = await login(phoneOrEmail, password);
-      if (loggedUser && loggedUser.role === 'PATIENT') {
-        router.push('/mobile');
+      if (loggedUser.isActive === false) {
+        setError('Votre compte est en attente de validation par un administrateur.');
         return;
       }
-      const destination = getRedirectForRole(loggedUser.role, redirectUrl);
-      router.push(destination);
-    } catch (err: any) {
-      setError(err?.response?.data?.message || 'Identifiants incorrects ou serveur indisponible');
+      router.push(getRedirectForRole(loggedUser.role, redirect));
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Identifiants invalides';
+      setError(msg);
     } finally {
       setLoading(false);
     }
   };
 
-  // Connexion instantanée 1-clic pour les comptes démo
   const handleQuickDemoLogin = async (email: string, roleName: string) => {
-    setPhoneOrEmail(email);
-    setPassword('password123');
-    setShowRedirectNotice(false);
     setError('');
-    setActiveRoleLoading(roleName);
-
+    setLoading(true);
     try {
       const loggedUser = await login(email, 'password123');
-      const destination = getRedirectForRole(loggedUser.role, null);
-      router.push(destination);
-    } catch (err: any) {
-      setError(err?.response?.data?.message || 'Erreur de connexion');
-      setActiveRoleLoading(null);
+      if (loggedUser.isActive === false) {
+        setError('Compte en attente de validation.');
+        return;
+      }
+      router.push(getRedirectForRole(loggedUser.role, redirect));
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : `Erreur de connexion démo (${roleName})`;
+      setError(msg);
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
-      <div className="max-w-md w-full bg-white rounded-3xl p-8 border border-slate-200 shadow-xl shadow-slate-100">
-        <div className="text-center mb-8">
-          <div className="w-12 h-12 bg-emerald-600 rounded-2xl flex items-center justify-center text-white mx-auto mb-3 shadow-md shadow-emerald-200">
-            <Plus className="w-6 h-6 stroke-[3]" />
-          </div>
-          <h2 className="text-2xl font-bold text-slate-900">تسجيل الدخول / Connexion</h2>
-          <p className="text-sm text-slate-500 mt-1">بوابة الأطباء والإدارة والصيادلة والمرضى لمنصة صحّتي</p>
-        </div>
+    <div className="min-h-[calc(100vh-5rem)] bg-gradient-to-br from-slate-50 via-emerald-50/30 to-slate-100 flex items-center justify-center px-4 py-10 sm:py-14">
+      <div className="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 bg-white rounded-3xl border border-slate-200/80 shadow-2xl shadow-slate-200/60 overflow-hidden">
+        {/* Left Panel: Institutional Branding & Trust */}
+        <div className="lg:col-span-5 bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-900 text-white p-8 sm:p-10 flex flex-col justify-between relative overflow-hidden">
+          <div className="absolute -top-24 -right-24 w-64 h-64 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-teal-400/10 rounded-full blur-3xl pointer-events-none" />
 
-        {showRedirectNotice && redirectUrl && (
-          <div className="mb-4 p-3 bg-amber-50 text-amber-900 text-xs rounded-xl border border-amber-200 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Lock className="w-4 h-4 text-amber-700 shrink-0" />
-              <span>يتطلب الوصول إلى هذه الصفحة تسجيل الدخول المسبق لحماية المعطيات الصحية.</span>
+          <div className="relative z-10">
+            <div className="inline-flex items-center gap-3.5 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-4 py-3 mb-8">
+              <img
+                src="/images/reayati-logo.png"
+                alt="Logo Reayati"
+                className="w-11 h-11 rounded-xl object-contain bg-white p-1 shadow-sm"
+              />
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="text-xl font-black tracking-tight text-white">Reayati</span>
+                  <span className="text-sm font-bold text-emerald-300" dir="rtl">رعايتي</span>
+                </div>
+                <p className="text-[11px] font-medium text-emerald-100/80 uppercase tracking-wider">
+                  Dossier Médical Numérique National
+                </p>
+              </div>
             </div>
-            <button
-              onClick={() => setShowRedirectNotice(false)}
-              className="text-amber-700 hover:text-amber-900 p-1"
-              title="Fermer"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        )}
 
-        {error && (
-          <div className="mb-4 p-3 bg-red-50 text-red-700 text-xs rounded-xl border border-red-200 flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
-            <span>{error}</span>
-          </div>
-        )}
+            <h1 className="text-2xl sm:text-3xl font-extrabold leading-tight tracking-tight mb-4">
+              Portail Professionnel de Santé Unifié
+            </h1>
+            <p className="text-sm text-emerald-100/85 leading-relaxed mb-8">
+              Accédez en toute sécurité aux dossiers médicaux, consultations, ordonnances électroniques et résultats d&apos;analyses sur l&apos;ensemble du territoire national.
+            </p>
 
-        {/* Information : Portail Pro Web vs App Mobile Patient */}
-        <div className="mb-4 bg-sky-50 border border-sky-200/90 rounded-2xl p-3 flex items-center justify-between text-xs text-sky-900 shadow-xs">
-          <div className="flex items-center gap-2">
-            <Smartphone className="w-4 h-4 text-sky-600 shrink-0" />
-            <span className="text-[11px] font-medium">
-              بوابة الويب مخصصة للكوادر الطبية. ملفات المرضى متاحة عبر تطبيق الهاتف.
+            <div className="space-y-4">
+              <div className="flex items-start gap-3">
+                <div className="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-400/25 flex items-center justify-center shrink-0 mt-0.5">
+                  <Shield className="w-4 h-4 text-emerald-300" />
+                </div>
+                <div>
+                  <h3 className="text-xs font-bold text-white uppercase tracking-wide">
+                    Conformité Loi 18-07
+                  </h3>
+                  <p className="text-xs text-emerald-100/75 mt-0.5">
+                    Chiffrement bout-en-bout et consentement patient temporisé par code OTP (2h).
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <div className="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-400/25 flex items-center justify-center shrink-0 mt-0.5">
+                  <Building2 className="w-4 h-4 text-emerald-300" />
+                </div>
+                <div>
+                  <h3 className="text-xs font-bold text-white uppercase tracking-wide">
+                    Écosystème Interopérable
+                  </h3>
+                  <p className="text-xs text-emerald-100/75 mt-0.5">
+                    Médecins, pharmaciens, laboratoires et autorités sanitaires connectés en temps réel.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <div className="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-400/25 flex items-center justify-center shrink-0 mt-0.5">
+                  <FileCheck2 className="w-4 h-4 text-emerald-300" />
+                </div>
+                <div>
+                  <h3 className="text-xs font-bold text-white uppercase tracking-wide">
+                    Traçabilité &amp; Audit
+                  </h3>
+                  <p className="text-xs text-emerald-100/75 mt-0.5">
+                    Chaque accès, prescription et dispensation est horodaté et vérifiable.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="relative z-10 mt-10 pt-6 border-t border-white/15 flex items-center justify-between text-xs text-emerald-100/80">
+            <span className="inline-flex items-center gap-1.5">
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300" />
+              Infrastructure sécurisée
             </span>
+            <span className="font-semibold text-emerald-200">Algérie · DZ</span>
           </div>
-          <Link
-            href="/mobile"
-            className="font-bold underline text-sky-700 hover:text-sky-900 shrink-0 text-[11px] bg-white px-2.5 py-1 rounded-lg border border-sky-200"
-          >
-            تطبيق المريض 📱
-          </Link>
         </div>
 
-        <form onSubmit={handleLogin} className="space-y-4">
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              البريد أو رقم الهاتف / Email ou Téléphone
-            </label>
-            <input
-              type="text"
-              value={phoneOrEmail}
-              onChange={(e) => setPhoneOrEmail(e.target.value)}
-              required
-              className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
-            />
+        {/* Right Panel: Login Form & Demo Portal */}
+        <div className="lg:col-span-7 p-8 sm:p-10 flex flex-col justify-center">
+          <div className="mb-7">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-xs font-semibold mb-3">
+              <Lock className="w-3.5 h-3.5" />
+              Authentification sécurisée
+            </div>
+            <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">
+              Connexion à votre espace
+            </h2>
+            <p className="text-sm text-slate-500 mt-1">
+              Identifiez-vous avec votre email professionnel ou numéro de téléphone.
+            </p>
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              كلمة المرور / Mot de passe
-            </label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
-            />
-          </div>
+          {reason === 'auth' && (
+            <div className="mb-5 p-3.5 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl text-sm flex items-center gap-2.5">
+              <AlertCircle className="w-4 h-4 shrink-0 text-amber-600" />
+              <span>Veuillez vous connecter pour accéder à cette section protégée.</span>
+            </div>
+          )}
 
-          <button
-            type="submit"
-            disabled={loading || !!activeRoleLoading}
-            className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl transition shadow shadow-emerald-200 disabled:opacity-50 flex items-center justify-center gap-2"
-          >
-            {loading ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <LogIn className="w-4 h-4" />
-            )}
-            <span>{loading ? 'جاري التحقق...' : 'دخول المنصة / Se Connecter'}</span>
-          </button>
+          {error && (
+            <div className="mb-5 p-3.5 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm flex items-center justify-between gap-2">
+              <span className="flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
+                {error}
+              </span>
+              <button
+                type="button"
+                onClick={() => setError('')}
+                className="p-1 text-red-400 hover:text-red-600 rounded-lg transition-colors"
+                aria-label="Fermer l'alerte"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          )}
 
-          <div className="pt-3 text-center border-t border-slate-100">
-            <Link
-              href="/register"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 hover:text-emerald-800 transition"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-              <span>ليس لديك حساب؟ إنشاء حساب جديد مجاناً (مواطن / طبيب / صيدلي) ←</span>
-            </Link>
-          </div>
-        </form>
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div>
+              <label
+                htmlFor="login-identifier"
+                className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5"
+              >
+                Identifiant (Email ou Téléphone)
+              </label>
+              <div className="relative">
+                <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  id="login-identifier"
+                  type="text"
+                  required
+                  value={phoneOrEmail}
+                  onChange={(e) => setPhoneOrEmail(e.target.value)}
+                  placeholder="dr.ali@sihati.dz ou 0550123456"
+                  className="w-full pl-10 pr-4 py-3 bg-slate-50/70 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 outline-none transition-all"
+                />
+              </div>
+            </div>
 
-        {/* Grille des 4 comptes de démonstration - Strictement Même Taille */}
-        <div className="mt-8 pt-6 border-t border-slate-100">
-          <div className="text-center mb-4">
-            <span className="text-xs font-bold text-slate-700 block">
-              حسابات تجريبية حقيقية بنقرة واحدة (1-Clic Démo)
-            </span>
-            <span className="text-[11px] text-slate-400">
-              اضغط على أي صفة لتسجيل الدخول الفوري واستعراض واجهتها الخاصة
-            </span>
-          </div>
+            <div>
+              <label
+                htmlFor="login-password"
+                className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5"
+              >
+                Mot de passe
+              </label>
+              <div className="relative">
+                <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  id="login-password"
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full pl-10 pr-11 py-3 bg-slate-50/70 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 outline-none transition-all"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 transition-colors"
+                  aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-            {/* 1. DOCTOR */}
             <button
-              onClick={() => handleQuickDemoLogin('dr.ali@sihati.dz', 'DOCTOR')}
-              type="button"
-              disabled={!!activeRoleLoading}
-              className="h-24 w-full p-2.5 rounded-2xl border text-center flex flex-col items-center justify-center gap-1.5 transition-all bg-emerald-50/50 hover:bg-emerald-100/70 border-emerald-200 hover:border-emerald-300 hover:shadow-md disabled:opacity-60 group"
+              type="submit"
+              disabled={loading}
+              className="w-full bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white py-3.5 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 disabled:opacity-60 cursor-pointer"
             >
-              {activeRoleLoading === 'DOCTOR' ? (
-                <Loader2 className="w-5 h-5 text-emerald-600 animate-spin" />
+              {loading ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
               ) : (
-                <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center group-hover:scale-110 transition">
+                <LogIn className="w-4 h-4" />
+              )}
+              <span>Se connecter</span>
+            </button>
+          </form>
+
+          {/* 1-Click Professional Demo Access */}
+          <div className="mt-7 pt-6 border-t border-slate-100">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                Accès Démonstration (1 clic)
+              </span>
+              <span className="text-[11px] text-slate-400 font-medium">
+                Portails Métiers
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => handleQuickDemoLogin('dr.ali@sihati.dz', 'Médecin')}
+                className="group p-3 bg-white hover:bg-emerald-50/70 border border-slate-200 hover:border-emerald-300 rounded-xl flex flex-col items-center text-center gap-1.5 transition-all shadow-xs disabled:opacity-50 cursor-pointer"
+              >
+                <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white flex items-center justify-center transition-colors">
                   <Stethoscope className="w-4 h-4" />
                 </div>
-              )}
-              <span className="text-xs font-bold text-slate-900 leading-tight">طبيب</span>
-              <span className="text-[10px] text-emerald-700 font-semibold truncate max-w-full">Dr. Mohamed Ali</span>
-            </button>
+                <span className="text-xs font-bold text-slate-800">Médecin</span>
+                <span className="text-[10px] text-slate-400">Dossiers &amp; Soins</span>
+              </button>
 
-            {/* 2. PHARMACY */}
-            <button
-              onClick={() => handleQuickDemoLogin('pharmacie@sihati.dz', 'PHARMACY')}
-              type="button"
-              disabled={!!activeRoleLoading}
-              className="h-24 w-full p-2.5 rounded-2xl border text-center flex flex-col items-center justify-center gap-1.5 transition-all bg-teal-50/50 hover:bg-teal-100/70 border-teal-200 hover:border-teal-300 hover:shadow-md disabled:opacity-60 group"
-            >
-              {activeRoleLoading === 'PHARMACY' ? (
-                <Loader2 className="w-5 h-5 text-teal-600 animate-spin" />
-              ) : (
-                <div className="w-8 h-8 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center group-hover:scale-110 transition">
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => handleQuickDemoLogin('pharmacie@sihati.dz', 'Pharmacie')}
+                className="group p-3 bg-white hover:bg-blue-50/70 border border-slate-200 hover:border-blue-300 rounded-xl flex flex-col items-center text-center gap-1.5 transition-all shadow-xs disabled:opacity-50 cursor-pointer"
+              >
+                <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white flex items-center justify-center transition-colors">
                   <Pill className="w-4 h-4" />
                 </div>
-              )}
-              <span className="text-xs font-bold text-slate-900 leading-tight">صيدلي</span>
-              <span className="text-[10px] text-teal-700 font-semibold truncate max-w-full">Dr. Belmaaza</span>
-            </button>
+                <span className="text-xs font-bold text-slate-800">Pharmacie</span>
+                <span className="text-[10px] text-slate-400">Ordonnances</span>
+              </button>
 
-            {/* 3. ADMIN */}
-            <button
-              onClick={() => handleQuickDemoLogin('admin@sihati.dz', 'ADMIN')}
-              type="button"
-              disabled={!!activeRoleLoading}
-              className="h-24 w-full p-2.5 rounded-2xl border text-center flex flex-col items-center justify-center gap-1.5 transition-all bg-purple-50/50 hover:bg-purple-100/70 border-purple-200 hover:border-purple-300 hover:shadow-md disabled:opacity-60 group"
-            >
-              {activeRoleLoading === 'ADMIN' ? (
-                <Loader2 className="w-5 h-5 text-purple-600 animate-spin" />
-              ) : (
-                <div className="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center group-hover:scale-110 transition">
-                  <Shield className="w-4 h-4" />
-                </div>
-              )}
-              <span className="text-xs font-bold text-slate-900 leading-tight">مشرف</span>
-              <span className="text-[10px] text-purple-700 font-semibold truncate max-w-full">Admin National</span>
-            </button>
-
-            {/* 4. LABORATORY */}
-            <button
-              onClick={() => handleQuickDemoLogin('labo@sihati.dz', 'LABORATORY')}
-              type="button"
-              disabled={!!activeRoleLoading}
-              className="h-24 w-full p-2.5 rounded-2xl border text-center flex flex-col items-center justify-center gap-1.5 transition-all bg-indigo-50/50 hover:bg-indigo-100/70 border-indigo-200 hover:border-indigo-300 hover:shadow-md disabled:opacity-60 group"
-            >
-              {activeRoleLoading === 'LABORATORY' ? (
-                <Loader2 className="w-5 h-5 text-indigo-600 animate-spin" />
-              ) : (
-                <div className="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center group-hover:scale-110 transition">
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => handleQuickDemoLogin('labo@sihati.dz', 'Laboratoire')}
+                className="group p-3 bg-white hover:bg-cyan-50/70 border border-slate-200 hover:border-cyan-300 rounded-xl flex flex-col items-center text-center gap-1.5 transition-all shadow-xs disabled:opacity-50 cursor-pointer"
+              >
+                <div className="w-8 h-8 rounded-lg bg-cyan-50 text-cyan-600 group-hover:bg-cyan-600 group-hover:text-white flex items-center justify-center transition-colors">
                   <Activity className="w-4 h-4" />
                 </div>
-              )}
-              <span className="text-xs font-bold text-slate-900 leading-tight">مخبر / أشعة</span>
-              <span className="text-[10px] text-indigo-700 font-semibold truncate max-w-full">Labo El Baraka</span>
-            </button>
+                <span className="text-xs font-bold text-slate-800">Laboratoire</span>
+                <span className="text-[10px] text-slate-400">Analyses &amp; IA</span>
+              </button>
 
-            {/* 5. COMPAGNON MOBILE PATIENT */}
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => handleQuickDemoLogin('admin@sihati.dz', 'Admin')}
+                className="group p-3 bg-white hover:bg-purple-50/70 border border-slate-200 hover:border-purple-300 rounded-xl flex flex-col items-center text-center gap-1.5 transition-all shadow-xs disabled:opacity-50 cursor-pointer"
+              >
+                <div className="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 group-hover:bg-purple-600 group-hover:text-white flex items-center justify-center transition-colors">
+                  <Shield className="w-4 h-4" />
+                </div>
+                <span className="text-xs font-bold text-slate-800">Admin</span>
+                <span className="text-[10px] text-slate-400">Gouvernance</span>
+              </button>
+            </div>
+
+            {/* Dedicated Patient Mobile App Card */}
             <Link
               href="/mobile"
-              className="h-24 w-full p-2.5 rounded-2xl border text-center flex flex-col items-center justify-center gap-1.5 transition-all bg-sky-50/70 hover:bg-sky-100/80 border-sky-200 hover:border-sky-300 hover:shadow-md group"
+              className="mt-3 p-3.5 bg-slate-50 hover:bg-teal-50/60 border border-slate-200 hover:border-teal-300 rounded-xl flex items-center justify-between gap-3 transition-all group"
             >
-              <div className="w-8 h-8 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center group-hover:scale-110 transition">
-                <Smartphone className="w-4 h-4" />
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-lg bg-teal-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+                  <Smartphone className="w-4 h-4" />
+                </div>
+                <div>
+                  <p className="text-xs font-bold text-slate-800">
+                    Vous êtes Patient ? Espace Mobile Reayati
+                  </p>
+                  <p className="text-[11px] text-slate-500">
+                    Consultez votre dossier, carnet vaccinal et code OTP temporaire.
+                  </p>
+                </div>
               </div>
-              <span className="text-xs font-bold text-slate-900 leading-tight">تطبيق المريض</span>
-              <span className="text-[10px] text-sky-700 font-semibold truncate max-w-full">Espace Mobile 📱</span>
+              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-teal-600 group-hover:translate-x-0.5 transition-all shrink-0" />
             </Link>
           </div>
-          <p className="text-[10px] text-slate-400 text-center mt-3 font-mono">
-            Mot de passe commun : password123 (Base MySQL active)
-          </p>
+
+          <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <span>
+              Nouveau professionnel ?{' '}
+              <Link href="/register" className="text-emerald-600 font-bold hover:underline">
+                Créer un compte
+              </Link>
+            </span>
+            <span className="text-slate-400">Protection des données · Loi 18-07</span>
+          </div>
         </div>
       </div>
     </div>
@@ -304,11 +396,13 @@ function LoginFormContent() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={
-      <div className="min-h-screen flex items-center justify-center bg-slate-900 text-white">
-        <Loader2 className="w-8 h-8 animate-spin text-teal-400" />
-      </div>
-    }>
+    <Suspense
+      fallback={
+        <div className="min-h-[80vh] flex items-center justify-center text-slate-500">
+          <Loader2 className="w-8 h-8 animate-spin text-emerald-600" />
+        </div>
+      }
+    >
       <LoginFormContent />
     </Suspense>
   );

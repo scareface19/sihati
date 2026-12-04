@@ -14,6 +14,7 @@ export interface AuthUser {
   role: UserRole;
   firstName: string;
   lastName: string;
+  isActive?: boolean;
 }
 
 interface AuthContextType {
