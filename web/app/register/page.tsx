@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import api from '@/lib/api';
 import { useLanguage } from '@/lib/i18n';
+import { WILAYAS_69 } from '@/lib/wilayas';
 import {
   User,
   Stethoscope,
@@ -501,14 +502,19 @@ export default function RegisterPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs font-bold text-slate-700 mb-1">
-                        {language === 'ar' ? 'الولاية (Wilaya)' : 'Wilaya'}
+                        {language === 'ar' ? 'الولاية (69 ولاية)' : 'Wilaya (69 wilayas)'}
                       </label>
-                      <input
-                        type="text"
-                        readOnly
+                      <select
                         value={formData.wilaya}
-                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-100 text-slate-700 text-xs font-bold cursor-not-allowed"
-                      />
+                        onChange={(e) => setFormData({ ...formData, wilaya: e.target.value })}
+                        className="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-800 text-xs font-bold focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                      >
+                        {WILAYAS_69.map((w) => (
+                          <option key={w.code} value={w.nameFr}>
+                            {w.code} - {language === 'ar' ? `${w.nameAr} (${w.nameFr})` : `${w.nameFr} (${w.nameAr})`}
+                          </option>
+                        ))}
+                      </select>
                     </div>
 
                     <div>

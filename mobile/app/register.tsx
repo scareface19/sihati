@@ -9,10 +9,13 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  Modal,
+  FlatList,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { apiRequest, setAuthToken, setCurrentSession } from '../services/api';
 import { useMobileLanguage, type MobileLang } from '../services/i18n';
+import { WILAYAS_69 } from '../constants/wilayas';
 
 const REG_COPY: Record<
   MobileLang,
@@ -59,21 +62,29 @@ const REG_COPY: Record<
   },
 };
 
-const WILAYAS = ['Sétif (19)', 'Alger (16)', 'Oran (31)', 'Constantine (25)', 'Batna (05)', 'Annaba (23)', 'Blida (09)'];
 const BLOOD_GROUPS = ['O+', 'A+', 'B+', 'AB+', 'O-', 'A-', 'B-', 'AB-'];
 
 export default function RegisterScreen() {
   const router = useRouter();
-  const { lang, dir, fontRegular, fontBold, fontBlack } = useMobileLanguage();
+  const { lang, dir, isRTL, fontRegular, fontBold, fontBlack } = useMobileLanguage();
   const regCopy = REG_COPY[lang];
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [nin, setNin] = useState('');
   const [phone, setPhone] = useState('');
   const [wilaya, setWilaya] = useState('Sétif');
+  const [showWilayaModal, setShowWilayaModal] = useState(false);
+  const [wilayaSearch, setWilayaSearch] = useState('');
   const [bloodGroup, setBloodGroup] = useState('O+');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+
+  const selectedWilayaObj = WILAYAS_69.find((w) => w.nameFr === wilaya) || WILAYAS_69[18];
+  const filteredWilayas = WILAYAS_69.filter((w) => {
+    const q = wilayaSearch.trim().toLowerCase();
+    if (!q) return true;
+    return w.code.includes(q) || w.nameFr.toLowerCase().includes(q) || w.nameAr.includes(q);
+  });
 
   const handleRegister = async () => {
     const cleanNin = nin.replace(/\s+/g, '').trim();
@@ -194,29 +205,90 @@ export default function RegisterScreen() {
             style={{ borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10, fontSize: 14, fontWeight: '600', marginBottom: 14 }}
           />
 
-          {/* Wilaya Selection */}
+          {/* Wilaya Selection (69 Wilayas) */}
           <Text style={{ fontSize: 11, fontWeight: '800', color: '#475569', textTransform: 'uppercase', marginBottom: 6, ...(fontBold ? { fontFamily: fontBold } : {}) }}>
-            {regCopy.wilaya}
+            {regCopy.wilaya} (69)
           </Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexDirection: 'row', marginBottom: 14 }}>
-            {WILAYAS.map((w) => (
-              <TouchableOpacity
-                key={w}
-                onPress={() => setWilaya(w)}
-                style={{
-                  paddingHorizontal: 12,
-                  paddingVertical: 8,
-                  borderRadius: 10,
-                  backgroundColor: wilaya === w ? '#0284C7' : '#F1F5F9',
-                  marginRight: 8,
-                }}
-              >
-                <Text style={{ fontSize: 12, fontWeight: '800', color: wilaya === w ? '#FFFFFF' : '#475569' }}>
-                  {w}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
+          <TouchableOpacity
+            onPress={() => setShowWilayaModal(true)}
+            style={{
+              borderWidth: 1,
+              borderColor: '#CBD5E1',
+              borderRadius: 12,
+              paddingHorizontal: 14,
+              paddingVertical: 12,
+              backgroundColor: '#F8FAFC',
+              marginBottom: 14,
+              flexDirection: isRTL ? 'row-reverse' : 'row',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+            }}
+          >
+            <Text style={{ fontSize: 13, fontWeight: '700', color: '#0F172A', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+              {selectedWilayaObj.code} - {lang === 'ar' ? selectedWilayaObj.nameAr : selectedWilayaObj.nameFr}
+            </Text>
+            <Text style={{ fontSize: 11, fontWeight: '800', color: '#059669' }}>▼</Text>
+          </TouchableOpacity>
+
+          <Modal visible={showWilayaModal} animationType="slide" transparent onRequestClose={() => setShowWilayaModal(false)}>
+            <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' }}>
+              <View style={{ backgroundColor: '#FFFFFF', borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '80%', padding: 18, direction: dir }}>
+                <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+                  <Text style={{ fontSize: 15, fontWeight: '900', color: '#0F172A', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>
+                    {lang === 'ar' ? 'اختر الولاية (69 ولاية)' : 'Choisir la Wilaya (69 wilayas)'}
+                  </Text>
+                  <TouchableOpacity onPress={() => setShowWilayaModal(false)} style={{ padding: 6 }}>
+                    <Text style={{ fontSize: 15, fontWeight: '800', color: '#64748B' }}>✕</Text>
+                  </TouchableOpacity>
+                </View>
+                <TextInput
+                  value={wilayaSearch}
+                  onChangeText={setWilayaSearch}
+                  placeholder={lang === 'ar' ? 'ابحث بالرقم أو الاسم...' : 'Rechercher par code ou nom...'}
+                  style={{
+                    borderWidth: 1,
+                    borderColor: '#CBD5E1',
+                    borderRadius: 12,
+                    paddingHorizontal: 12,
+                    paddingVertical: 10,
+                    fontSize: 13,
+                    marginBottom: 10,
+                    textAlign: isRTL ? 'right' : 'left',
+                  }}
+                />
+                <FlatList
+                  data={filteredWilayas}
+                  keyExtractor={(item) => item.code}
+                  renderItem={({ item }) => (
+                    <TouchableOpacity
+                      onPress={() => {
+                        setWilaya(item.nameFr);
+                        setShowWilayaModal(false);
+                        setWilayaSearch('');
+                      }}
+                      style={{
+                        paddingVertical: 12,
+                        paddingHorizontal: 12,
+                        borderBottomWidth: 1,
+                        borderBottomColor: '#F1F5F9',
+                        flexDirection: isRTL ? 'row-reverse' : 'row',
+                        justifyContent: 'space-between',
+                        backgroundColor: wilaya === item.nameFr ? '#ECFDF5' : '#FFFFFF',
+                        borderRadius: 8,
+                      }}
+                    >
+                      <Text style={{ fontSize: 13, fontWeight: '700', color: '#0F172A', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+                        {item.code} • {lang === 'ar' ? item.nameAr : item.nameFr}
+                      </Text>
+                      <Text style={{ fontSize: 12, color: '#64748B' }}>
+                        {lang === 'ar' ? item.nameFr : item.nameAr}
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+                />
+              </View>
+            </View>
+          </Modal>
 
           {/* Groupe Sanguin */}
           <Text style={{ fontSize: 11, fontWeight: '800', color: '#475569', textTransform: 'uppercase', marginBottom: 6, fontFamily: 'Cairo_700Bold' }}>
