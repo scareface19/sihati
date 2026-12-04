@@ -21,16 +21,16 @@ import { PatientsService } from './patients.service';
 export class PatientsController {
   constructor(private readonly patientsService: PatientsService) {}
 
-  @ApiOperation({ summary: 'Liste de tous les étudiants et patients' })
+  @ApiOperation({ summary: 'Liste des patients (filtrée selon le médecin pour ses patients visités)' })
   @Get()
-  getAllPatients() {
-    return this.patientsService.getAllPatients();
+  getAllPatients(@CurrentUser() user: any) {
+    return this.patientsService.getAllPatients(user);
   }
 
   @ApiOperation({ summary: 'Rechercher un dossier patient unique par NIN, téléphone ou nom' })
   @Get('search')
-  searchPatients(@Query('q') query: string) {
-    return this.patientsService.searchPatients(query);
+  searchPatients(@CurrentUser() user: any, @Query('q') query: string) {
+    return this.patientsService.searchPatients(query, user);
   }
 
   @ApiOperation({ summary: 'Obtenir mon profil médical complet' })

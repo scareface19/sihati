@@ -7,6 +7,9 @@ import { SelfMedication } from '../../entities/self-medication.entity';
 import { EmergencyContact } from '../../entities/emergency-contact.entity';
 import { MedicalDocument } from '../../entities/medical-document.entity';
 import { Doctor } from '../../entities/doctor.entity';
+import { Appointment } from '../../entities/appointment.entity';
+import { AccessConsent } from '../../entities/access-consent.entity';
+import { Prescription } from '../../entities/prescription.entity';
 import { PatientsService } from './patients.service';
 import { PatientsController } from './patients.controller';
 
@@ -20,6 +23,9 @@ import { PatientsController } from './patients.controller';
       SelfMedication,
       EmergencyContact,
       MedicalDocument,
+      Appointment,
+      AccessConsent,
+      Prescription,
     ]),
   ],
   controllers: [PatientsController],

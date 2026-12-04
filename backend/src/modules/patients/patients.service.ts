@@ -12,6 +12,9 @@ import { SelfMedication } from '../../entities/self-medication.entity';
 import { EmergencyContact } from '../../entities/emergency-contact.entity';
 import { Doctor } from '../../entities/doctor.entity';
 import { MedicalDocument, DocumentType } from '../../entities/medical-document.entity';
+import { Appointment } from '../../entities/appointment.entity';
+import { AccessConsent } from '../../entities/access-consent.entity';
+import { Prescription } from '../../entities/prescription.entity';
 
 @Injectable()
 export class PatientsService {
@@ -30,6 +33,12 @@ export class PatientsService {
     private contactRepo: Repository<EmergencyContact>,
     @InjectRepository(MedicalDocument)
     private docRepo: Repository<MedicalDocument>,
+    @InjectRepository(Appointment)
+    private appointmentRepo: Repository<Appointment>,
+    @InjectRepository(AccessConsent)
+    private consentRepo: Repository<AccessConsent>,
+    @InjectRepository(Prescription)
+    private prescriptionRepo: Repository<Prescription>,
   ) {}
 
   async getProfileByUserId(userId: number) {
@@ -41,20 +50,55 @@ export class PatientsService {
     return patient;
   }
 
-  async getAllPatients() {
+  async getAllPatients(currentUser?: any) {
     const patients = await this.patientRepo.find({
       relations: ['user', 'emergencyContacts'],
       order: { id: 'ASC' },
     });
-    // Filter: Doctors only see active, admin-validated patient accounts
-    return patients.filter((p) => p.user && p.user.isActive !== false);
+    const activePatients = patients.filter((p) => p.user && p.user.isActive !== false);
+
+    // Chaque médecin ne voit que ses propres patients qui l'ont déjà visité (RDV, consultation, consentement, ordonnance)
+    if (currentUser?.role === 'DOCTOR') {
+      const doctor = await this.doctorRepo.findOne({ where: { userId: currentUser.id } });
+      if (!doctor) return [];
+
+      const [appts, records, consents, prescriptions] = await Promise.all([
+        this.appointmentRepo.find({ where: { doctorId: doctor.id }, select: ['patientId'] }),
+        this.recordRepo.find({ where: { doctorId: doctor.id }, select: ['patientId'] }),
+        this.consentRepo.find({ where: { doctorId: doctor.id }, select: ['patientId'] }),
+        this.prescriptionRepo.find({ where: { doctorId: doctor.id }, select: ['patientId'] }),
+      ]);
+
+      const visitedIds = new Set<number>([
+        ...appts.map((a) => a.patientId),
+        ...records.map((r) => r.patientId),
+        ...consents.map((c) => c.patientId),
+        ...prescriptions.map((rx) => rx.patientId),
+      ]);
+
+      return activePatients.filter((p) => visitedIds.has(p.id));
+    }
+
+    return activePatients;
   }
 
-  async searchPatients(query: string) {
+  async searchPatients(query: string, currentUser?: any) {
     const q = (query || '').trim().toLowerCase();
-    const all = await this.getAllPatients();
-    if (!q) return all;
-    return all.filter((p) => {
+    if (!q) return this.getAllPatients(currentUser);
+
+    // Si un médecin recherche explicitement par NIN ou téléphone exact, on autorise la recherche ciblée (nouveau patient)
+    if (currentUser?.role === 'DOCTOR') {
+      const allActive = await this.getAllPatients({ ...currentUser, role: 'ADMIN' });
+      const exactMatch = allActive.filter(
+        (p) =>
+          (p.nin || '').toLowerCase() === q ||
+          (p.user?.phone || '').toLowerCase() === q
+      );
+      if (exactMatch.length > 0) return exactMatch;
+    }
+
+    const scoped = await this.getAllPatients(currentUser);
+    return scoped.filter((p) => {
       const fullName = `${p.user?.firstName || ''} ${p.user?.lastName || ''}`.toLowerCase();
       return (
         (p.nin || '').toLowerCase().includes(q) ||
