@@ -9,9 +9,11 @@ import {
   TextInput,
   ActivityIndicator,
   RefreshControl,
+  Linking,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import * as DocumentPicker from 'expo-document-picker';
 import {
   FileText,
   Activity,
@@ -24,8 +26,10 @@ import {
   Calendar,
   CheckCircle2,
   Upload,
+  Paperclip,
+  ExternalLink,
 } from 'lucide-react-native';
-import { apiRequest, getAuthToken, getCurrentSession, setCurrentSession } from '../../services/api';
+import { API_URL, apiRequest, getAuthToken, getCurrentSession, setCurrentSession, uploadDocumentFile } from '../../services/api';
 import { useMobileLanguage, type MobileLang } from '../../services/i18n';
 
 const DOC_TYPES: { key: string; ar: string; fr: string; en: string }[] = [
@@ -191,6 +195,7 @@ export default function MedicalRecordScreen() {
   const [docTitle, setDocTitle] = useState('');
   const [docType, setDocType] = useState('LAB_RESULT');
   const [docNotes, setDocNotes] = useState('');
+  const [pickedFile, setPickedFile] = useState<{ uri: string; name: string; mimeType?: string; size?: number } | null>(null);
   const [uploading, setUploading] = useState(false);
 
   const loadMedicalData = useCallback(async () => {
@@ -231,6 +236,29 @@ export default function MedicalRecordScreen() {
     setRefreshing(false);
   };
 
+  const handlePickFile = async () => {
+    try {
+      const res = await DocumentPicker.getDocumentAsync({
+        type: ['application/pdf', 'image/*'],
+        copyToCacheDirectory: true,
+      });
+      if (!res.canceled && res.assets && res.assets.length > 0) {
+        const asset = res.assets[0];
+        setPickedFile({
+          uri: asset.uri,
+          name: asset.name || 'document.pdf',
+          mimeType: asset.mimeType || 'application/pdf',
+          size: asset.size,
+        });
+        if (!docTitle.trim() && asset.name) {
+          setDocTitle(asset.name.replace(/\.[^/.]+$/, ''));
+        }
+      }
+    } catch {
+      Alert.alert('Erreur', copy.uploadError);
+    }
+  };
+
   const handleUploadDoc = async () => {
     if (!docTitle.trim()) {
       Alert.alert('Info', copy.requiredTitle);
@@ -238,23 +266,37 @@ export default function MedicalRecordScreen() {
     }
     setUploading(true);
     try {
-      await apiRequest({
-        method: 'POST',
-        url: '/patients/me/documents',
-        data: {
-          title: docTitle.trim(),
-          documentType: docType,
-          notes: docNotes.trim() || undefined,
-          uploadedBy: 'PATIENT',
-        },
-      });
+      if (pickedFile) {
+        const formData = new FormData();
+        formData.append('file', {
+          uri: pickedFile.uri,
+          name: pickedFile.name,
+          type: pickedFile.mimeType || 'application/pdf',
+        } as any);
+        formData.append('title', docTitle.trim());
+        formData.append('documentType', docType);
+        if (docNotes.trim()) formData.append('notes', docNotes.trim());
+        await uploadDocumentFile('/patients/me/documents/upload', formData);
+      } else {
+        await apiRequest({
+          method: 'POST',
+          url: '/patients/me/documents',
+          data: {
+            title: docTitle.trim(),
+            documentType: docType,
+            notes: docNotes.trim() || undefined,
+            uploadedBy: 'PATIENT',
+          },
+        });
+      }
       setDocTitle('');
       setDocNotes('');
+      setPickedFile(null);
       setShowUploadModal(false);
       await loadMedicalData();
       Alert.alert('✓', copy.uploadSuccess);
     } catch (err: any) {
-      Alert.alert('Erreur', err?.response?.data?.message || copy.uploadError);
+      Alert.alert('Erreur', err?.response?.data?.message || err?.message || copy.uploadError);
     } finally {
       setUploading(false);
     }
@@ -590,11 +632,24 @@ export default function MedicalRecordScreen() {
                       </Text>
                     ) : null}
                   </View>
-                  <View style={{ backgroundColor: '#ECFDF5', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                    <CheckCircle2 color="#059669" size={12} />
-                    <Text style={{ fontSize: 10, fontWeight: '800', color: '#065F46', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
-                      {copy.archived}
-                    </Text>
+                  <View style={{ alignItems: isRTL ? 'flex-start' : 'flex-end', gap: 6 }}>
+                    <View style={{ backgroundColor: '#ECFDF5', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                      <CheckCircle2 color="#059669" size={12} />
+                      <Text style={{ fontSize: 10, fontWeight: '800', color: '#065F46', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+                        {copy.archived}
+                      </Text>
+                    </View>
+                    {doc.fileUrl ? (
+                      <TouchableOpacity
+                        onPress={() => Linking.openURL(`${API_URL}${doc.fileUrl}`)}
+                        style={{ flexDirection: isRTL ? 'row-reverse' : 'row', alignItems: 'center', gap: 4, backgroundColor: '#F0F9FF', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, borderWidth: 1, borderColor: '#BAE6FD' }}
+                      >
+                        <ExternalLink color="#0369A1" size={11} />
+                        <Text style={{ fontSize: 10, fontWeight: '800', color: '#0369A1', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+                          {lang === 'ar' ? 'فتح الملف' : lang === 'en' ? 'Open File' : 'Ouvrir'}
+                        </Text>
+                      </TouchableOpacity>
+                    ) : null}
                   </View>
                 </View>
               ))
@@ -656,8 +711,37 @@ export default function MedicalRecordScreen() {
               onChangeText={setDocNotes}
               placeholder={copy.docNotesPlaceholder}
               multiline
-              style={{ borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontSize: 13, marginBottom: 16, minHeight: 64, textAlign: isRTL ? 'right' : 'left' }}
+              style={{ borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontSize: 13, marginBottom: 12, minHeight: 64, textAlign: isRTL ? 'right' : 'left' }}
             />
+
+            <TouchableOpacity
+              onPress={handlePickFile}
+              style={{
+                borderWidth: 1,
+                borderStyle: 'dashed',
+                borderColor: pickedFile ? '#10B981' : '#94A3B8',
+                backgroundColor: pickedFile ? '#ECFDF5' : '#F8FAFC',
+                borderRadius: 12,
+                paddingVertical: 12,
+                paddingHorizontal: 12,
+                marginBottom: 16,
+                flexDirection: isRTL ? 'row-reverse' : 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 8,
+              }}
+            >
+              <Paperclip color={pickedFile ? '#059669' : '#475569'} size={16} />
+              <Text numberOfLines={1} style={{ fontSize: 12, fontWeight: '700', color: pickedFile ? '#065F46' : '#334155', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+                {pickedFile
+                  ? `${pickedFile.name}${pickedFile.size ? ` (${Math.round(pickedFile.size / 1024)} KB)` : ''}`
+                  : lang === 'ar'
+                  ? 'اختر ملف حقيقي (PDF أو صورة)'
+                  : lang === 'en'
+                  ? 'Choose file (PDF or Image)'
+                  : 'Choisir un fichier (PDF ou Image)'}
+              </Text>
+            </TouchableOpacity>
 
             <TouchableOpacity
               onPress={handleUploadDoc}
