@@ -44,7 +44,7 @@ export default function MobilePatientCompanionPage() {
               <span>تحميل APK</span>
             </a>
             <a
-              href="/mobile-app/index.html"
+              href="/mobile-app/index.html?v=2"
               target="_blank"
               rel="noopener noreferrer"
               title="فتح بملء الشاشة"
@@ -66,7 +66,7 @@ export default function MobilePatientCompanionPage() {
         </div>
 
         <iframe
-          src="/mobile-app/index.html"
+          src="/mobile-app/index.html?v=2"
           title="REAYATI Mobile App"
           className="w-full flex-1 border-0 bg-[#F8FAFC]"
           allow="geolocation; camera; microphone"
