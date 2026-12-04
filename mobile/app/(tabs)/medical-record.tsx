@@ -17,7 +17,6 @@ import {
   Activity,
   Pill,
   FlaskConical,
-  FolderOpen,
   HeartPulse,
   Plus,
   X,
@@ -28,24 +27,6 @@ import {
 } from 'lucide-react-native';
 import { apiRequest, getAuthToken, getCurrentSession, setCurrentSession } from '../../services/api';
 import { useMobileLanguage, type MobileLang } from '../../services/i18n';
-
-const SPECIALTIES_15 = [
-  { key: 'général', nameAr: 'الطب العام', nameFr: 'Médecine Générale', route: '' },
-  { key: 'cardio', nameAr: 'أمراض القلب', nameFr: 'Cardiologie', route: '/dossier-cardiologie' },
-  { key: 'endocr', nameAr: 'السكري والغدد', nameFr: 'Endocrinologie', route: '' },
-  { key: 'pneumo', nameAr: 'الأمراض الصدرية', nameFr: 'Pneumologie', route: '' },
-  { key: 'néphro', nameAr: 'أمراض الكلى', nameFr: 'Néphrologie', route: '' },
-  { key: 'gastro', nameAr: 'الجهاز الهضمي', nameFr: 'Gastro-entérologie', route: '' },
-  { key: 'dermato', nameAr: 'الأمراض الجلدية', nameFr: 'Dermatologie', route: '' },
-  { key: 'pédia', nameAr: 'طب الأطفال', nameFr: 'Pédiatrie', route: '' },
-  { key: 'gynéco', nameAr: 'النساء والتوليد', nameFr: 'Gynécologie', route: '' },
-  { key: 'neuro', nameAr: 'طب الأعصاب', nameFr: 'Neurologie', route: '' },
-  { key: 'ortho', nameAr: 'العظام والمفاصل', nameFr: 'Orthopédie', route: '' },
-  { key: 'ophtalmo', nameAr: 'طب العيون', nameFr: 'Ophtalmologie', route: '' },
-  { key: 'orl', nameAr: 'الأنف والأذن والحنجرة', nameFr: 'ORL', route: '' },
-  { key: 'dent', nameAr: 'طب الأسنان', nameFr: 'Dentisterie', route: '' },
-  { key: 'onco', nameAr: 'الأورام', nameFr: 'Oncologie', route: '' },
-];
 
 const DOC_TYPES: { key: string; ar: string; fr: string; en: string }[] = [
   { key: 'LAB_RESULT', ar: 'تحليل مخبري', fr: 'Analyse Labo', en: 'Lab Result' },
@@ -204,7 +185,7 @@ export default function MedicalRecordScreen() {
   const [documents, setDocuments] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [activeTab, setActiveTab] = useState<'CONSULTS' | 'RX' | 'LABS' | 'SPECS'>('CONSULTS');
+  const [activeTab, setActiveTab] = useState<'CONSULTS' | 'RX' | 'LABS'>('CONSULTS');
 
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [docTitle, setDocTitle] = useState('');
@@ -278,9 +259,6 @@ export default function MedicalRecordScreen() {
       setUploading(false);
     }
   };
-
-  const countBySpecialty = (keyword: string) =>
-    records.filter((r) => (r.specialty || '').toLowerCase().includes(keyword.toLowerCase())).length;
 
   const weight = Number(profile?.weightKg) || 0;
   const heightM = (Number(profile?.heightCm) || 0) / 100;
@@ -402,7 +380,7 @@ export default function MedicalRecordScreen() {
           </View>
         </View>
 
-        {/* 4 Tabs Selector */}
+        {/* 3 Tabs Selector */}
         <View
           style={{
             flexDirection: isRTL ? 'row-reverse' : 'row',
@@ -418,7 +396,6 @@ export default function MedicalRecordScreen() {
               { key: 'CONSULTS', label: `${copy.tabConsults} (${records.length})`, Icon: Stethoscope },
               { key: 'RX', label: `${copy.tabRx} (${prescriptions.length})`, Icon: Pill },
               { key: 'LABS', label: `${copy.tabLabs} (${documents.length})`, Icon: FlaskConical },
-              { key: 'SPECS', label: copy.tabSpecs, Icon: FolderOpen },
             ] as const
           ).map((tab) => {
             const active = activeTab === tab.key;
@@ -622,43 +599,6 @@ export default function MedicalRecordScreen() {
                 </View>
               ))
             )}
-          </View>
-        ) : (
-          <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 10 }}>
-            {SPECIALTIES_15.map((spec) => {
-              const count = countBySpecialty(spec.key);
-              return (
-                <TouchableOpacity
-                  key={spec.key}
-                  onPress={() => {
-                    if (spec.route) {
-                      router.push(spec.route as any);
-                    } else {
-                      setActiveTab('CONSULTS');
-                    }
-                  }}
-                  style={{
-                    width: '48%',
-                    backgroundColor: '#FFFFFF',
-                    borderRadius: 18,
-                    padding: 14,
-                    borderWidth: 1,
-                    borderColor: '#E2E8F0',
-                    alignItems: isRTL ? 'flex-end' : 'flex-start',
-                  }}
-                >
-                  <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: '#ECFDF5', alignItems: 'center', justifyContent: 'center', marginBottom: 8 }}>
-                    <FileText color="#059669" size={16} />
-                  </View>
-                  <Text style={{ fontSize: 12, fontWeight: '800', color: '#0F172A', textAlign: isRTL ? 'right' : 'left', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
-                    {lang === 'ar' ? spec.nameAr : spec.nameFr}
-                  </Text>
-                  <Text style={{ fontSize: 10, color: '#64748B', marginTop: 2 }}>
-                    {count} {copy.files}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
           </View>
         )}
       </ScrollView>
