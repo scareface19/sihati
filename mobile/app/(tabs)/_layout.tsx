@@ -1,9 +1,11 @@
 import { Tabs } from 'expo-router';
 import { Text } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useMobileLanguage } from '../../services/i18n';
 
 export default function TabLayout() {
   const { lang, dir, fontBold } = useMobileLanguage();
+  const insets = useSafeAreaInsets();
 
   const titles = {
     ar: { home: 'الرئيسية', record: 'الملف', pharm: 'الصيدليات', appts: 'الأطباء', profile: 'ملفي' },
@@ -16,8 +18,8 @@ export default function TabLayout() {
       screenOptions={{
         headerShown: false,
         tabBarStyle: {
-          height: 70,
-          paddingBottom: 12,
+          height: 64 + insets.bottom,
+          paddingBottom: Math.max(insets.bottom, 10),
           paddingTop: 8,
           backgroundColor: '#ffffff',
           borderTopColor: '#e2e8f0',

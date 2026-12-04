@@ -34,6 +34,8 @@ export default function RootLayout() {
     if (Platform.OS !== 'android') return;
     const hideNavBar = async () => {
       try {
+        await NavigationBar.setPositionAsync('absolute');
+        await NavigationBar.setBackgroundColorAsync('#ffffff00');
         await NavigationBar.setBehaviorAsync('overlay-swipe');
         await NavigationBar.setVisibilityAsync('hidden');
       } catch {
