@@ -89,10 +89,6 @@ export default function Navbar() {
                     <Pill className="w-3.5 h-3.5 text-emerald-600" />
                     <span>{t.nav.pharmacies}</span>
                   </Link>
-                  <Link href="/traceability" className="hover:text-emerald-700 transition flex items-center gap-1.5">
-                    <ShieldCheck className="w-3.5 h-3.5 text-cyan-600" />
-                    <span>{dir === 'rtl' ? 'تتبع الأدوية' : 'Traçabilité'}</span>
-                  </Link>
                 </>
               )}
 
