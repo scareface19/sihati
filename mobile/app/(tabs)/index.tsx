@@ -134,7 +134,7 @@ const HOME_COPY: Record<
 export default function HomeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { lang, setLang, dir, fontRegular, fontBold, fontBlack } = useMobileLanguage();
+  const { lang, setLang, isRTL, fontRegular, fontBold, fontBlack } = useMobileLanguage();
   const copy = HOME_COPY[lang];
   const session = getCurrentSession();
 
@@ -219,7 +219,7 @@ export default function HomeScreen() {
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#F8FAFC', direction: dir }}>
+    <View style={{ flex: 1, backgroundColor: '#F8FAFC' }}>
       <ScrollView
         contentContainerStyle={{ paddingBottom: 32 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#059669" />}
@@ -228,40 +228,49 @@ export default function HomeScreen() {
         <View
           style={{
             backgroundColor: '#064E3B',
-            paddingHorizontal: 20,
+            paddingHorizontal: 16,
             paddingTop: Math.max(insets.top, 20) + 12,
             paddingBottom: 28,
             borderBottomLeftRadius: 28,
             borderBottomRightRadius: 28,
           }}
         >
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+            <View style={{ flex: 1, flexShrink: 1, flexDirection: isRTL ? 'row-reverse' : 'row', alignItems: 'center', gap: 8 }}>
               <Image
                 source={require('../../assets/reayati-icon.png')}
-                style={{ width: 42, height: 42 }}
+                style={{ width: 38, height: 38 }}
                 resizeMode="contain"
               />
-              <View>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                  <Text style={{ color: '#FFFFFF', fontSize: 18, fontWeight: '900' }}>Reayati</Text>
-                  <Text style={{ color: '#6EE7B7', fontSize: 15, fontWeight: '800', fontFamily: 'Cairo_700Bold' }}>
+              <View style={{ flex: 1, flexShrink: 1 }}>
+                <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', alignItems: 'center', gap: 5 }}>
+                  <Text style={{ color: '#FFFFFF', fontSize: 16, fontWeight: '900' }}>Reayati</Text>
+                  <Text style={{ color: '#6EE7B7', fontSize: 14, fontWeight: '800', fontFamily: 'Cairo_700Bold' }}>
                     رعايتي
                   </Text>
                 </View>
-                <Text style={{ color: '#A7F3D0', fontSize: 11, fontWeight: '600', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+                <Text
+                  numberOfLines={1}
+                  style={{
+                    color: '#A7F3D0',
+                    fontSize: 10,
+                    fontWeight: '600',
+                    textAlign: isRTL ? 'right' : 'left',
+                    ...(fontBold ? { fontFamily: fontBold } : {}),
+                  }}
+                >
                   {copy.subtitle}
                 </Text>
               </View>
             </View>
 
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', alignItems: 'center', gap: 6, flexShrink: 0 }}>
               <TouchableOpacity
                 onPress={() => setLang(lang === 'ar' ? 'fr' : lang === 'fr' ? 'en' : 'ar')}
                 style={{
                   backgroundColor: 'rgba(255,255,255,0.16)',
-                  paddingHorizontal: 9,
-                  paddingVertical: 7,
+                  paddingHorizontal: 8,
+                  paddingVertical: 6,
                   borderRadius: 10,
                 }}
               >
@@ -274,16 +283,16 @@ export default function HomeScreen() {
                 onPress={() => router.push('/emergency-sos')}
                 style={{
                   backgroundColor: '#DC2626',
-                  paddingHorizontal: 10,
-                  paddingVertical: 7,
+                  paddingHorizontal: 9,
+                  paddingVertical: 6,
                   borderRadius: 10,
                   flexDirection: 'row',
                   alignItems: 'center',
                   gap: 4,
                 }}
               >
-                <AlertTriangle color="#FFFFFF" size={13} />
-                <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '900' }}>{copy.sos}</Text>
+                <AlertTriangle color="#FFFFFF" size={12} />
+                <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '900' }}>14</Text>
               </TouchableOpacity>
             </View>
           </View>
