@@ -8,9 +8,11 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { useMobileLanguage } from '../services/i18n';
 
 export default function ChifaCardScreen() {
   const router = useRouter();
+  const { fontRegular, fontBold, fontBlack } = useMobileLanguage();
 
   const patient = {
     name: 'محمد أمين بن علي',
@@ -39,10 +41,10 @@ export default function ChifaCardScreen() {
   return (
     <SafeAreaView className="flex-1 bg-slate-900">
       {/* Top Header */}
-      <View className="px-4 py-3 flex-row items-center justify-between border-b border-slate-800">
-        <View>
-          <Text className="text-xl font-black text-white">بطاقتي الصحية الرقمية 3D</Text>
-          <Text className="text-xs text-emerald-400">بطاقة الشفاء والملف الطبي الموحد</Text>
+      <View style={{ flexDirection: 'row-reverse' }} className="px-4 py-3 items-center justify-between border-b border-slate-800">
+        <View style={{ alignItems: 'flex-end' }}>
+          <Text style={fontBlack ? { fontFamily: fontBlack, textAlign: 'right' } : { textAlign: 'right' }} className="text-xl font-black text-white">بطاقتي الصحية الرقمية 3D</Text>
+          <Text style={fontRegular ? { fontFamily: fontRegular, textAlign: 'right' } : { textAlign: 'right' }} className="text-xs text-emerald-400">بطاقة الشفاء والملف الطبي الموحد</Text>
         </View>
         <TouchableOpacity
           onPress={() => router.back()}
@@ -61,13 +63,13 @@ export default function ChifaCardScreen() {
           </View>
 
           {/* Top of Card */}
-          <View className="flex-row justify-between items-start mb-6">
-            <View>
-              <Text className="text-[10px] text-emerald-200 font-bold uppercase tracking-wider">
+          <View style={{ flexDirection: 'row-reverse' }} className="justify-between items-start mb-6">
+            <View style={{ alignItems: 'flex-end' }}>
+              <Text style={fontBold ? { fontFamily: fontBold, textAlign: 'right' } : { textAlign: 'right' }} className="text-[10px] text-emerald-200 font-bold uppercase tracking-wider">
                 الجمهورية الجزائرية الديمقراطية الشعبية
               </Text>
-              <Text className="text-sm font-black text-white mt-0.5">
-                بطاقة الشفاء الرقمية • منصة صحّتي
+              <Text style={fontBlack ? { fontFamily: fontBlack, textAlign: 'right' } : { textAlign: 'right' }} className="text-sm font-black text-white mt-0.5">
+                بطاقة الشفاء الرقمية • منصة رعايتي
               </Text>
             </View>
             <View className="w-12 h-10 rounded-lg bg-amber-400/90 border border-amber-300 items-center justify-center shadow">
@@ -82,23 +84,23 @@ export default function ChifaCardScreen() {
           </View>
 
           {/* Card Number */}
-          <Text className="text-xs text-emerald-300 font-semibold mb-1">
+          <Text style={fontBold ? { fontFamily: fontBold, textAlign: 'right' } : { textAlign: 'right' }} className="text-xs text-emerald-300 font-semibold mb-1">
             رقم بطاقة الشفاء الإلكترونية :
           </Text>
-          <Text className="text-xl font-mono font-black text-white tracking-widest mb-6">
+          <Text className="text-xl font-mono font-black text-white tracking-widest mb-6 text-right">
             {patient.chifaNumber}
           </Text>
 
           {/* Bottom of Card */}
-          <View className="flex-row justify-between items-end border-t border-emerald-700/60 pt-4">
-            <View>
-              <Text className="text-[10px] text-emerald-300 font-bold uppercase">الاسم واللقب</Text>
-              <Text className="text-base font-black text-white">{patient.name}</Text>
+          <View style={{ flexDirection: 'row-reverse' }} className="justify-between items-end border-t border-emerald-700/60 pt-4">
+            <View style={{ alignItems: 'flex-end' }}>
+              <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-[10px] text-emerald-300 font-bold uppercase">الاسم واللقب</Text>
+              <Text style={fontBlack ? { fontFamily: fontBlack } : undefined} className="text-base font-black text-white">{patient.name}</Text>
               <Text className="text-xs text-emerald-200 font-semibold">{patient.nameFr}</Text>
             </View>
 
-            <View className="items-end">
-              <Text className="text-[10px] text-emerald-300 font-bold uppercase">فصيلة الدم</Text>
+            <View className="items-start">
+              <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-[10px] text-emerald-300 font-bold uppercase">فصيلة الدم</Text>
               <View className="bg-red-600 px-3 py-1 rounded-xl mt-0.5 border border-red-400">
                 <Text className="text-white font-black text-sm">{patient.bloodGroup}</Text>
               </View>
@@ -108,8 +110,8 @@ export default function ChifaCardScreen() {
 
         {/* QR Code Quick Scan for Emergency & Doctors */}
         <View className="bg-slate-800 p-5 rounded-3xl border border-slate-700 items-center mb-6">
-          <Text className="text-sm font-black text-white mb-1">رمز الاستجابة السريعة (QR Code)</Text>
-          <Text className="text-xs text-slate-400 text-center mb-4">
+          <Text style={fontBlack ? { fontFamily: fontBlack } : undefined} className="text-sm font-black text-white mb-1">رمز الاستجابة السريعة (QR Code)</Text>
+          <Text style={fontRegular ? { fontFamily: fontRegular } : undefined} className="text-xs text-slate-400 text-center mb-4">
             امسح الرمز بواسطة الصيدلي، الطبيب، أو فرق الطوارئ للوصول للملف الطبي فوراً
           </Text>
 
@@ -130,52 +132,54 @@ export default function ChifaCardScreen() {
 
         {/* Detailed Medical ID Data */}
         <View className="bg-slate-800 p-5 rounded-3xl border border-slate-700 mb-6 space-y-3">
-          <Text className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+          <Text style={fontBold ? { fontFamily: fontBold, textAlign: 'right' } : { textAlign: 'right' }} className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
             المعطيات الطبية المدمجة
           </Text>
 
-          <View className="flex-row justify-between py-2 border-b border-slate-700">
-            <Text className="text-xs text-slate-400">رقم الملف الوطني :</Text>
+          <View style={{ flexDirection: 'row-reverse' }} className="justify-between py-2 border-b border-slate-700">
+            <Text style={fontRegular ? { fontFamily: fontRegular } : undefined} className="text-xs text-slate-400">رقم الملف الوطني :</Text>
             <Text className="text-xs font-mono font-bold text-white">{patient.fileNumber}</Text>
           </View>
 
-          <View className="flex-row justify-between py-2 border-b border-slate-700">
-            <Text className="text-xs text-slate-400">نسبة التغطية الاجتماعية :</Text>
-            <Text className="text-xs font-bold text-emerald-400">{patient.coverageRate} (CNAS)</Text>
+          <View style={{ flexDirection: 'row-reverse' }} className="justify-between py-2 border-b border-slate-700">
+            <Text style={fontRegular ? { fontFamily: fontRegular } : undefined} className="text-xs text-slate-400">نسبة التغطية الاجتماعية :</Text>
+            <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-xs font-bold text-emerald-400">{patient.coverageRate} (CNAS)</Text>
           </View>
 
-          <View className="flex-row justify-between py-2 border-b border-slate-700">
-            <Text className="text-xs text-slate-400">الحساسيات المسجلة :</Text>
-            <Text className="text-xs font-bold text-red-400">{patient.allergies}</Text>
+          <View style={{ flexDirection: 'row-reverse' }} className="justify-between py-2 border-b border-slate-700">
+            <Text style={fontRegular ? { fontFamily: fontRegular } : undefined} className="text-xs text-slate-400">الحساسيات المسجلة :</Text>
+            <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-xs font-bold text-red-400">{patient.allergies}</Text>
           </View>
 
-          <View className="flex-row justify-between py-2 border-b border-slate-700">
-            <Text className="text-xs text-slate-400">أمراض مزمنة :</Text>
-            <Text className="text-xs font-bold text-amber-400">{patient.chronic}</Text>
+          <View style={{ flexDirection: 'row-reverse' }} className="justify-between py-2 border-b border-slate-700">
+            <Text style={fontRegular ? { fontFamily: fontRegular } : undefined} className="text-xs text-slate-400">أمراض مزمنة :</Text>
+            <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-xs font-bold text-amber-400">{patient.chronic}</Text>
           </View>
 
-          <View className="flex-row justify-between py-2">
-            <Text className="text-xs text-slate-400">هاتف الطوارئ المرافق :</Text>
-            <Text className="text-xs font-bold text-white">{patient.emergencyContact}</Text>
+          <View style={{ flexDirection: 'row-reverse' }} className="justify-between py-2">
+            <Text style={fontRegular ? { fontFamily: fontRegular } : undefined} className="text-xs text-slate-400">هاتف الطوارئ المرافق :</Text>
+            <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-xs font-bold text-white">{patient.emergencyContact}</Text>
           </View>
         </View>
 
         {/* Actions */}
-        <View className="flex-row gap-3 mb-8">
+        <View style={{ flexDirection: 'row-reverse' }} className="gap-3 mb-8">
           <TouchableOpacity
             onPress={handleShareCard}
-            className="flex-1 py-3.5 bg-emerald-600 rounded-2xl items-center justify-center flex-row gap-2"
+            style={{ flexDirection: 'row-reverse' }}
+            className="flex-1 py-3.5 bg-emerald-600 rounded-2xl items-center justify-center gap-2"
           >
             <Text className="text-base">📤</Text>
-            <Text className="text-white text-xs font-bold">مشاركة البطاقة</Text>
+            <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-white text-xs font-bold">مشاركة البطاقة</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
             onPress={() => router.push('/emergency-sos')}
-            className="py-3.5 px-5 bg-red-600 rounded-2xl items-center justify-center flex-row gap-1.5"
+            style={{ flexDirection: 'row-reverse' }}
+            className="py-3.5 px-5 bg-red-600 rounded-2xl items-center justify-center gap-1.5"
           >
             <Text className="text-base">🚨</Text>
-            <Text className="text-white text-xs font-bold">طوارئ SOS</Text>
+            <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-white text-xs font-bold">طوارئ SOS</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
