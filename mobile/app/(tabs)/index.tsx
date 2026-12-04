@@ -12,9 +12,117 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { apiRequest, getAuthToken, getCurrentSession, setCurrentSession } from '../../services/api';
+import { useMobileLanguage, type MobileLang } from '../../services/i18n';
+
+const HOME_COPY: Record<
+  MobileLang,
+  {
+    subtitle: string;
+    sos: string;
+    welcome: string;
+    blood: string;
+    otpTitle: string;
+    refresh: string;
+    otpPendingDesc: string;
+    otpApproveBtn: string;
+    otpGranted: string;
+    otpExpires: string;
+    otpRevokeBtn: string;
+    otpEmpty: string;
+    nextAppt: string;
+    allAppts: string;
+    noAppt: string;
+    tRecord: string;
+    tRecordSub: string;
+    tRx: string;
+    tRxSub: string;
+    tCard: string;
+    tCardSub: string;
+    tProfile: string;
+    tProfileSub: string;
+  }
+> = {
+  ar: {
+    subtitle: 'الملف الطبي الرقمي • قانون 18-07',
+    sos: '🆘 طوارئ 14',
+    welcome: 'مرحباً بك',
+    blood: 'الفصيلة',
+    otpTitle: '🔐 رمز الموافقة للطبيب (OTP)',
+    refresh: 'تحديث ↻',
+    otpPendingDesc: 'طلب الطبيب الاطلاع على ملفك الطبي لمدة ساعتين. أعطه هذا الرمز أو أكّد مباشرة:',
+    otpApproveBtn: '✓ تأكيد ومنح الإذن (ساعتان)',
+    otpGranted: '✓ الوصول مفعّل حالياً للطبيب (صالح لمدة ساعتين)',
+    otpExpires: 'ينتهي في',
+    otpRevokeBtn: 'إلغاء صلاحية الوصول',
+    otpEmpty: 'ملفك الطبي محمي بالكامل. عندما يطلب الطبيب فتح ملفك، سيظهر رمز OTP هنا فوراً.',
+    nextAppt: '📅 موعدك الطبي القادم',
+    allAppts: 'كل المواعيد ←',
+    noAppt: 'لا توجد مواعيد قادمة حالياً.',
+    tRecord: 'ملفي الطبي',
+    tRecordSub: 'المؤشرات والتحاليل',
+    tRx: 'الوصفات الطبية',
+    tRxSub: 'الأدوية الموصوفة',
+    tCard: 'بطاقة الشفاء',
+    tCardSub: 'QR الطوارئ 3D',
+    tProfile: 'حسابي',
+    tProfileSub: 'تعديل الملف الشخصي',
+  },
+  fr: {
+    subtitle: 'Dossier Médical Numérique • Loi 18-07',
+    sos: '🆘 Urgence 14',
+    welcome: 'Bienvenue',
+    blood: 'Groupe',
+    otpTitle: '🔐 Code OTP pour Médecin',
+    refresh: 'Actualiser ↻',
+    otpPendingDesc: 'Un médecin demande accès à votre dossier (2h). Communiquez ce code ou confirmez :',
+    otpApproveBtn: "✓ Confirmer l'accès (2h)",
+    otpGranted: '✓ Accès médecin actif (valide 2 heures)',
+    otpExpires: 'Expire à',
+    otpRevokeBtn: "Révoquer l'accès",
+    otpEmpty: "Votre dossier est protégé. Lorsqu'un médecin demande l'accès, le code OTP s'affichera ici.",
+    nextAppt: '📅 Prochain rendez-vous',
+    allAppts: 'Tous les RDV →',
+    noAppt: 'Aucun rendez-vous à venir.',
+    tRecord: 'Dossier Médical',
+    tRecordSub: 'Constantes & Analyses',
+    tRx: 'Ordonnances',
+    tRxSub: 'Traitements prescrits',
+    tCard: 'Carte Chifa',
+    tCardSub: "QR d'urgence 3D",
+    tProfile: 'Mon Profil',
+    tProfileSub: 'Modifier mes infos',
+  },
+  en: {
+    subtitle: 'Digital Medical Record • Law 18-07',
+    sos: '🆘 SOS 14',
+    welcome: 'Welcome',
+    blood: 'Blood',
+    otpTitle: '🔐 Doctor OTP Consent',
+    refresh: 'Refresh ↻',
+    otpPendingDesc: 'A doctor requested 2h access to your record. Share this code or approve directly:',
+    otpApproveBtn: '✓ Approve 2h Access',
+    otpGranted: '✓ Doctor access active (valid 2 hours)',
+    otpExpires: 'Expires at',
+    otpRevokeBtn: 'Revoke Access',
+    otpEmpty: 'Your record is protected. When a doctor requests access, the OTP code will appear here.',
+    nextAppt: '📅 Next Appointment',
+    allAppts: 'All Appts →',
+    noAppt: 'No upcoming appointments.',
+    tRecord: 'Medical Record',
+    tRecordSub: 'Vitals & Lab Results',
+    tRx: 'Prescriptions',
+    tRxSub: 'Medications',
+    tCard: 'Health Card',
+    tCardSub: '3D Emergency QR',
+    tProfile: 'My Profile',
+    tProfileSub: 'Edit profile info',
+  },
+};
 
 export default function HomeScreen() {
   const router = useRouter();
+  const { lang, setLang, dir, fontBold, fontBlack } = useMobileLanguage();
+  const copy = HOME_COPY[lang];
   const session = getCurrentSession();
 
   const [refreshing, setRefreshing] = useState(false);
@@ -98,7 +206,7 @@ export default function HomeScreen() {
   );
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#F8FAFC' }} edges={['top']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#F8FAFC', direction: dir }} edges={['top']}>
       <ScrollView
         contentContainerStyle={{ paddingBottom: 32 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#059669" />}
@@ -128,23 +236,39 @@ export default function HomeScreen() {
                     رعايتي
                   </Text>
                 </View>
-                <Text style={{ color: '#A7F3D0', fontSize: 11, fontWeight: '600' }}>
-                  الملف الطبي الرقمي • قانون 18-07
+                <Text style={{ color: '#A7F3D0', fontSize: 11, fontWeight: '600', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+                  {copy.subtitle}
                 </Text>
               </View>
             </View>
 
-            <TouchableOpacity
-              onPress={() => router.push('/emergency-sos')}
-              style={{
-                backgroundColor: '#DC2626',
-                paddingHorizontal: 12,
-                paddingVertical: 8,
-                borderRadius: 12,
-              }}
-            >
-              <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '900' }}>🆘 طوارئ 14</Text>
-            </TouchableOpacity>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <TouchableOpacity
+                onPress={() => setLang(lang === 'ar' ? 'fr' : lang === 'fr' ? 'en' : 'ar')}
+                style={{
+                  backgroundColor: 'rgba(255,255,255,0.16)',
+                  paddingHorizontal: 9,
+                  paddingVertical: 7,
+                  borderRadius: 10,
+                }}
+              >
+                <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '800' }}>
+                  {lang === 'ar' ? 'عربي' : lang.toUpperCase()}
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                onPress={() => router.push('/emergency-sos')}
+                style={{
+                  backgroundColor: '#DC2626',
+                  paddingHorizontal: 10,
+                  paddingVertical: 7,
+                  borderRadius: 10,
+                }}
+              >
+                <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '900' }}>{copy.sos}</Text>
+              </TouchableOpacity>
+            </View>
           </View>
 
           {/* Patient Identity Banner */}
@@ -162,8 +286,8 @@ export default function HomeScreen() {
             }}
           >
             <View>
-              <Text style={{ color: '#A7F3D0', fontSize: 11, fontWeight: '700' }}>مرحباً بك • Bienvenue</Text>
-              <Text style={{ color: '#FFFFFF', fontSize: 18, fontWeight: '900', marginTop: 2 }}>{fullName}</Text>
+              <Text style={{ color: '#A7F3D0', fontSize: 11, fontWeight: '700', ...(fontBold ? { fontFamily: fontBold } : {}) }}>{copy.welcome}</Text>
+              <Text style={{ color: '#FFFFFF', fontSize: 18, fontWeight: '900', marginTop: 2, ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>{fullName}</Text>
               <Text style={{ color: '#D1FAE5', fontSize: 11, fontFamily: 'monospace', marginTop: 3 }}>
                 NIN: {profile?.nin || '—'} • {profile?.wilaya || 'Sétif'}
               </Text>
@@ -177,7 +301,7 @@ export default function HomeScreen() {
                 alignItems: 'center',
               }}
             >
-              <Text style={{ fontSize: 10, color: '#065F46', fontWeight: '700' }}>الفصيلة</Text>
+              <Text style={{ fontSize: 10, color: '#065F46', fontWeight: '700' }}>{copy.blood}</Text>
               <Text style={{ fontSize: 16, color: '#DC2626', fontWeight: '900' }}>
                 {profile?.bloodGroup || 'O+'}
               </Text>
@@ -202,18 +326,18 @@ export default function HomeScreen() {
             }}
           >
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-              <Text style={{ fontSize: 14, fontWeight: '900', color: '#064E3B' }}>
-                🔐 رمز الموافقة للطبيب (OTP)
+              <Text style={{ fontSize: 14, fontWeight: '900', color: '#064E3B', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>
+                {copy.otpTitle}
               </Text>
               <TouchableOpacity onPress={onRefresh}>
-                <Text style={{ fontSize: 11, fontWeight: '800', color: '#059669' }}>تحديث ↻</Text>
+                <Text style={{ fontSize: 11, fontWeight: '800', color: '#059669' }}>{copy.refresh}</Text>
               </TouchableOpacity>
             </View>
 
             {pendingConsent ? (
               <View>
-                <Text style={{ fontSize: 12, color: '#334155', marginBottom: 12 }}>
-                  طلب الطبيب الاطلاع على ملفك الطبي لمدة ساعتين. أعطه هذا الرمز أو أكّد مباشرة:
+                <Text style={{ fontSize: 12, color: '#334155', marginBottom: 12, ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+                  {copy.otpPendingDesc}
                 </Text>
 
                 {/* 6-digit OTP Boxes */}
@@ -252,8 +376,8 @@ export default function HomeScreen() {
                   {actionLoadingId === pendingConsent.id ? (
                     <ActivityIndicator color="#FFFFFF" />
                   ) : (
-                    <Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '800' }}>
-                      ✓ تأكيد ومنح الإذن (ساعتان / 2h)
+                    <Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '800', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+                      {copy.otpApproveBtn}
                     </Text>
                   )}
                 </TouchableOpacity>
@@ -269,10 +393,10 @@ export default function HomeScreen() {
                 }}
               >
                 <Text style={{ fontSize: 13, fontWeight: '800', color: '#065F46' }}>
-                  ✓ الوصول مفعّل حالياً للطبيب (صالح لمدة ساعتين)
+                  {copy.otpGranted}
                 </Text>
                 <Text style={{ fontSize: 11, color: '#047857', marginTop: 4 }}>
-                  ينتهي في: {new Date(grantedConsent.expiresAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+                  {copy.otpExpires}: {new Date(grantedConsent.expiresAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
                 </Text>
                 <TouchableOpacity
                   onPress={() => handleRevokeOtp(grantedConsent.id)}
@@ -288,14 +412,14 @@ export default function HomeScreen() {
                   }}
                 >
                   <Text style={{ color: '#B91C1C', fontSize: 12, fontWeight: '800' }}>
-                    إلغاء صلاحية الوصول / Révoquer
+                    {copy.otpRevokeBtn}
                   </Text>
                 </TouchableOpacity>
               </View>
             ) : (
               <View style={{ backgroundColor: '#F8FAFC', padding: 14, borderRadius: 14, borderWidth: 1, borderColor: '#E2E8F0' }}>
                 <Text style={{ fontSize: 12, color: '#475569', textAlign: 'center' }}>
-                  ملفك الطبي محمي بالكامل. عندما يطلب الطبيب فتح ملفك، سيظهر رمز OTP هنا فوراً.
+                  {copy.otpEmpty}
                 </Text>
               </View>
             )}
@@ -312,11 +436,11 @@ export default function HomeScreen() {
             }}
           >
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-              <Text style={{ fontSize: 14, fontWeight: '900', color: '#0F172A' }}>
-                📅 موعدك الطبي القادم
+              <Text style={{ fontSize: 14, fontWeight: '900', color: '#0F172A', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>
+                {copy.nextAppt}
               </Text>
               <TouchableOpacity onPress={() => router.push('/(tabs)/appointments')}>
-                <Text style={{ fontSize: 12, fontWeight: '800', color: '#059669' }}>كل المواعيد ←</Text>
+                <Text style={{ fontSize: 12, fontWeight: '800', color: '#059669' }}>{copy.allAppts}</Text>
               </TouchableOpacity>
             </View>
 
@@ -334,7 +458,7 @@ export default function HomeScreen() {
               </View>
             ) : (
               <Text style={{ fontSize: 12, color: '#64748B' }}>
-                لا توجد مواعيد قادمة حالياً.
+                {copy.noAppt}
               </Text>
             )}
           </View>
@@ -342,10 +466,10 @@ export default function HomeScreen() {
           {/* Quick Actions Grid */}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
             {[
-              { title: 'ملفي الطبي', sub: 'المؤشرات والتحاليل', icon: '📂', route: '/(tabs)/medical-record' },
-              { title: 'الوصفات الطبية', sub: 'الأدوية الموصوفة', icon: '💊', route: '/(tabs)/medications' },
-              { title: 'بطاقة الشفاء', sub: 'QR الطوارئ 3D', icon: '🪪', route: '/chifa-card' },
-              { title: 'حسابي', sub: 'تعديل الملف الشخصي', icon: '👤', route: '/(tabs)/more' },
+              { title: copy.tRecord, sub: copy.tRecordSub, icon: '📂', route: '/(tabs)/medical-record' },
+              { title: copy.tRx, sub: copy.tRxSub, icon: '💊', route: '/(tabs)/medications' },
+              { title: copy.tCard, sub: copy.tCardSub, icon: '🪪', route: '/chifa-card' },
+              { title: copy.tProfile, sub: copy.tProfileSub, icon: '👤', route: '/(tabs)/more' },
             ].map((tile) => (
               <TouchableOpacity
                 key={tile.route}

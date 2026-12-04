@@ -1,7 +1,15 @@
 import { Tabs } from 'expo-router';
-import { Text, View } from 'react-native';
+import { Text } from 'react-native';
+import { useMobileLanguage } from '../../services/i18n';
 
 export default function TabLayout() {
+  const { lang, dir, fontBold } = useMobileLanguage();
+
+  const titles = {
+    ar: { home: 'الرئيسية', record: 'الملف', pharm: 'الصيدليات', appts: 'الأطباء', profile: 'ملفي' },
+    fr: { home: 'Accueil', record: 'Dossier', pharm: 'Pharmacies', appts: 'Médecins', profile: 'Profil' },
+    en: { home: 'Home', record: 'Record', pharm: 'Pharmacies', appts: 'Doctors', profile: 'Profile' },
+  }[lang];
   return (
     <Tabs
       id={undefined}
@@ -14,15 +22,16 @@ export default function TabLayout() {
           backgroundColor: '#ffffff',
           borderTopColor: '#e2e8f0',
           borderTopWidth: 1,
-          elevation: 20, // Android: on top of everything
+          elevation: 20,
           zIndex: 1000,
+          direction: dir,
         },
         tabBarActiveTintColor: '#059669',
         tabBarInactiveTintColor: '#94a3b8',
         tabBarLabelStyle: {
           fontSize: 11,
           fontWeight: '700',
-          fontFamily: 'Cairo_700Bold',
+          ...(fontBold ? { fontFamily: fontBold } : {}),
         },
       }}
     >
@@ -30,7 +39,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'الرئيسية',
+          title: titles.home,
           tabBarIcon: ({ focused }) => (
             <Text style={{ fontSize: 20 }}>{focused ? '🏠' : '🏡'}</Text>
           ),
@@ -41,7 +50,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="medical-record"
         options={{
-          title: 'الملف',
+          title: titles.record,
           tabBarIcon: ({ focused }) => (
             <Text style={{ fontSize: 20 }}>{focused ? '📂' : '📁'}</Text>
           ),
@@ -52,7 +61,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="pharmacies"
         options={{
-          title: 'الصيدليات',
+          title: titles.pharm,
           tabBarIcon: ({ focused }) => (
             <Text style={{ fontSize: 20 }}>{focused ? '🏥' : '💊'}</Text>
           ),
@@ -63,7 +72,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="appointments"
         options={{
-          title: 'الأطباء',
+          title: titles.appts,
           tabBarIcon: ({ focused }) => (
             <Text style={{ fontSize: 20 }}>{focused ? '🔍' : '🔎'}</Text>
           ),
@@ -74,7 +83,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="more"
         options={{
-          title: 'ملفي',
+          title: titles.profile,
           tabBarIcon: ({ focused }) => (
             <Text style={{ fontSize: 20 }}>{focused ? '👤' : '👥'}</Text>
           ),

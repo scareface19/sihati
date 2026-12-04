@@ -13,8 +13,9 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { apiRequest, setAuthToken, setCurrentSession } from '../services/api';
+import { useMobileLanguage, type MobileLang } from '../services/i18n';
 
-type Lang = 'ar' | 'fr' | 'en';
+type Lang = MobileLang;
 
 const COPY: Record<
   Lang,
@@ -103,7 +104,7 @@ const COPY: Record<
 
 export default function LoginScreen() {
   const router = useRouter();
-  const [lang, setLang] = useState<Lang>('ar');
+  const { lang, setLang, dir, fontBold, fontBlack } = useMobileLanguage();
   const [authMode, setAuthMode] = useState<'PASSWORD' | 'OTP'>('PASSWORD');
   const [phone, setPhone] = useState('0555123456');
   const [password, setPassword] = useState('password123');
@@ -159,7 +160,7 @@ export default function LoginScreen() {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      style={{ flex: 1, backgroundColor: '#F8FAFC' }}
+      style={{ flex: 1, backgroundColor: '#F8FAFC', direction: dir }}
     >
       <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
         {/* Institutional Emerald Header matching Reayati Web */}
@@ -224,10 +225,10 @@ export default function LoginScreen() {
               رعايتي
             </Text>
           </View>
-          <Text style={{ fontSize: 12, color: '#D1FAE5', marginTop: 4, fontWeight: '600' }}>
+          <Text style={{ fontSize: 12, color: '#D1FAE5', marginTop: 4, fontWeight: '600', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
             {copy.brandSub}
           </Text>
-          <Text style={{ fontSize: 15, color: '#FFFFFF', marginTop: 10, fontWeight: '800', textAlign: 'center' }}>
+          <Text style={{ fontSize: 15, color: '#FFFFFF', marginTop: 10, fontWeight: '800', textAlign: 'center', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>
             {copy.heroTitle}
           </Text>
         </View>

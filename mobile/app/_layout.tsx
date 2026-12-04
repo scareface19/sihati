@@ -3,12 +3,7 @@ import { View, ActivityIndicator, Text } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
-import {
-  Cairo_400Regular,
-  Cairo_600SemiBold,
-  Cairo_700Bold,
-  Cairo_900Black,
-} from '@expo-google-fonts/cairo';
+import { MobileLanguageProvider, useMobileLanguage } from '../services/i18n';
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
@@ -40,14 +35,23 @@ export default function RootLayout() {
   }
 
   return (
-    <>
+    <MobileLanguageProvider>
+      <RootNavigator />
+    </MobileLanguageProvider>
+  );
+}
+
+function RootNavigator() {
+  const { dir, fontBold } = useMobileLanguage();
+  return (
+    <View style={{ flex: 1, direction: dir }}>
       <StatusBar style="dark" />
       <Stack
         id={undefined}
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: '#f8fafc' },
-          headerTitleStyle: { fontFamily: 'Cairo_700Bold' },
+          headerTitleStyle: fontBold ? { fontFamily: fontBold } : undefined,
         }}
       >
         <Stack.Screen name="index" options={{ headerShown: false }} />
@@ -101,6 +105,6 @@ export default function RootLayout() {
           }}
         />
       </Stack>
-    </>
+    </View>
   );
 }
