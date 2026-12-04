@@ -12,7 +12,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import axios from 'axios';
-import { Search, Moon, MapPin, Clock, Phone, ShoppingBag, X, ChevronDown } from 'lucide-react-native';
+import { Search, Moon, MapPin, Clock, Phone, ShoppingBag, X, ChevronDown, Navigation } from 'lucide-react-native';
 import { useMobileLanguage, type MobileLang } from '../services/i18n';
 import { WILAYAS_69 } from '../constants/wilayas';
 
@@ -84,6 +84,8 @@ const PHARMACIES = [
     isNightGuard: true,
     openingHours: '24h/24h (حراسة ليلية)',
     distance: '0.8 كم',
+    lat: 36.1911,
+    lng: 5.4137,
     chifa: true,
     availableMeds: ['Doliprane 1000mg', 'Tareg 80mg', 'Kardégic 75mg', 'Augmentin'],
   },
@@ -100,6 +102,8 @@ const PHARMACIES = [
     isNightGuard: true,
     openingHours: '24h/24h (حراسة ليلية)',
     distance: '2.1 كم',
+    lat: 36.1855,
+    lng: 5.4242,
     chifa: true,
     availableMeds: ['Insuline Lantus', 'Ventoline', 'Amoxicilline', 'Solupred'],
   },
@@ -116,6 +120,8 @@ const PHARMACIES = [
     isNightGuard: true,
     openingHours: '24h/24h (حراسة ليلية)',
     distance: '18 كم',
+    lat: 36.1539,
+    lng: 5.6897,
     chifa: true,
     availableMeds: ['Glucophage 850mg', 'Lovenox 4000', 'Dafalgan', 'Aspegic'],
   },
@@ -132,6 +138,8 @@ const PHARMACIES = [
     isNightGuard: false,
     openingHours: '08:00 - 21:00',
     distance: '0.5 كم',
+    lat: 36.1905,
+    lng: 5.4092,
     chifa: true,
     availableMeds: ['Panadol 500mg', 'Clamoxyl 1g', 'Mopral 20mg'],
   },
@@ -148,6 +156,8 @@ const PHARMACIES = [
     isNightGuard: true,
     openingHours: '24h/24h (حراسة ليلية)',
     distance: '12 كم',
+    lat: 36.1869,
+    lng: 5.3134,
     chifa: true,
     availableMeds: ['Doliprane 1000mg', 'Lovenox', 'Gaviscon'],
   },
@@ -164,6 +174,8 @@ const PHARMACIES = [
     isNightGuard: true,
     openingHours: '24h/24h (حراسة ليلية)',
     distance: '32 كم',
+    lat: 35.9165,
+    lng: 5.2939,
     chifa: true,
     availableMeds: ['Insuline Lantus', 'Amoxicilline', 'Kardégic'],
   },
@@ -202,6 +214,14 @@ export default function PharmaciesRadarScreen() {
 
   const handleCall = (phone: string) => {
     Linking.openURL(`tel:${phone}`);
+  };
+
+  const handleOpenMap = (pharmacy: any) => {
+    const query =
+      pharmacy.lat && pharmacy.lng
+        ? `${pharmacy.lat},${pharmacy.lng}`
+        : encodeURIComponent(`${pharmacy.nameFr} ${pharmacy.address}`);
+    Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${query}`);
   };
 
   const handleOpenReserve = (pharmacy: any) => {
@@ -514,23 +534,33 @@ export default function PharmaciesRadarScreen() {
             </View>
 
             {/* Action Buttons */}
-            <View className="flex-row gap-2 pt-2 border-t border-slate-100">
+            <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', gap: 8, paddingTop: 10, borderTopWidth: 1, borderTopColor: '#F1F5F9' }}>
               <TouchableOpacity
                 onPress={() => handleCall(pharmacy.phone)}
-                className="flex-1 py-2.5 bg-slate-100 active:bg-slate-200 rounded-xl flex-row items-center justify-center gap-1.5 border border-slate-200"
+                className="flex-1 py-2.5 bg-slate-100 active:bg-slate-200 rounded-xl flex-row items-center justify-center gap-1 border border-slate-200"
               >
-                <Phone color="#1E293B" size={14} />
-                <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-xs font-bold text-slate-800">
-                  {pCopy.callBtn}: {pharmacy.phoneFormatted}
+                <Phone color="#1E293B" size={13} />
+                <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-[11px] font-bold text-slate-800">
+                  {pCopy.callBtn}
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                onPress={() => handleOpenMap(pharmacy)}
+                className="flex-1 py-2.5 bg-sky-50 active:bg-sky-100 rounded-xl flex-row items-center justify-center gap-1 border border-sky-200"
+              >
+                <Navigation color="#0369A1" size={13} />
+                <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-[11px] font-bold text-sky-800">
+                  {lang === 'ar' ? 'خريطة GPS' : lang === 'en' ? 'GPS Map' : 'Carte GPS'}
                 </Text>
               </TouchableOpacity>
 
               <TouchableOpacity
                 onPress={() => handleOpenReserve(pharmacy)}
-                className="flex-1 py-2.5 bg-emerald-600 active:bg-emerald-700 rounded-xl flex-row items-center justify-center gap-1.5 shadow-sm"
+                className="flex-1 py-2.5 bg-emerald-600 active:bg-emerald-700 rounded-xl flex-row items-center justify-center gap-1 shadow-sm"
               >
-                <ShoppingBag color="#FFFFFF" size={14} />
-                <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-xs font-bold text-white">
+                <ShoppingBag color="#FFFFFF" size={13} />
+                <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-[11px] font-bold text-white">
                   {pCopy.reserveBtn}
                 </Text>
               </TouchableOpacity>
