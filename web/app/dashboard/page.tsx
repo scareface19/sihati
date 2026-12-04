@@ -9,8 +9,6 @@ import {
   FileText,
   MapPin,
   Clock,
-  Lock,
-  Calculator,
   Stethoscope,
   Calendar,
   CheckCircle2,
@@ -28,15 +26,9 @@ export default function AdvancedDashboardPage() {
 
 function DashboardContent() {
   const { t, dir, language } = useLanguage();
-  const [patientIdInput, setPatientIdInput] = useState('1');
   const [appointments, setAppointments] = useState<any[]>([]);
   const [loadingAppointments, setLoadingAppointments] = useState(true);
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'ACTIVE' | 'COMPLETED'>('ALL');
-
-  // Calculateur clinique rapide
-  const [calcWeight, setCalcWeight] = useState('72');
-  const [calcHeight, setCalcHeight] = useState('175');
-  const [calcAge, setCalcAge] = useState('28');
 
   const fetchAppointments = async () => {
     setLoadingAppointments(true);
@@ -76,10 +68,6 @@ function DashboardContent() {
   const activeCount = appointments.filter(
     (a) => a.status === 'PENDING' || a.status === 'CONFIRMED' || a.status === 'IN_PROGRESS'
   ).length;
-
-  // Calcul de l'IMC
-  const heightM = parseFloat(calcHeight) / 100;
-  const imc = (parseFloat(calcWeight) / (heightM * heightM)).toFixed(1);
 
   return (
     <div className="max-w-[1550px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8" dir={dir}>
@@ -166,10 +154,8 @@ function DashboardContent() {
         </div>
       </div>
 
-      {/* Main Grid : Waiting Room Triage Queue + Patient Lookup + Clinical Calculator */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
-        {/* Left : Patients Scheduled by Appointments (XL: 8) */}
-        <div className="xl:col-span-8 bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+      {/* Patients Scheduled by Appointments */}
+      <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6 pb-4 border-b border-slate-100">
             <div>
               <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
@@ -320,90 +306,6 @@ function DashboardContent() {
               })}
             </div>
           )}
-        </div>
-
-        {/* Right : Patient Instant Unlock & Clinical Calculator (XL: 4) */}
-        <div className="xl:col-span-4 space-y-6">
-          {/* Patient Quick Unlock with Consent */}
-          <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
-            <div className="flex items-center gap-2.5 mb-2 text-emerald-600">
-              <Lock className="w-5 h-5 text-emerald-600" />
-              <h3 className="font-bold text-slate-900 text-base">{t.dashboard.unlockTitle}</h3>
-            </div>
-            <p className="text-xs text-slate-600 leading-relaxed mb-4">
-              {t.dashboard.unlockDesc}
-            </p>
-
-            <div className="space-y-3">
-              <div>
-                <label className="text-[11px] text-slate-700 font-semibold mb-1 block">
-                  {t.dashboard.inputPlaceholder}
-                </label>
-                <input
-                  type="text"
-                  value={patientIdInput}
-                  onChange={(e) => setPatientIdInput(e.target.value)}
-                  className="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"
-                />
-              </div>
-
-              <Link
-                href={`/patients/${patientIdInput || 1}`}
-                className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs block text-center shadow-sm transition"
-              >
-                {t.dashboard.btnUnlock}
-              </Link>
-            </div>
-          </div>
-
-          {/* Quick Clinical Calculator (Outil Pratique Médecin) */}
-          <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
-            <div className="flex items-center gap-2 mb-3 text-cyan-700">
-              <Calculator className="w-5 h-5 text-cyan-700" />
-              <h3 className="font-bold text-slate-900 text-sm">{t.dashboard.calcTitle}</h3>
-            </div>
-
-            <div className="grid grid-cols-3 gap-2 mb-3">
-              <div>
-                <label className="text-[10px] text-slate-600 block mb-0.5">{t.dashboard.weight}</label>
-                <input
-                  type="text"
-                  value={calcWeight}
-                  onChange={(e) => setCalcWeight(e.target.value)}
-                  className="w-full px-2 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs text-center text-slate-900 focus:bg-white"
-                />
-              </div>
-              <div>
-                <label className="text-[10px] text-slate-600 block mb-0.5">{t.dashboard.height}</label>
-                <input
-                  type="text"
-                  value={calcHeight}
-                  onChange={(e) => setCalcHeight(e.target.value)}
-                  className="w-full px-2 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs text-center text-slate-900 focus:bg-white"
-                />
-              </div>
-              <div>
-                <label className="text-[10px] text-slate-600 block mb-0.5">{t.dashboard.age}</label>
-                <input
-                  type="text"
-                  value={calcAge}
-                  onChange={(e) => setCalcAge(e.target.value)}
-                  className="w-full px-2 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs text-center text-slate-900 focus:bg-white"
-                />
-              </div>
-            </div>
-
-            <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex justify-between items-center text-xs">
-              <div>
-                <span className="text-slate-600">{t.dashboard.imc}</span>
-                <p className="font-extrabold text-slate-900 text-base mt-0.5">{imc} kg/m²</p>
-              </div>
-              <span className="text-[10px] font-bold text-emerald-800 bg-emerald-100 border border-emerald-300 px-2 py-1 rounded">
-                {t.dashboard.imcNormal}
-              </span>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   );
