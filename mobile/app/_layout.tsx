@@ -3,6 +3,12 @@ import { View, ActivityIndicator, Text } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
+import {
+  Cairo_400Regular,
+  Cairo_600SemiBold,
+  Cairo_700Bold,
+  Cairo_900Black,
+} from '@expo-google-fonts/cairo';
 import { MobileLanguageProvider, useMobileLanguage } from '../services/i18n';
 
 export default function RootLayout() {
