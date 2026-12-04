@@ -104,7 +104,7 @@ const COPY: Record<
 
 export default function LoginScreen() {
   const router = useRouter();
-  const { lang, setLang, dir, fontRegular, fontBold, fontBlack } = useMobileLanguage();
+  const { lang, setLang, dir, isRTL, fontRegular, fontBold, fontBlack } = useMobileLanguage();
   const [authMode, setAuthMode] = useState<'PASSWORD' | 'OTP'>('PASSWORD');
   const [phone, setPhone] = useState('0555123456');
   const [password, setPassword] = useState('password123');
@@ -178,11 +178,11 @@ export default function LoginScreen() {
           {/* Language Switcher */}
           <View
             style={{
-              flexDirection: 'row',
+              flexDirection: isRTL ? 'row-reverse' : 'row',
               backgroundColor: 'rgba(255,255,255,0.12)',
               borderRadius: 12,
               padding: 3,
-              alignSelf: 'flex-end',
+              alignSelf: isRTL ? 'flex-start' : 'flex-end',
               marginBottom: 12,
             }}
           >
@@ -217,7 +217,7 @@ export default function LoginScreen() {
             resizeMode="contain"
           />
 
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', alignItems: 'center', gap: 8 }}>
             <Text style={{ fontSize: 26, fontWeight: '900', color: '#FFFFFF', letterSpacing: -0.5 }}>
               Reayati
             </Text>
@@ -263,7 +263,7 @@ export default function LoginScreen() {
             </Text>
             <View
               style={{
-                flexDirection: 'row',
+                flexDirection: isRTL ? 'row-reverse' : 'row',
                 alignItems: 'center',
                 borderWidth: 1,
                 borderColor: '#CBD5E1',
@@ -278,8 +278,9 @@ export default function LoginScreen() {
                   backgroundColor: '#ECFDF5',
                   paddingHorizontal: 12,
                   paddingVertical: 14,
-                  borderRightWidth: 1,
-                  borderRightColor: '#CBD5E1',
+                  borderLeftWidth: isRTL ? 1 : 0,
+                  borderRightWidth: isRTL ? 0 : 1,
+                  borderColor: '#CBD5E1',
                 }}
               >
                 <Text style={{ fontSize: 12, fontWeight: '800', color: '#065F46' }}>ID / DZ</Text>
@@ -297,6 +298,8 @@ export default function LoginScreen() {
                   fontSize: 14,
                   fontWeight: '600',
                   color: '#0F172A',
+                  textAlign: isRTL ? 'right' : 'left',
+                  writingDirection: dir,
                 }}
               />
             </View>
@@ -304,7 +307,7 @@ export default function LoginScreen() {
             {/* Mode Switcher */}
             <View
               style={{
-                flexDirection: 'row',
+                flexDirection: isRTL ? 'row-reverse' : 'row',
                 backgroundColor: '#F1F5F9',
                 borderRadius: 12,
                 padding: 3,
@@ -371,14 +374,15 @@ export default function LoginScreen() {
                 </Text>
                 <View
                   style={{
-                    flexDirection: 'row',
+                    flexDirection: isRTL ? 'row-reverse' : 'row',
                     alignItems: 'center',
                     borderWidth: 1,
                     borderColor: '#CBD5E1',
                     borderRadius: 14,
                     backgroundColor: '#F8FAFC',
                     marginBottom: 20,
-                    paddingRight: 12,
+                    paddingLeft: isRTL ? 12 : 0,
+                    paddingRight: isRTL ? 0 : 12,
                   }}
                 >
                   <TextInput
@@ -393,10 +397,12 @@ export default function LoginScreen() {
                       fontSize: 15,
                       fontWeight: '600',
                       color: '#0F172A',
+                      textAlign: isRTL ? 'right' : 'left',
+                      writingDirection: dir,
                     }}
                   />
                   <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
-                    <Text style={{ fontSize: 11, fontWeight: '700', color: '#059669' }}>
+                    <Text style={{ fontSize: 11, fontWeight: '700', color: '#059669', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
                       {showPassword ? copy.hidePass : copy.showPass}
                     </Text>
                   </TouchableOpacity>
