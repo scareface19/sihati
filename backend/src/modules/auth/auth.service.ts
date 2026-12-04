@@ -192,6 +192,18 @@ export class AuthService {
       where: searchCriteria,
     });
 
+    // Connexion par NIN (Numéro d'Identification Nationale) pour le citoyen
+    if (!user && rawInput) {
+      const cleanNin = rawInput.replace(/\s+/g, '').trim();
+      const patientByNin = await this.patientRepo.findOne({
+        where: { nin: cleanNin },
+        relations: ['user'],
+      });
+      if (patientByNin?.user) {
+        user = patientByNin.user;
+      }
+    }
+
     // Auto-création résiliente si le compte n'existe pas encore dans la base
     if (!user) {
       if (targetRole && targetEmail && targetPhone) {

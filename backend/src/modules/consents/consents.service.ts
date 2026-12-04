@@ -127,4 +127,31 @@ export class ConsentsService {
     if (!consent) return false;
     return new Date() <= consent.expiresAt;
   }
+
+  // Liste des demandes OTP et accès actifs pour le patient (Mobile App)
+  async getPatientRequests(patientId: number) {
+    return this.consentRepo.find({
+      where: { patientId },
+      relations: ['doctor', 'doctor.user'],
+      order: { createdAt: 'DESC' },
+      take: 15,
+    });
+  }
+
+  // Le patient approuve directement la demande d'accès (2h) depuis son application mobile
+  async approveByPatient(consentId: number, patientId: number) {
+    const consent = await this.consentRepo.findOne({ where: { id: consentId, patientId } });
+    if (!consent) throw new BadRequestException('Demande introuvable');
+    consent.status = ConsentStatus.GRANTED;
+    consent.expiresAt = new Date(Date.now() + 2 * 60 * 60 * 1000);
+    return this.consentRepo.save(consent);
+  }
+
+  // Le patient révoque un accès actif depuis son application mobile
+  async revokeByPatient(consentId: number, patientId: number) {
+    const consent = await this.consentRepo.findOne({ where: { id: consentId, patientId } });
+    if (!consent) throw new BadRequestException('Demande introuvable');
+    consent.status = ConsentStatus.REVOKED;
+    return this.consentRepo.save(consent);
+  }
 }

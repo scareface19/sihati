@@ -43,7 +43,7 @@ const COPY: Record<
     brandSub: 'الملف الطبي الرقمي الوطني',
     heroTitle: 'فضاء المريض والمواطن',
     lawTag: 'حماية المعطيات · القانون 18-07',
-    phoneLabel: 'رقم الهاتف',
+    phoneLabel: 'رقم التعريف الوطني (NIN) أو رقم الهاتف',
     passMode: 'كلمة المرور',
     otpMode: 'رمز التحقق (OTP)',
     passLabel: 'كلمة المرور',
@@ -63,7 +63,7 @@ const COPY: Record<
     brandSub: 'Dossier Médical Numérique National',
     heroTitle: 'Espace Mobile Citoyen & Patient',
     lawTag: 'Protection des données · Loi 18-07',
-    phoneLabel: 'Numéro de téléphone',
+    phoneLabel: 'NIN ou Numéro de téléphone',
     passMode: 'Mot de passe',
     otpMode: 'Code OTP',
     passLabel: 'Mot de passe',
@@ -83,7 +83,7 @@ const COPY: Record<
     brandSub: 'National Digital Medical Record',
     heroTitle: 'Citizen & Patient Mobile Portal',
     lawTag: 'Data Protection · Law 18-07',
-    phoneLabel: 'Phone number',
+    phoneLabel: 'National ID (NIN) or Phone',
     passMode: 'Password',
     otpMode: 'OTP Code',
     passLabel: 'Password',
@@ -280,18 +280,19 @@ export default function LoginScreen() {
                   borderRightColor: '#CBD5E1',
                 }}
               >
-                <Text style={{ fontSize: 13, fontWeight: '800', color: '#065F46' }}>+213</Text>
+                <Text style={{ fontSize: 12, fontWeight: '800', color: '#065F46' }}>ID / DZ</Text>
               </View>
               <TextInput
                 value={phone}
                 onChangeText={setPhone}
-                placeholder="0555 12 34 56"
-                keyboardType="phone-pad"
+                placeholder="1995... (NIN) / 0555123456"
+                keyboardType="default"
+                autoCapitalize="none"
                 style={{
                   flex: 1,
                   paddingHorizontal: 14,
                   paddingVertical: 12,
-                  fontSize: 15,
+                  fontSize: 14,
                   fontWeight: '600',
                   color: '#0F172A',
                 }}

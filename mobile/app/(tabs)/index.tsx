@@ -5,6 +5,9 @@ import {
   ScrollView,
   TouchableOpacity,
   RefreshControl,
+  Image,
+  Alert,
+  ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -12,62 +15,43 @@ import { apiRequest, getAuthToken, getCurrentSession, setCurrentSession } from '
 
 export default function HomeScreen() {
   const router = useRouter();
-  const [medChecked, setMedChecked] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-
   const session = getCurrentSession();
-  const [userName, setUserName] = useState(
-    session.user ? `${session.user.firstName} ${session.user.lastName}` : 'Ahmed Benali'
-  );
-  const [initials, setInitials] = useState(
-    session.user
-      ? `${session.user.firstName?.[0] || 'A'}${session.user.lastName?.[0] || 'B'}`.toUpperCase()
-      : 'AB'
-  );
-  const [nextAppt, setNextAppt] = useState<any>({
-    doctorName: 'Dr. Lyes Benmoussa',
-    specialty: 'Cardiologue / طبيب أمراض القلب',
-    location: 'Hydra, Alger',
-    day: 'MER 27',
-    time: '10:00 AM',
-    status: 'CONFIRMED',
-  });
-  const [adherenceGrid, setAdherenceGrid] = useState<boolean[]>([true, true, true, false, true, true]);
+
+  const [refreshing, setRefreshing] = useState(false);
+  const [profile, setProfile] = useState<any>(session.profile || null);
+  const [user, setUser] = useState<any>(session.user || null);
+  const [consents, setConsents] = useState<any[]>([]);
+  const [nextAppt, setNextAppt] = useState<any>(null);
+  const [actionLoadingId, setActionLoadingId] = useState<number | null>(null);
 
   const loadDashboard = useCallback(async () => {
     const token = getAuthToken();
     if (!token) return;
     try {
-      const [meData, appts] = await Promise.all([
+      const [pData, cData, aData] = await Promise.all([
         apiRequest({ method: 'GET', url: '/patients/me' }).catch(() => null),
-        apiRequest({ method: 'GET', url: '/appointments/my-as-patient' }).catch(() => null),
+        apiRequest({ method: 'GET', url: '/consents/my-requests' }).catch(() => []),
+        apiRequest({ method: 'GET', url: '/appointments/my-as-patient' }).catch(() => []),
       ]);
 
-      if (meData?.user) {
-        setUserName(`${meData.user.firstName} ${meData.user.lastName}`);
-        setInitials(
-          `${meData.user.firstName?.[0] || 'S'}${meData.user.lastName?.[0] || 'P'}`.toUpperCase()
-        );
-        setCurrentSession(meData.user, meData);
+      if (pData) {
+        setProfile(pData);
+        if (pData.user) {
+          setUser(pData.user);
+          setCurrentSession(pData.user, pData);
+        }
       }
 
-      if (Array.isArray(appts) && appts.length > 0) {
-        const upcoming = appts.find((a: any) => a.status !== 'CANCELLED') || appts[0];
-        const dt = upcoming.appointmentDate ? new Date(upcoming.appointmentDate) : new Date();
-        const docUser = upcoming.doctor?.user;
-        setNextAppt({
-          doctorName: docUser
-            ? `Dr. ${docUser.firstName} ${docUser.lastName}`
-            : 'Dr. Lyes Benmoussa',
-          specialty: upcoming.doctor?.specialty || 'Consultation Spécialisée',
-          location: upcoming.doctor?.wilaya || 'Sétif',
-          day: dt.toLocaleDateString('fr-FR', { weekday: 'short', day: '2-digit' }).toUpperCase(),
-          time: dt.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
-          status: upcoming.status || 'CONFIRMED',
-        });
+      setConsents(Array.isArray(cData) ? cData : []);
+
+      if (Array.isArray(aData) && aData.length > 0) {
+        const upcoming = aData.find((a: any) => a.status !== 'COMPLETED' && a.status !== 'CANCELLED') || aData[0];
+        setNextAppt(upcoming);
+      } else {
+        setNextAppt(null);
       }
     } catch {
-      // Keep fallback data seamlessly
+      // ignore network glitches
     }
   }, []);
 
@@ -81,302 +65,308 @@ export default function HomeScreen() {
     setRefreshing(false);
   };
 
+  const handleApproveOtp = async (consentId: number) => {
+    setActionLoadingId(consentId);
+    try {
+      await apiRequest({ method: 'POST', url: `/consents/my-requests/${consentId}/approve` });
+      Alert.alert('تم التفعيل • Accès accordé', 'تم منح الطبيب صلاحية الاطلاع على ملفك الطبي لمدة ساعتين (2h).');
+      await loadDashboard();
+    } catch {
+      Alert.alert('Erreur', 'Impossible de valider la demande.');
+    } finally {
+      setActionLoadingId(null);
+    }
+  };
+
+  const handleRevokeOtp = async (consentId: number) => {
+    setActionLoadingId(consentId);
+    try {
+      await apiRequest({ method: 'POST', url: `/consents/my-requests/${consentId}/revoke` });
+      Alert.alert('تم الإلغاء • Révoqué', 'تم سحب صلاحية الوصول إلى ملفك الطبي.');
+      await loadDashboard();
+    } catch {
+      Alert.alert('Erreur', 'Impossible de révoquer cet accès.');
+    } finally {
+      setActionLoadingId(null);
+    }
+  };
+
+  const fullName = user ? `${user.firstName || ''} ${user.lastName || ''}`.trim() : 'المريض';
+  const pendingConsent = consents.find((c) => c.status === 'PENDING');
+  const grantedConsent = consents.find(
+    (c) => c.status === 'GRANTED' && new Date(c.expiresAt).getTime() > Date.now()
+  );
+
   return (
-    <SafeAreaView className="flex-1 bg-slate-50">
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#F8FAFC' }} edges={['top']}>
       <ScrollView
-        className="px-4 py-3"
-        showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+        contentContainerStyle={{ paddingBottom: 32 }}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#059669" />}
       >
-        {/* Header : Avatar, Saha Bienvenue, Cloche */}
-        <View className="flex-row justify-between items-center mb-4">
-          <View className="flex-row items-center gap-3">
-            <View className="w-11 h-11 rounded-full bg-sky-100 items-center justify-center border border-sky-200">
-              <Text style={{ fontFamily: 'Cairo_900Black' }} className="text-sky-700 font-black text-sm">{initials}</Text>
-            </View>
-            <View>
-              <Text style={{ fontFamily: 'Cairo_600SemiBold' }} className="text-[11px] text-slate-400 font-medium">مرحبا بك / Bienvenue</Text>
-              <Text style={{ fontFamily: 'Cairo_900Black' }} className="text-base font-black text-slate-900 leading-tight">{userName}</Text>
-            </View>
-          </View>
-          <TouchableOpacity
-            onPress={() => router.push('/notifications')}
-            className="w-10 h-10 rounded-full bg-white border border-slate-200 items-center justify-center relative shadow-xs"
-          >
-            <Text className="text-base">🔔</Text>
-            <View className="absolute top-2 right-2 w-2 h-2 rounded-full bg-rose-500 border border-white" />
-          </TouchableOpacity>
-        </View>
-
-        {/* Rappel Important (Bannière Rose Doux) */}
-        <View className="bg-rose-50 border border-rose-200 rounded-2xl p-3.5 mb-4 flex-row items-start gap-2.5">
-          <Text className="text-rose-500 text-base mt-0.5">⚠️</Text>
-          <View className="flex-1">
-            <Text style={{ fontFamily: 'Cairo_900Black' }} className="text-xs font-black text-rose-700">تذكير هام / Rappel Important</Text>
-            <Text className="text-[11px] text-rose-600 font-medium leading-relaxed mt-0.5">
-              Pensez à renouveler votre ordonnance de Cardiologie avant le 30 mai.
-            </Text>
-          </View>
-        </View>
-
-        {/* KPIs Vitaux (2 Colonnes : Tension & Glycémie) */}
-        <View className="flex-row gap-3 mb-4">
-          {/* Tension Artérielle */}
-          <View className="flex-1 bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs">
-            <View className="flex-row items-center gap-1.5 mb-1">
-              <Text className="text-rose-500 text-xs">❤️</Text>
-              <Text className="text-[11px] font-bold text-rose-500">Tension Artérielle</Text>
-            </View>
-            <Text className="text-xl font-black text-slate-900">12 / 8</Text>
-            <View className="bg-emerald-50 self-start px-2 py-0.5 rounded-md mt-1.5">
-              <Text className="text-[10px] font-bold text-emerald-600">Stable</Text>
-            </View>
-          </View>
-
-          {/* Glycémie à jeun */}
-          <View className="flex-1 bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs">
-            <View className="flex-row items-center gap-1.5 mb-1">
-              <Text className="text-sky-500 text-xs">💧</Text>
-              <Text className="text-[11px] font-bold text-sky-500">Glycémie à jeun</Text>
-            </View>
-            <Text className="text-xl font-black text-slate-900">
-              0.98 <Text className="text-xs font-bold text-slate-400">g/L</Text>
-            </Text>
-            <View className="bg-emerald-50 self-start px-2 py-0.5 rounded-md mt-1.5">
-              <Text className="text-[10px] font-bold text-emerald-600">Normal</Text>
-            </View>
-          </View>
-        </View>
-
-        {/* Boutons d'Action Urgence SOS + البطاقة الصحية 3D (مثل بطاقة الطالب في بروغرس) */}
-        <View className="flex-row gap-2.5 mb-4">
-          <TouchableOpacity
-            activeOpacity={0.85}
-            onPress={() => router.push('/chifa-card')}
-            className="flex-1 bg-slate-900 rounded-2xl p-3.5 flex-row items-center justify-center gap-2 shadow-xs"
-          >
-            <Text className="text-lg">💳</Text>
-            <Text style={{ fontFamily: 'Cairo_700Bold' }} className="text-white text-xs font-bold">
-              بطاقة الطوارئ 3D
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            activeOpacity={0.85}
-            onPress={() => router.push('/emergency-sos')}
-            className="flex-1 bg-rose-600 rounded-2xl p-3.5 flex-row items-center justify-center gap-2 shadow-xs"
-          >
-            <Text className="text-lg">🚨</Text>
-            <Text style={{ fontFamily: 'Cairo_700Bold' }} className="text-white text-xs font-bold">
-              طوارئ SOS
-            </Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* Radar des Pharmacies de Garde (صيدليات الحراسة) */}
-        <TouchableOpacity
-          activeOpacity={0.85}
-          onPress={() => router.push('/pharmacies-radar')}
+        {/* Reayati Institutional Emerald Header */}
+        <View
           style={{
-            backgroundColor: '#059669',
-            borderRadius: 18,
-            padding: 14,
-            marginBottom: 16,
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            shadowColor: '#059669',
-            shadowOpacity: 0.2,
-            shadowRadius: 8,
-            elevation: 3,
+            backgroundColor: '#064E3B',
+            paddingHorizontal: 20,
+            paddingTop: 16,
+            paddingBottom: 28,
+            borderBottomLeftRadius: 28,
+            borderBottomRightRadius: 28,
           }}
         >
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <View
-              style={{
-                width: 42,
-                height: 42,
-                borderRadius: 12,
-                backgroundColor: 'rgba(255,255,255,0.2)',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Text style={{ fontSize: 22 }}>🏥</Text>
-            </View>
-            <View>
-              <Text style={{ fontSize: 13, fontWeight: '900', color: '#FFFFFF' }}>
-                Radar des Pharmacies de Garde
-              </Text>
-              <Text style={{ fontSize: 11, color: '#D1FAE5', fontWeight: '600', marginTop: 2 }}>
-                🌙 24h/24 • صيدليات الحراسة ومخزون الأدوية
-              </Text>
-            </View>
-          </View>
-          <View
-            style={{
-              backgroundColor: 'rgba(255,255,255,0.25)',
-              paddingHorizontal: 10,
-              paddingVertical: 5,
-              borderRadius: 8,
-            }}
-          >
-            <Text style={{ fontSize: 11, fontWeight: '800', color: '#FFFFFF' }}>Explorer →</Text>
-          </View>
-        </TouchableOpacity>
-
-        {/* Prochain Rendez-vous / الموعد المقبل */}
-        <View className="mb-4">
-          <Text className="text-xs font-black text-slate-900 uppercase tracking-wider mb-2">
-            الموعد المقبل / Prochain Rendez-vous
-          </Text>
-          <TouchableOpacity
-            activeOpacity={0.85}
-            onPress={() => router.push('/(tabs)/appointments')}
-            className="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs flex-row justify-between items-center"
-          >
-            <View className="flex-1 pr-2">
-              <Text className="text-xs font-black text-slate-900">{nextAppt.doctorName}</Text>
-              <Text className="text-[11px] text-sky-600 font-bold mt-0.5">{nextAppt.specialty}</Text>
-              <View className="flex-row items-center gap-2 mt-1">
-                <Text className="text-[10px] text-slate-400">📍 {nextAppt.location}</Text>
-                <View
-                  className={`px-2 py-0.5 rounded-full ${
-                    nextAppt.status === 'COMPLETED'
-                      ? 'bg-emerald-100'
-                      : nextAppt.status === 'IN_PROGRESS'
-                        ? 'bg-amber-100'
-                        : 'bg-rose-100'
-                  }`}
-                >
-                  <Text
-                    style={{ fontFamily: 'Cairo_700Bold' }}
-                    className={`text-[9px] font-bold ${
-                      nextAppt.status === 'COMPLETED'
-                        ? 'text-emerald-700'
-                        : nextAppt.status === 'IN_PROGRESS'
-                          ? 'text-amber-700'
-                          : 'text-rose-700'
-                    }`}
-                  >
-                    {nextAppt.status === 'COMPLETED'
-                      ? '🟢 انتهى'
-                      : nextAppt.status === 'IN_PROGRESS'
-                        ? '🟡 في الداخل عند الطبيب'
-                        : '🔴 قيد الانتظار'}
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <Image
+                source={require('../../assets/reayati-icon.png')}
+                style={{ width: 42, height: 42 }}
+                resizeMode="contain"
+              />
+              <View>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <Text style={{ color: '#FFFFFF', fontSize: 18, fontWeight: '900' }}>Reayati</Text>
+                  <Text style={{ color: '#6EE7B7', fontSize: 15, fontWeight: '800', fontFamily: 'Cairo_700Bold' }}>
+                    رعايتي
                   </Text>
                 </View>
+                <Text style={{ color: '#A7F3D0', fontSize: 11, fontWeight: '600' }}>
+                  الملف الطبي الرقمي • قانون 18-07
+                </Text>
               </View>
             </View>
-            <View className="bg-sky-50 border border-sky-100 rounded-xl px-3 py-2 items-center">
-              <Text className="text-xs font-black text-sky-800 uppercase">{nextAppt.day}</Text>
-              <Text className="text-[10px] font-bold text-sky-600">{nextAppt.time}</Text>
-            </View>
-          </TouchableOpacity>
-        </View>
 
-        {/* Rappels de Médicaments / الأدوية اليومية */}
-        <View className="mb-6">
-          <Text style={{ fontFamily: 'Cairo_900Black' }} className="text-xs font-black text-slate-900 uppercase tracking-wider mb-2">
-            الأدوية اليومية / Rappels de Médicaments
-          </Text>
-          <TouchableOpacity
-            activeOpacity={0.8}
-            onPress={() => setMedChecked(!medChecked)}
-            className="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs flex-row items-center gap-3"
-          >
-            <View
-              className={`w-6 h-6 rounded-md items-center justify-center ${
-                medChecked ? 'bg-emerald-500' : 'border border-slate-300'
-              }`}
+            <TouchableOpacity
+              onPress={() => router.push('/emergency-sos')}
+              style={{
+                backgroundColor: '#DC2626',
+                paddingHorizontal: 12,
+                paddingVertical: 8,
+                borderRadius: 12,
+              }}
             >
-              {medChecked && <Text className="text-white text-xs font-black">✓</Text>}
-            </View>
-            <View className="flex-1">
-              <Text
-                className={`text-xs font-bold ${
-                  medChecked ? 'line-through text-slate-400' : 'text-slate-900'
-                }`}
-              >
-                Co-Aprovel 150mg
+              <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '900' }}>🆘 طوارئ 14</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Patient Identity Banner */}
+          <View
+            style={{
+              marginTop: 18,
+              backgroundColor: 'rgba(255,255,255,0.1)',
+              borderRadius: 18,
+              padding: 14,
+              borderWidth: 1,
+              borderColor: 'rgba(255,255,255,0.16)',
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+            }}
+          >
+            <View>
+              <Text style={{ color: '#A7F3D0', fontSize: 11, fontWeight: '700' }}>مرحباً بك • Bienvenue</Text>
+              <Text style={{ color: '#FFFFFF', fontSize: 18, fontWeight: '900', marginTop: 2 }}>{fullName}</Text>
+              <Text style={{ color: '#D1FAE5', fontSize: 11, fontFamily: 'monospace', marginTop: 3 }}>
+                NIN: {profile?.nin || '—'} • {profile?.wilaya || 'Sétif'}
               </Text>
-              <Text className="text-[10px] text-slate-400 mt-0.5">
-                08:00 AM — Pour l'hypertension (Tension)
-              </Text>
             </View>
-          </TouchableOpacity>
-        </View>
-        {/* ربط ذكي لصحتك (Assistant IA Santé - Screen 10) */}
-        <View className="bg-indigo-50 border border-indigo-200 rounded-2xl p-3.5 mb-4">
-          <View className="flex-row items-center justify-between mb-1.5">
-            <Text style={{ fontFamily: 'Cairo_900Black' }} className="text-xs font-black text-indigo-900">
-              🧬 ربط ذكي لصحتك (IA)
-            </Text>
-            <View className="bg-white px-2 py-0.5 rounded-md border border-indigo-200">
-              <Text className="text-[9px] font-bold text-indigo-700">قانون 18-07</Text>
+            <View
+              style={{
+                backgroundColor: '#ECFDF5',
+                paddingHorizontal: 12,
+                paddingVertical: 8,
+                borderRadius: 14,
+                alignItems: 'center',
+              }}
+            >
+              <Text style={{ fontSize: 10, color: '#065F46', fontWeight: '700' }}>الفصيلة</Text>
+              <Text style={{ fontSize: 16, color: '#DC2626', fontWeight: '900' }}>
+                {profile?.bloodGroup || 'O+'}
+              </Text>
             </View>
           </View>
-          <Text style={{ fontFamily: 'Cairo_600SemiBold' }} className="text-[11px] text-indigo-800 leading-relaxed">
-            ضغط الدم مستقر (12/8) ونسبة الالتزام بالدواء {Math.round((adherenceGrid.filter(Boolean).length / adherenceGrid.length) * 100)}%. ننصحك بشرب 1.5 لتر ماء وتجنب الأدوية المحتوية على البنسلين.
-          </Text>
         </View>
 
-        {/* جدول الالتزام بالأدوية (صباح / مساء) + نسبة الالتزام */}
-        <View className="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs mb-24">
-          <View className="flex-row justify-between items-center mb-2">
-            <Text style={{ fontFamily: 'Cairo_700Bold' }} className="text-xs font-bold text-slate-900">
-              💊 جدول الالتزام: Antibiotique (صباح / مساء)
-            </Text>
-            <View className="bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
-              <Text style={{ fontFamily: 'Cairo_900Black' }} className="text-[10px] font-black text-emerald-700">
-                الالتزام {Math.round((adherenceGrid.filter(Boolean).length / adherenceGrid.length) * 100)}%
+        <View style={{ paddingHorizontal: 18, marginTop: -12, gap: 16 }}>
+          {/* OTP Confirmation Card for Doctor (Loi 18-07) */}
+          <View
+            style={{
+              backgroundColor: '#FFFFFF',
+              borderRadius: 22,
+              padding: 18,
+              borderWidth: 1,
+              borderColor: pendingConsent ? '#10B981' : '#E2E8F0',
+              shadowColor: '#0F172A',
+              shadowOffset: { width: 0, height: 4 },
+              shadowOpacity: 0.05,
+              shadowRadius: 12,
+              elevation: 2,
+            }}
+          >
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+              <Text style={{ fontSize: 14, fontWeight: '900', color: '#064E3B' }}>
+                🔐 رمز الموافقة للطبيب (OTP)
               </Text>
+              <TouchableOpacity onPress={onRefresh}>
+                <Text style={{ fontSize: 11, fontWeight: '800', color: '#059669' }}>تحديث ↻</Text>
+              </TouchableOpacity>
             </View>
-          </View>
-          <View className="flex-row justify-between gap-1.5">
-            {adherenceGrid.map((done, idx) => (
-              <TouchableOpacity
-                key={idx}
-                onPress={() =>
-                  setAdherenceGrid((prev) => prev.map((v, i) => (i === idx ? !v : v)))
-                }
-                className={`flex-1 py-2 rounded-xl items-center border ${
-                  done ? 'bg-emerald-50 border-emerald-300' : 'bg-rose-50 border-rose-300'
-                }`}
-              >
-                <Text className="text-[10px] font-bold text-slate-500">{idx + 1}</Text>
-                <Text className={`text-xs font-black mt-0.5 ${done ? 'text-emerald-700' : 'text-rose-600'}`}>
-                  {done ? '✓' : '✗'}
+
+            {pendingConsent ? (
+              <View>
+                <Text style={{ fontSize: 12, color: '#334155', marginBottom: 12 }}>
+                  طلب الطبيب الاطلاع على ملفك الطبي لمدة ساعتين. أعطه هذا الرمز أو أكّد مباشرة:
                 </Text>
+
+                {/* 6-digit OTP Boxes */}
+                <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8, marginBottom: 14 }}>
+                  {String(pendingConsent.otpCode || '------')
+                    .split('')
+                    .map((digit: string, idx: number) => (
+                      <View
+                        key={idx}
+                        style={{
+                          width: 42,
+                          height: 48,
+                          borderRadius: 12,
+                          backgroundColor: '#ECFDF5',
+                          borderWidth: 2,
+                          borderColor: '#10B981',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                      >
+                        <Text style={{ fontSize: 20, fontWeight: '900', color: '#064E3B' }}>{digit}</Text>
+                      </View>
+                    ))}
+                </View>
+
+                <TouchableOpacity
+                  onPress={() => handleApproveOtp(pendingConsent.id)}
+                  disabled={actionLoadingId === pendingConsent.id}
+                  style={{
+                    backgroundColor: '#059669',
+                    paddingVertical: 12,
+                    borderRadius: 12,
+                    alignItems: 'center',
+                  }}
+                >
+                  {actionLoadingId === pendingConsent.id ? (
+                    <ActivityIndicator color="#FFFFFF" />
+                  ) : (
+                    <Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '800' }}>
+                      ✓ تأكيد ومنح الإذن (ساعتان / 2h)
+                    </Text>
+                  )}
+                </TouchableOpacity>
+              </View>
+            ) : grantedConsent ? (
+              <View
+                style={{
+                  backgroundColor: '#ECFDF5',
+                  padding: 14,
+                  borderRadius: 14,
+                  borderWidth: 1,
+                  borderColor: '#A7F3D0',
+                }}
+              >
+                <Text style={{ fontSize: 13, fontWeight: '800', color: '#065F46' }}>
+                  ✓ الوصول مفعّل حالياً للطبيب (صالح لمدة ساعتين)
+                </Text>
+                <Text style={{ fontSize: 11, color: '#047857', marginTop: 4 }}>
+                  ينتهي في: {new Date(grantedConsent.expiresAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+                </Text>
+                <TouchableOpacity
+                  onPress={() => handleRevokeOtp(grantedConsent.id)}
+                  disabled={actionLoadingId === grantedConsent.id}
+                  style={{
+                    marginTop: 10,
+                    backgroundColor: '#FEF2F2',
+                    borderWidth: 1,
+                    borderColor: '#FECACA',
+                    paddingVertical: 8,
+                    borderRadius: 10,
+                    alignItems: 'center',
+                  }}
+                >
+                  <Text style={{ color: '#B91C1C', fontSize: 12, fontWeight: '800' }}>
+                    إلغاء صلاحية الوصول / Révoquer
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            ) : (
+              <View style={{ backgroundColor: '#F8FAFC', padding: 14, borderRadius: 14, borderWidth: 1, borderColor: '#E2E8F0' }}>
+                <Text style={{ fontSize: 12, color: '#475569', textAlign: 'center' }}>
+                  ملفك الطبي محمي بالكامل. عندما يطلب الطبيب فتح ملفك، سيظهر رمز OTP هنا فوراً.
+                </Text>
+              </View>
+            )}
+          </View>
+
+          {/* Next Appointment Card */}
+          <View
+            style={{
+              backgroundColor: '#FFFFFF',
+              borderRadius: 22,
+              padding: 18,
+              borderWidth: 1,
+              borderColor: '#E2E8F0',
+            }}
+          >
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+              <Text style={{ fontSize: 14, fontWeight: '900', color: '#0F172A' }}>
+                📅 موعدك الطبي القادم
+              </Text>
+              <TouchableOpacity onPress={() => router.push('/(tabs)/appointments')}>
+                <Text style={{ fontSize: 12, fontWeight: '800', color: '#059669' }}>كل المواعيد ←</Text>
+              </TouchableOpacity>
+            </View>
+
+            {nextAppt ? (
+              <View style={{ backgroundColor: '#F8FAFC', padding: 14, borderRadius: 16, borderWidth: 1, borderColor: '#E2E8F0' }}>
+                <Text style={{ fontSize: 14, fontWeight: '800', color: '#0F172A' }}>
+                  Dr. {nextAppt.doctor?.user?.firstName || ''} {nextAppt.doctor?.user?.lastName || ''}
+                </Text>
+                <Text style={{ fontSize: 12, color: '#059669', fontWeight: '700', marginTop: 2 }}>
+                  {nextAppt.doctor?.specialty || 'طب عام'}
+                </Text>
+                <Text style={{ fontSize: 12, color: '#475569', marginTop: 6 }}>
+                  🕒 {new Date(nextAppt.appointmentDate).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} • {nextAppt.status}
+                </Text>
+              </View>
+            ) : (
+              <Text style={{ fontSize: 12, color: '#64748B' }}>
+                لا توجد مواعيد قادمة حالياً.
+              </Text>
+            )}
+          </View>
+
+          {/* Quick Actions Grid */}
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+            {[
+              { title: 'ملفي الطبي', sub: 'المؤشرات والتحاليل', icon: '📂', route: '/(tabs)/medical-record' },
+              { title: 'الوصفات الطبية', sub: 'الأدوية الموصوفة', icon: '💊', route: '/(tabs)/medications' },
+              { title: 'بطاقة الشفاء', sub: 'QR الطوارئ 3D', icon: '🪪', route: '/chifa-card' },
+              { title: 'حسابي', sub: 'تعديل الملف الشخصي', icon: '👤', route: '/(tabs)/more' },
+            ].map((tile) => (
+              <TouchableOpacity
+                key={tile.route}
+                onPress={() => router.push(tile.route as any)}
+                style={{
+                  width: '48%',
+                  backgroundColor: '#FFFFFF',
+                  padding: 16,
+                  borderRadius: 20,
+                  borderWidth: 1,
+                  borderColor: '#E2E8F0',
+                }}
+              >
+                <Text style={{ fontSize: 24, marginBottom: 6 }}>{tile.icon}</Text>
+                <Text style={{ fontSize: 13, fontWeight: '800', color: '#0F172A' }}>{tile.title}</Text>
+                <Text style={{ fontSize: 11, color: '#64748B', marginTop: 2 }}>{tile.sub}</Text>
               </TouchableOpacity>
             ))}
           </View>
         </View>
       </ScrollView>
-
-      {/* Floating Action Button (+) — above Android nav bar */}
-      <TouchableOpacity
-        activeOpacity={0.9}
-        onPress={() => router.push('/(tabs)/medical-record')}
-        style={{
-          position: 'absolute',
-          right: 20,
-          bottom: 90,
-          width: 56,
-          height: 56,
-          borderRadius: 28,
-          backgroundColor: '#F43F5E',
-          alignItems: 'center',
-          justifyContent: 'center',
-          elevation: 12,
-          zIndex: 9999,
-          shadowColor: '#F43F5E',
-          shadowOffset: { width: 0, height: 4 },
-          shadowOpacity: 0.35,
-          shadowRadius: 8,
-        }}
-      >
-        <Text style={{ color: '#FFFFFF', fontSize: 28, fontWeight: '900', marginBottom: 2, fontFamily: 'Cairo_900Black' }}>+</Text>
-      </TouchableOpacity>
     </SafeAreaView>
   );
 }

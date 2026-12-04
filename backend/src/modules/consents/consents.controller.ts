@@ -1,9 +1,10 @@
-import { Controller, Post, Body, Get, Query, UseGuards } from '@nestjs/common';
+import { Controller, Post, Body, Get, Query, Param, ParseIntPipe, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { ConsentsService } from './consents.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { DoctorsService } from '../doctors/doctors.service';
+import { PatientsService } from '../patients/patients.service';
 
 @ApiTags('Consentement et Accès Dossier (Loi 18-07)')
 @ApiBearerAuth()
@@ -13,6 +14,7 @@ export class ConsentsController {
   constructor(
     private readonly consentsService: ConsentsService,
     private readonly doctorsService: DoctorsService,
+    private readonly patientsService: PatientsService,
   ) {}
 
   private async resolvePractitioner(user: any): Promise<{ doctorId: number | null; practitionerUserId: number }> {
@@ -60,5 +62,32 @@ export class ConsentsController {
       practitionerUserId,
     );
     return { hasAccess };
+  }
+
+  @ApiOperation({ summary: 'Mes demandes OTP et accès actifs (Patient)' })
+  @Get('my-requests')
+  async getMyRequests(@CurrentUser() user: any) {
+    const patient = await this.patientsService.getProfileByUserId(user.id);
+    return this.consentsService.getPatientRequests(patient.id);
+  }
+
+  @ApiOperation({ summary: 'Confirmer une demande OTP depuis l’app mobile du patient (2h)' })
+  @Post('my-requests/:id/approve')
+  async approveRequest(
+    @CurrentUser() user: any,
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    const patient = await this.patientsService.getProfileByUserId(user.id);
+    return this.consentsService.approveByPatient(id, patient.id);
+  }
+
+  @ApiOperation({ summary: 'Révoquer un accès depuis l’app mobile du patient' })
+  @Post('my-requests/:id/revoke')
+  async revokeRequest(
+    @CurrentUser() user: any,
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    const patient = await this.patientsService.getProfileByUserId(user.id);
+    return this.consentsService.revokeByPatient(id, patient.id);
   }
 }
