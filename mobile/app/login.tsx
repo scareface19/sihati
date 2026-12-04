@@ -161,7 +161,7 @@ export default function LoginScreen() {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      style={{ flex: 1, backgroundColor: '#F8FAFC', direction: dir }}
+      style={{ flex: 1, backgroundColor: '#F8FAFC' }}
     >
       <ScrollView contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>
         {/* Institutional Emerald Header */}
@@ -249,12 +249,13 @@ export default function LoginScreen() {
               elevation: 4,
             }}
           >
-            <View style={{ marginBottom: 18 }}>
+            <View style={{ marginBottom: 18, width: '100%', alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
               <Text
                 style={{
                   fontSize: 20,
                   fontWeight: '900',
                   color: '#0F172A',
+                  width: '100%',
                   textAlign: isRTL ? 'right' : 'left',
                   ...(fontBlack ? { fontFamily: fontBlack } : {}),
                 }}
@@ -266,6 +267,7 @@ export default function LoginScreen() {
                   fontSize: 12,
                   color: '#64748B',
                   marginTop: 2,
+                  width: '100%',
                   textAlign: isRTL ? 'right' : 'left',
                   ...(fontRegular ? { fontFamily: fontRegular } : {}),
                 }}
@@ -335,6 +337,7 @@ export default function LoginScreen() {
                 fontWeight: '800',
                 color: '#334155',
                 marginBottom: 6,
+                width: '100%',
                 textAlign: isRTL ? 'right' : 'left',
                 ...(fontBold ? { fontFamily: fontBold } : {}),
               }}
@@ -370,6 +373,7 @@ export default function LoginScreen() {
                   color: '#0F172A',
                   textAlign: isRTL ? 'right' : 'left',
                   writingDirection: dir,
+                  ...(fontRegular ? { fontFamily: fontRegular } : {}),
                 }}
               />
             </View>
@@ -382,6 +386,7 @@ export default function LoginScreen() {
                     fontWeight: '800',
                     color: '#334155',
                     marginBottom: 6,
+                    width: '100%',
                     textAlign: isRTL ? 'right' : 'left',
                     ...(fontBold ? { fontFamily: fontBold } : {}),
                   }}

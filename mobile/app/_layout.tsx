@@ -71,9 +71,9 @@ export default function RootLayout() {
 }
 
 function RootNavigator() {
-  const { dir, fontBold } = useMobileLanguage();
+  const { fontBold } = useMobileLanguage();
   return (
-    <View style={{ flex: 1, direction: dir }}>
+    <View style={{ flex: 1 }}>
       <StatusBar style="light" translucent backgroundColor="transparent" />
       <Stack
         id={undefined}
