@@ -281,6 +281,29 @@ export default function MobilePatientCompanionPage() {
         </span>
       </div>
 
+      {/* Real Android APK Download Banner */}
+      <div className="w-full max-w-[420px] mb-3 px-3 sm:px-0">
+        <div className="bg-gradient-to-r from-emerald-900 to-emerald-700 text-white rounded-2xl p-3.5 shadow-lg border border-emerald-600 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+              <Smartphone className="w-5 h-5 text-emerald-200" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-black truncate">REAYATI Mobile • تطبيق رعايتي</p>
+              <p className="text-[10px] text-emerald-200 truncate">Android APK Réel • v1.0.0</p>
+            </div>
+          </div>
+          <a
+            href="/downloads/reayati-patient.apk"
+            download="reayati-patient.apk"
+            className="shrink-0 px-3.5 py-2 bg-white hover:bg-emerald-50 text-emerald-900 font-black text-xs rounded-xl flex items-center gap-1.5 shadow transition"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>تحميل APK</span>
+          </a>
+        </div>
+      </div>
+
       {/* ========================================================================= */}
       {/* PHONE FRAME (MOCKUP RESPONSIVE)                                          */}
       {/* ========================================================================= */}
