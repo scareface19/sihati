@@ -85,7 +85,7 @@ const FALLBACK_DOCTORS = [
 ];
 
 export default function DoctorsAppointmentScreen() {
-  const { lang, dir, fontRegular, fontBold, fontBlack } = useMobileLanguage();
+  const { lang, isRTL, fontRegular, fontBold, fontBlack } = useMobileLanguage();
   const apptsCopy = APPTS_COPY[lang];
   const [search, setSearch] = useState('');
   const [specialty, setSpecialty] = useState<'ALL' | 'Cardiologue' | 'Endocrinologue' | 'Généraliste'>('ALL');
@@ -230,8 +230,8 @@ export default function DoctorsAppointmentScreen() {
 
         {/* Mes Rendez-vous enregistrés */}
         {myAppointments.length > 0 && (
-          <View className="mb-4" style={{ direction: dir }}>
-            <Text style={fontBlack ? { fontFamily: fontBlack } : undefined} className="text-xs font-black text-slate-900 uppercase tracking-wider mb-2">
+          <View className="mb-4">
+            <Text style={{ textAlign: isRTL ? 'right' : 'left', ...(fontBlack ? { fontFamily: fontBlack } : {}) }} className="text-xs font-black text-slate-900 uppercase tracking-wider mb-2">
               {apptsCopy.myAppts} ({myAppointments.length})
             </Text>
             {myAppointments.slice(0, 3).map((appt: any) => {
@@ -242,9 +242,10 @@ export default function DoctorsAppointmentScreen() {
               return (
                 <View
                   key={`appt-${appt.id}`}
-                  className="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 mb-2 flex-row items-center justify-between"
+                  style={{ flexDirection: isRTL ? 'row-reverse' : 'row' }}
+                  className="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 mb-2 items-center justify-between"
                 >
-                  <View className="flex-1 pr-2">
+                  <View className="flex-1 px-2" style={{ alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
                     <Text className="text-xs font-black text-emerald-950">{dName}</Text>
                     <Text className="text-[10px] text-emerald-700 mt-0.5">
                       📅 {dt.toLocaleDateString('fr-FR')} • {dt.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
@@ -283,12 +284,13 @@ export default function DoctorsAppointmentScreen() {
         )}
 
         {/* Input Recherche */}
-        <View className="bg-white border border-slate-200 rounded-xl px-3 py-2.5 mb-3 flex-row items-center gap-2" style={{ direction: dir }}>
+        <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row' }} className="bg-white border border-slate-200 rounded-xl px-3 py-2.5 mb-3 items-center gap-2">
           <Text className="text-slate-400">🔍</Text>
           <TextInput
             value={search}
             onChangeText={setSearch}
             placeholder={apptsCopy.searchPlaceholder}
+            style={{ textAlign: isRTL ? 'right' : 'left' }}
             className="flex-1 text-xs text-slate-800"
           />
         </View>

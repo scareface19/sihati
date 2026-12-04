@@ -142,7 +142,7 @@ const PROFILE_COPY: Record<
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const { lang, setLang, dir, fontRegular, fontBold, fontBlack } = useMobileLanguage();
+  const { lang, setLang, isRTL, fontRegular, fontBold, fontBlack } = useMobileLanguage();
   const copy = PROFILE_COPY[lang];
   const session = getCurrentSession();
 
@@ -209,10 +209,10 @@ export default function ProfileScreen() {
   const isValidated = user ? user.isActive !== false : true;
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#F8FAFC', direction: dir }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#F8FAFC' }}>
       <ScrollView className="px-4 py-3" showsVerticalScrollIndicator={false}>
-        <View className="flex-row justify-between items-center mb-4">
-          <View>
+        <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+          <View style={{ alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
             <Text style={fontBlack ? { fontFamily: fontBlack } : undefined} className="text-xl font-black text-slate-900">
               {copy.title}
             </Text>
@@ -260,37 +260,37 @@ export default function ProfileScreen() {
 
         {/* Health Details */}
         <View className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs mb-4 space-y-3">
-          <View className="flex-row justify-between items-center pb-2 border-b border-slate-100">
+          <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: '#F1F5F9' }}>
             <Text style={fontRegular ? { fontFamily: fontRegular } : undefined} className="text-xs text-slate-500">{copy.ninLabel}</Text>
             <Text className="text-xs font-bold text-slate-800 font-mono">{profile?.nin || '—'}</Text>
           </View>
-          <View className="flex-row justify-between items-center pb-2 border-b border-slate-100">
+          <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: '#F1F5F9' }}>
             <Text style={fontRegular ? { fontFamily: fontRegular } : undefined} className="text-xs text-slate-500">{copy.phoneLabel}</Text>
             <Text className="text-xs font-bold text-slate-800">{user?.phone || '—'}</Text>
           </View>
-          <View className="flex-row justify-between items-center pb-2 border-b border-slate-100">
+          <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: '#F1F5F9' }}>
             <Text style={fontRegular ? { fontFamily: fontRegular } : undefined} className="text-xs text-slate-500">{copy.wilayaLabel}</Text>
             <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-xs font-bold text-slate-800">{profile?.wilaya || 'Sétif'}</Text>
           </View>
-          <View className="flex-row justify-between items-center pb-2 border-b border-slate-100">
+          <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: '#F1F5F9' }}>
             <Text style={fontRegular ? { fontFamily: fontRegular } : undefined} className="text-xs text-slate-500">{copy.bloodLabel}</Text>
             <Text className="text-xs font-black text-rose-600">{profile?.bloodGroup || 'O+'}</Text>
           </View>
-          <View className="flex-row justify-between items-center pb-2 border-b border-slate-100">
+          <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: '#F1F5F9' }}>
             <Text style={fontRegular ? { fontFamily: fontRegular } : undefined} className="text-xs text-slate-500">{copy.lawLabel}</Text>
             <View className="bg-emerald-50 px-2 py-0.5 rounded-md">
               <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-[10px] font-bold text-emerald-700">{copy.lawBadge}</Text>
             </View>
           </View>
-          <View className="flex-row justify-between items-center pb-2 border-b border-slate-100">
+          <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: '#F1F5F9' }}>
             <Text style={fontRegular ? { fontFamily: fontRegular } : undefined} className="text-xs text-slate-500">{copy.otpLabel}</Text>
             <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-xs font-bold text-emerald-600">{copy.otpValue}</Text>
           </View>
 
           {/* Language Selector */}
-          <View className="flex-row justify-between items-center pt-1">
+          <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 4 }}>
             <Text style={fontRegular ? { fontFamily: fontRegular } : undefined} className="text-xs text-slate-500">{copy.langLabel}</Text>
-            <View className="flex-row bg-slate-100 p-1 rounded-xl gap-1">
+            <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', backgroundColor: '#F1F5F9', padding: 4, borderRadius: 12, gap: 4 }}>
               {(['ar', 'fr', 'en'] as MobileLang[]).map((l) => (
                 <TouchableOpacity
                   key={l}
@@ -352,8 +352,8 @@ export default function ProfileScreen() {
       {/* Edit Modal */}
       <Modal visible={showEdit} animationType="slide" transparent onRequestClose={() => setShowEdit(false)}>
         <View className="flex-1 justify-end bg-black/60">
-          <View className="bg-white rounded-t-3xl p-5" style={{ direction: dir }}>
-            <View className="flex-row justify-between items-center pb-3 border-b border-slate-100 mb-3">
+          <View className="bg-white rounded-t-3xl p-5">
+            <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: '#F1F5F9', marginBottom: 12 }}>
               <Text style={fontBlack ? { fontFamily: fontBlack } : undefined} className="text-sm font-black text-slate-900">
                 {copy.modalTitle}
               </Text>

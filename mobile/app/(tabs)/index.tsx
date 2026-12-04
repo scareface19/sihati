@@ -306,15 +306,15 @@ export default function HomeScreen() {
               padding: 14,
               borderWidth: 1,
               borderColor: 'rgba(255,255,255,0.16)',
-              flexDirection: 'row',
+              flexDirection: isRTL ? 'row-reverse' : 'row',
               justifyContent: 'space-between',
               alignItems: 'center',
             }}
           >
-            <View>
-              <Text style={{ color: '#A7F3D0', fontSize: 11, fontWeight: '700', ...(fontBold ? { fontFamily: fontBold } : {}) }}>{copy.welcome}</Text>
-              <Text style={{ color: '#FFFFFF', fontSize: 18, fontWeight: '900', marginTop: 2, ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>{fullName}</Text>
-              <Text style={{ color: '#D1FAE5', fontSize: 11, fontFamily: 'monospace', marginTop: 3 }}>
+            <View style={{ flex: 1, alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
+              <Text style={{ color: '#A7F3D0', fontSize: 11, fontWeight: '700', textAlign: isRTL ? 'right' : 'left', ...(fontBold ? { fontFamily: fontBold } : {}) }}>{copy.welcome}</Text>
+              <Text style={{ color: '#FFFFFF', fontSize: 18, fontWeight: '900', marginTop: 2, textAlign: isRTL ? 'right' : 'left', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>{fullName}</Text>
+              <Text style={{ color: '#D1FAE5', fontSize: 11, fontFamily: 'monospace', marginTop: 3, textAlign: isRTL ? 'right' : 'left' }}>
                 NIN: {profile?.nin || '—'} • {profile?.wilaya || 'Sétif'}
               </Text>
             </View>
@@ -351,22 +351,22 @@ export default function HomeScreen() {
               elevation: 2,
             }}
           >
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+              <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', alignItems: 'center', gap: 6 }}>
                 <Lock color="#064E3B" size={16} />
                 <Text style={{ fontSize: 14, fontWeight: '900', color: '#064E3B', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>
                   {copy.otpTitle}
                 </Text>
               </View>
-              <TouchableOpacity onPress={onRefresh} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <TouchableOpacity onPress={onRefresh} style={{ flexDirection: isRTL ? 'row-reverse' : 'row', alignItems: 'center', gap: 4 }}>
                 <RefreshCw color="#059669" size={13} />
-                <Text style={{ fontSize: 11, fontWeight: '800', color: '#059669' }}>{copy.refresh}</Text>
+                <Text style={{ fontSize: 11, fontWeight: '800', color: '#059669', ...(fontBold ? { fontFamily: fontBold } : {}) }}>{copy.refresh}</Text>
               </TouchableOpacity>
             </View>
 
             {pendingConsent ? (
               <View>
-                <Text style={{ fontSize: 12, color: '#334155', marginBottom: 12, ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+                <Text style={{ fontSize: 12, color: '#334155', marginBottom: 12, textAlign: isRTL ? 'right' : 'left', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
                   {copy.otpPendingDesc}
                 </Text>
 
@@ -422,10 +422,10 @@ export default function HomeScreen() {
                   borderColor: '#A7F3D0',
                 }}
               >
-                <Text style={{ fontSize: 13, fontWeight: '800', color: '#065F46', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+                <Text style={{ fontSize: 13, fontWeight: '800', color: '#065F46', textAlign: isRTL ? 'right' : 'left', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
                   {copy.otpGranted}
                 </Text>
-                <Text style={{ fontSize: 11, color: '#047857', marginTop: 4, ...(fontRegular ? { fontFamily: fontRegular } : {}) }}>
+                <Text style={{ fontSize: 11, color: '#047857', marginTop: 4, textAlign: isRTL ? 'right' : 'left', ...(fontRegular ? { fontFamily: fontRegular } : {}) }}>
                   {copy.otpExpires}: {new Date(grantedConsent.expiresAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
                 </Text>
                 <TouchableOpacity
@@ -465,27 +465,27 @@ export default function HomeScreen() {
               borderColor: '#E2E8F0',
             }}
           >
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+              <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', alignItems: 'center', gap: 6 }}>
                 <Calendar color="#059669" size={16} />
                 <Text style={{ fontSize: 14, fontWeight: '900', color: '#0F172A', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>
                   {copy.nextAppt}
                 </Text>
               </View>
               <TouchableOpacity onPress={() => router.push('/(tabs)/appointments')}>
-                <Text style={{ fontSize: 12, fontWeight: '800', color: '#059669' }}>{copy.allAppts}</Text>
+                <Text style={{ fontSize: 12, fontWeight: '800', color: '#059669', ...(fontBold ? { fontFamily: fontBold } : {}) }}>{copy.allAppts}</Text>
               </TouchableOpacity>
             </View>
 
             {nextAppt ? (
-              <View style={{ backgroundColor: '#F8FAFC', padding: 14, borderRadius: 16, borderWidth: 1, borderColor: '#E2E8F0' }}>
-                <Text style={{ fontSize: 14, fontWeight: '800', color: '#0F172A' }}>
+              <View style={{ backgroundColor: '#F8FAFC', padding: 14, borderRadius: 16, borderWidth: 1, borderColor: '#E2E8F0', alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
+                <Text style={{ fontSize: 14, fontWeight: '800', color: '#0F172A', textAlign: isRTL ? 'right' : 'left' }}>
                   Dr. {nextAppt.doctor?.user?.firstName || ''} {nextAppt.doctor?.user?.lastName || ''}
                 </Text>
-                <Text style={{ fontSize: 12, color: '#059669', fontWeight: '700', marginTop: 2 }}>
+                <Text style={{ fontSize: 12, color: '#059669', fontWeight: '700', marginTop: 2, textAlign: isRTL ? 'right' : 'left' }}>
                   {nextAppt.doctor?.specialty || 'طب عام'}
                 </Text>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 6 }}>
+                <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', alignItems: 'center', gap: 5, marginTop: 6 }}>
                   <Clock color="#475569" size={13} />
                   <Text style={{ fontSize: 12, color: '#475569' }}>
                     {new Date(nextAppt.appointmentDate).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} • {nextAppt.status}
@@ -493,14 +493,14 @@ export default function HomeScreen() {
                 </View>
               </View>
             ) : (
-              <Text style={{ fontSize: 12, color: '#64748B' }}>
+              <Text style={{ fontSize: 12, color: '#64748B', textAlign: isRTL ? 'right' : 'left', ...(fontRegular ? { fontFamily: fontRegular } : {}) }}>
                 {copy.noAppt}
               </Text>
             )}
           </View>
 
           {/* Quick Actions Grid */}
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+          <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', flexWrap: 'wrap', gap: 12 }}>
             {[
               { title: copy.tRecord, sub: copy.tRecordSub, Icon: FolderOpen, color: '#059669', route: '/(tabs)/medical-record' },
               { title: copy.tRx, sub: copy.tRxSub, Icon: Pill, color: '#2563EB', route: '/(tabs)/medications' },
@@ -517,6 +517,7 @@ export default function HomeScreen() {
                   borderRadius: 20,
                   borderWidth: 1,
                   borderColor: '#E2E8F0',
+                  alignItems: isRTL ? 'flex-end' : 'flex-start',
                 }}
               >
                 <View
@@ -532,8 +533,8 @@ export default function HomeScreen() {
                 >
                   <tile.Icon color={tile.color} size={20} />
                 </View>
-                <Text style={{ fontSize: 13, fontWeight: '800', color: '#0F172A', ...(fontBold ? { fontFamily: fontBold } : {}) }}>{tile.title}</Text>
-                <Text style={{ fontSize: 11, color: '#64748B', marginTop: 2, ...(fontRegular ? { fontFamily: fontRegular } : {}) }}>{tile.sub}</Text>
+                <Text style={{ fontSize: 13, fontWeight: '800', color: '#0F172A', textAlign: isRTL ? 'right' : 'left', ...(fontBold ? { fontFamily: fontBold } : {}) }}>{tile.title}</Text>
+                <Text style={{ fontSize: 11, color: '#64748B', marginTop: 2, textAlign: isRTL ? 'right' : 'left', ...(fontRegular ? { fontFamily: fontRegular } : {}) }}>{tile.sub}</Text>
               </TouchableOpacity>
             ))}
           </View>

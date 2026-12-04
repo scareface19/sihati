@@ -91,7 +91,7 @@ const DOC_TYPES = [
 
 export default function MedicalRecordScreen() {
   const router = useRouter();
-  const { lang, dir, fontRegular, fontBold, fontBlack } = useMobileLanguage();
+  const { lang, isRTL, fontRegular, fontBold, fontBlack } = useMobileLanguage();
   const copy = RECORD_COPY[lang];
   const session = getCurrentSession();
 
@@ -179,52 +179,52 @@ export default function MedicalRecordScreen() {
     records.filter((r) => (r.specialty || '').toLowerCase().includes(keyword.toLowerCase())).length;
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#F8FAFC', direction: dir }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#F8FAFC' }}>
       <ScrollView
         className="px-4 py-3"
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
         {/* Titre */}
-        <View className="mb-4">
-          <Text style={fontBlack ? { fontFamily: fontBlack } : undefined} className="text-xl font-black text-slate-900">
+        <View style={{ marginBottom: 16, alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
+          <Text style={{ textAlign: isRTL ? 'right' : 'left', ...(fontBlack ? { fontFamily: fontBlack } : {}) }} className="text-xl font-black text-slate-900">
             {copy.title}
           </Text>
-          <Text style={fontRegular ? { fontFamily: fontRegular } : undefined} className="text-xs text-slate-400">
+          <Text style={{ textAlign: isRTL ? 'right' : 'left', ...(fontRegular ? { fontFamily: fontRegular } : {}) }} className="text-xs text-slate-400">
             {copy.subtitle}
           </Text>
         </View>
 
         {/* Fiche d'Urgence Rapide */}
         <View className="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3.5 mb-5 space-y-2">
-          <View className="flex-row items-center gap-1.5 mb-1">
+          <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
             <Text className="text-rose-600 font-bold text-sm">+</Text>
             <Text style={fontBlack ? { fontFamily: fontBlack } : undefined} className="text-xs font-black text-rose-600">
               {copy.emergencyCard}
             </Text>
           </View>
 
-          <View className="flex-row justify-between pt-1 border-t border-emerald-100">
-            <View className="flex-1">
+          <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', justifyContent: 'space-between', paddingTop: 4, borderTopWidth: 1, borderTopColor: '#D1FAE5' }}>
+            <View style={{ flex: 1, alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
               <Text style={fontRegular ? { fontFamily: fontRegular } : undefined} className="text-[10px] text-slate-400">{copy.blood}</Text>
               <Text className="text-xs font-black text-slate-900">{profile?.bloodGroup || 'O+'}</Text>
             </View>
-            <View className="flex-1">
+            <View style={{ flex: 1, alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
               <Text style={fontRegular ? { fontFamily: fontRegular } : undefined} className="text-[10px] text-slate-400">{copy.allergies}</Text>
               <Text className="text-xs font-bold text-rose-700">{profile?.allergies || 'Pénicilline'}</Text>
             </View>
           </View>
 
-          <View className="pt-1 border-t border-emerald-100">
+          <View style={{ paddingTop: 4, borderTopWidth: 1, borderTopColor: '#D1FAE5', alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
             <Text style={fontRegular ? { fontFamily: fontRegular } : undefined} className="text-[10px] text-slate-400">{copy.chronic}</Text>
-            <Text className="text-[11px] font-semibold text-slate-800">
+            <Text style={{ textAlign: isRTL ? 'right' : 'left' }} className="text-[11px] font-semibold text-slate-800">
               {profile?.chronicDiseases || 'Hypertension Artérielle, Diabète Type 2'}
             </Text>
           </View>
         </View>
 
         {/* Sélecteur Simple : Historique Clinique vs 15 Spécialités */}
-        <View className="flex-row bg-slate-200/70 p-1 rounded-2xl mb-4">
+        <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row' }} className="bg-slate-200/70 p-1 rounded-2xl mb-4">
           <TouchableOpacity
             onPress={() => setViewMode('HISTORY')}
             className={`flex-1 py-2.5 rounded-xl items-center ${viewMode === 'HISTORY' ? 'bg-white shadow-xs' : ''}`}

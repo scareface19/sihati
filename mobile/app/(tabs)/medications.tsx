@@ -74,7 +74,7 @@ const MED_COPY: Record<
 };
 
 export default function MedicationsScreen() {
-  const { lang, dir, fontRegular, fontBold, fontBlack } = useMobileLanguage();
+  const { lang, isRTL, fontRegular, fontBold, fontBlack } = useMobileLanguage();
   const copy = MED_COPY[lang];
 
   const [activeTab, setActiveTab] = useState<'prescribed' | 'selfMed'>('prescribed');
@@ -141,16 +141,16 @@ export default function MedicationsScreen() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#F8FAFC', direction: dir }}>
-      <View className="px-4 py-3 bg-white border-b border-slate-200">
-        <Text style={fontBlack ? { fontFamily: fontBlack } : undefined} className="text-xl font-black text-slate-900">
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#F8FAFC' }}>
+      <View className="px-4 py-3 bg-white border-b border-slate-200" style={{ alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
+        <Text style={{ textAlign: isRTL ? 'right' : 'left', width: '100%', ...(fontBlack ? { fontFamily: fontBlack } : {}) }} className="text-xl font-black text-slate-900">
           {copy.title}
         </Text>
-        <Text style={fontRegular ? { fontFamily: fontRegular } : undefined} className="text-xs text-slate-400">
+        <Text style={{ textAlign: isRTL ? 'right' : 'left', width: '100%', ...(fontRegular ? { fontFamily: fontRegular } : {}) }} className="text-xs text-slate-400">
           {copy.subtitle}
         </Text>
 
-        <View className="flex-row mt-3 bg-slate-100 p-1 rounded-xl">
+        <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', width: '100%' }} className="mt-3 bg-slate-100 p-1 rounded-xl">
           <TouchableOpacity
             onPress={() => setActiveTab('prescribed')}
             className={`flex-1 py-2 rounded-lg items-center ${activeTab === 'prescribed' ? 'bg-white shadow-sm' : ''}`}
@@ -235,8 +235,8 @@ export default function MedicationsScreen() {
 
       <Modal visible={modalVisible} animationType="slide" transparent onRequestClose={() => setModalVisible(false)}>
         <View className="flex-1 justify-end bg-black/60">
-          <View className="bg-white rounded-t-3xl p-5" style={{ direction: dir }}>
-            <Text style={fontBlack ? { fontFamily: fontBlack } : undefined} className="text-sm font-black text-slate-900 mb-3">
+          <View className="bg-white rounded-t-3xl p-5">
+            <Text style={{ textAlign: isRTL ? 'right' : 'left', ...(fontBlack ? { fontFamily: fontBlack } : {}) }} className="text-sm font-black text-slate-900 mb-3">
               {copy.modalTitle}
             </Text>
             <TextInput
