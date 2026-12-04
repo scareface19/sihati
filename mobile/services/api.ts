@@ -69,26 +69,36 @@ export async function apiRequest<T = any>(config: AxiosRequestConfig): Promise<T
 }
 
 export async function uploadDocumentFile(path: string, formData: FormData): Promise<any> {
-  const headers: Record<string, string> = {};
-  if (authToken) headers['Authorization'] = `Bearer ${authToken}`;
-
-  const tryUpload = async (base: string) => {
-    const res = await fetch(`${base}${path}`, {
-      method: 'POST',
-      headers,
-      body: formData,
+  const tryUpload = (base: string) =>
+    new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', `${base}${path}`);
+      xhr.timeout = 25000;
+      if (authToken) {
+        xhr.setRequestHeader('Authorization', `Bearer ${authToken}`);
+      }
+      xhr.onload = () => {
+        const text = xhr.responseText || '';
+        if (xhr.status >= 200 && xhr.status < 300) {
+          try {
+            resolve(text ? JSON.parse(text) : {});
+          } catch {
+            resolve({ ok: true });
+          }
+        } else {
+          reject(new Error(text || `Upload failed (${xhr.status})`));
+        }
+      };
+      xhr.onerror = () => reject(new Error('Network error during file upload'));
+      xhr.ontimeout = () => reject(new Error('Upload timeout'));
+      xhr.send(formData);
     });
-    if (!res.ok) {
-      const text = await res.text().catch(() => '');
-      throw new Error(text || `Upload failed (${res.status})`);
-    }
-    return res.json();
-  };
 
   try {
     return await tryUpload(API_URL);
   } catch (err: any) {
-    if (String(err?.message || '').includes('400') || String(err?.message || '').includes('401')) {
+    const msg = String(err?.message || '');
+    if (msg.includes('400') || msg.includes('401') || msg.includes('413')) {
       throw err;
     }
     return tryUpload(LOCAL_API_URL);
