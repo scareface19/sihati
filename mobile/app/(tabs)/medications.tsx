@@ -190,7 +190,7 @@ export default function MedicationsScreen() {
           ) : (
             prescriptions.map((rx: any, idx: number) => (
               <View key={`rx-${rx.id ?? idx}`} className="bg-white rounded-2xl p-4 border border-slate-200 mb-3">
-                <View className="flex-row justify-between items-center mb-2">
+                <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row' }} className="justify-between items-center mb-2">
                   <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-xs font-bold text-emerald-700">
                     {copy.rxBy}: Dr. {rx.doctor?.user?.firstName || ''} {rx.doctor?.user?.lastName || ''}
                   </Text>
@@ -198,13 +198,18 @@ export default function MedicationsScreen() {
                     {rx.createdAt ? new Date(rx.createdAt).toLocaleDateString('fr-FR') : ''}
                   </Text>
                 </View>
+                {rx.qrCodeHash ? (
+                  <Text style={{ textAlign: isRTL ? 'right' : 'left' }} className="text-[10px] font-mono text-emerald-600 mb-1.5">
+                    {rx.qrCodeHash}
+                  </Text>
+                ) : null}
                 {(rx.items || []).map((item: any, j: number) => (
-                  <View key={`item-${j}`} className="py-1.5 border-t border-slate-100">
-                    <Text className="text-xs font-black text-slate-900">
-                      💊 {item.medicationName || item.name}
+                  <View key={`item-${j}`} style={{ alignItems: isRTL ? 'flex-end' : 'flex-start' }} className="py-1.5 border-t border-slate-100">
+                    <Text style={{ textAlign: isRTL ? 'right' : 'left', ...(fontBlack ? { fontFamily: fontBlack } : {}) }} className="text-xs font-black text-slate-900">
+                      💊 {item.medication?.brandName || item.customMedicationName || item.medicationName || item.name}
                     </Text>
-                    <Text className="text-[11px] text-slate-500">
-                      {item.dosage} • {item.frequency} • {item.duration}
+                    <Text style={{ textAlign: isRTL ? 'right' : 'left', ...(fontRegular ? { fontFamily: fontRegular } : {}) }} className="text-[11px] text-slate-500 mt-0.5">
+                      {[item.dosageInstructions || item.dosage, item.frequency, item.duration].filter(Boolean).join(' • ')}
                     </Text>
                   </View>
                 ))}

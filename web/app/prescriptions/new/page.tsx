@@ -15,6 +15,10 @@ import {
   QrCode,
   FileText,
   Stethoscope,
+  Plus,
+  CheckCircle2,
+  Loader2,
+  User,
 } from 'lucide-react';
 
 interface PrescItem {
@@ -39,19 +43,49 @@ export default function AdvancedPrescriptionPage() {
 }
 
 function PrescriptionContent() {
-  const { t, dir } = useLanguage();
+  const { t, dir, language } = useLanguage();
   const searchParams = useSearchParams();
-  const [patientId] = useState(searchParams.get('patientId') || '1');
+  const [patientId, setPatientId] = useState<number>(Number(searchParams.get('patientId')) || 1);
+  const [patientsList, setPatientsList] = useState<any[]>([]);
+  const [sentPrescriptions, setSentPrescriptions] = useState<any[]>([]);
+  const [sending, setSending] = useState(false);
+  const [sendSuccess, setSendSuccess] = useState<string | null>(null);
 
-  // Données du patient en cours
+  useEffect(() => {
+    api
+      .get('/patients')
+      .then((res) => {
+        if (Array.isArray(res.data) && res.data.length > 0) {
+          setPatientsList(res.data);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const fetchPatientPrescriptions = async (pid: number) => {
+    try {
+      const res = await api.get(`/prescriptions/patient/${pid}`);
+      setSentPrescriptions(Array.isArray(res.data) ? res.data : []);
+    } catch {
+      setSentPrescriptions([]);
+    }
+  };
+
+  useEffect(() => {
+    fetchPatientPrescriptions(patientId);
+  }, [patientId]);
+
+  const selectedPatient = patientsList.find((p) => p.id === patientId);
   const patient = {
-    name: 'محمد أمين بن علي (BENALI Mohamed Amine)',
+    name: selectedPatient?.user
+      ? `${selectedPatient.user.firstName || ''} ${selectedPatient.user.lastName || ''}`.trim()
+      : 'محمد أمين بن علي (BENALI Mohamed Amine)',
     age: 28,
-    gender: 'M',
-    bloodGroup: 'O+',
-    wilaya: 'Sétif (سطيف)',
-    allergies: ['Pénicilline (بنسلين)', 'Arachides (مكسرات)'],
-    chronicDiseases: ['Hypertension Artérielle (ضغط الدم)'],
+    gender: selectedPatient?.gender || 'M',
+    bloodGroup: selectedPatient?.bloodGroup || 'O+',
+    wilaya: selectedPatient?.wilaya || 'Sétif (سطيف)',
+    allergies: selectedPatient?.allergies ? [selectedPatient.allergies] : ['Pénicilline (بنسلين)'],
+    chronicDiseases: selectedPatient?.chronicDiseases ? [selectedPatient.chronicDiseases] : ['Hypertension Artérielle (ضغط الدم)'],
   };
 
   // État de recherche
@@ -85,8 +119,8 @@ function PrescriptionContent() {
 
   // Alertes de sécurité clinique temps réel
   const [safetyAlerts, setSafetyAlerts] = useState<any[]>([]);
-  const [qrCodeHash] = useState('ORD-2026-ALG-SETIF-' + Math.floor(100000 + Math.random() * 900000));
-  const [prescriptionDate] = useState('29 Septembre 2026');
+  const [qrCodeHash, setQrCodeHash] = useState('ORD-2026-ALG-SETIF-' + Math.floor(100000 + Math.random() * 900000));
+  const [prescriptionDate] = useState(new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' }));
 
   // Recherche dans l'API NestJS des 560 médicaments
   useEffect(() => {
@@ -177,6 +211,50 @@ function PrescriptionContent() {
     window.print();
   };
 
+  const handleSendToMobile = async () => {
+    if (items.length === 0) {
+      alert(language === 'ar' ? 'يرجى إضافة دواء واحد على الأقل.' : 'Veuillez ajouter au moins un médicament.');
+      return;
+    }
+    setSending(true);
+    setSendSuccess(null);
+    try {
+      const payload = {
+        patientId: Number(patientId),
+        items: items.map((it) => ({
+          medicationId: it.medicationId || undefined,
+          customMedicationName: `${it.brandName}${it.dosage ? ` ${it.dosage}` : ''}`.trim(),
+          dosageInstructions: it.instructions || '1 prise par jour',
+          duration: it.duration || '15 jours',
+        })),
+      };
+      const res = await api.post('/prescriptions', payload);
+      const created = res.data;
+      if (created?.qrCodeHash) {
+        setQrCodeHash(created.qrCodeHash);
+      }
+      setSentPrescriptions((prev) => [created, ...prev]);
+      setSendSuccess(
+        language === 'ar'
+          ? `تم إرسال الوصفة (${created?.qrCodeHash || ''}) بنجاح إلى تطبيق هاتف المريض.`
+          : `Ordonnance (${created?.qrCodeHash || ''}) envoyée avec succès sur l'application mobile du patient.`
+      );
+    } catch (err: any) {
+      alert(
+        err?.response?.data?.message ||
+          (language === 'ar' ? 'تعذر إرسال الوصفة.' : "Impossible d'envoyer l'ordonnance.")
+      );
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const handleNewPrescription = () => {
+    setItems([]);
+    setSendSuccess(null);
+    setQrCodeHash('ORD-2026-ALG-SETIF-' + Math.floor(100000 + Math.random() * 900000));
+  };
+
   return (
     <div className="max-w-[1550px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8" dir={dir}>
       {/* Top Header */}
@@ -195,48 +273,119 @@ function PrescriptionContent() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3 no-print">
+        <div className="flex flex-wrap items-center gap-3 no-print">
           <button
+            type="button"
+            onClick={handleNewPrescription}
+            className="px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-bold rounded-xl text-xs flex items-center gap-2 transition cursor-pointer"
+          >
+            <Plus className="w-4 h-4 text-emerald-600" />
+            <span>{language === 'ar' ? 'وصفة جديدة' : 'Nouvelle ordonnance'}</span>
+          </button>
+          <button
+            type="button"
             onClick={handlePrint}
-            className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs flex items-center gap-2 shadow-sm transition"
+            className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs flex items-center gap-2 shadow-sm transition cursor-pointer"
           >
             <Printer className="w-4 h-4" />
             <span>{t.prescription.btnPrint}</span>
           </button>
           <button
-            onClick={() => alert('Ordonnance chiffrée et synchronisée avec le smartphone du patient Mohamed Amine !')}
-            className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-bold rounded-xl text-xs flex items-center gap-2 transition"
+            type="button"
+            onClick={handleSendToMobile}
+            disabled={sending}
+            className="px-4 py-2.5 bg-sky-600 hover:bg-sky-700 disabled:opacity-60 text-white font-bold rounded-xl text-xs flex items-center gap-2 shadow-sm transition cursor-pointer"
           >
-            <Send className="w-4 h-4 text-slate-600" />
+            {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
             <span>{t.prescription.btnSend}</span>
           </button>
         </div>
       </div>
 
+      {sendSuccess && (
+        <div className="no-print p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>{sendSuccess}</span>
+          </div>
+          <button
+            type="button"
+            onClick={handleNewPrescription}
+            className="px-3 py-1.5 bg-emerald-600 text-white rounded-xl text-[11px] font-bold hover:bg-emerald-700 transition cursor-pointer"
+          >
+            {language === 'ar' ? '+ تحرير وصفة أخرى لنفس المريض' : '+ Rédiger une autre ordonnance'}
+          </button>
+        </div>
+      )}
+
       {/* Main Split-Screen Layout */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
         {/* ================= GAUCHE : OUTILS DE PRESCRIPTION & SÉCURITÉ (XL: 6) ================= */}
         <div className="xl:col-span-6 space-y-6 no-print">
-          {/* Patient Context Ribbon */}
-          <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-800 font-extrabold text-lg flex items-center justify-center border border-emerald-200">
-                {patient.bloodGroup}
+          {/* Patient Context Ribbon + Selector */}
+          <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-800 font-extrabold text-lg flex items-center justify-center border border-emerald-200">
+                  {patient.bloodGroup}
+                </div>
+                <div>
+                  <h3 className="font-bold text-slate-900 text-base">{patient.name}</h3>
+                  <p className="text-xs text-slate-500">
+                    Wilaya de {patient.wilaya} • Dossier #{patientId}
+                  </p>
+                </div>
               </div>
-              <div>
-                <h3 className="font-bold text-slate-900 text-base">{patient.name}</h3>
-                <p className="text-xs text-slate-500">
-                  {patient.age} ans • Wilaya de {patient.wilaya} • Dossier N° 2024-784512
-                </p>
+
+              <div className="text-right">
+                <span className="text-[10px] font-bold text-red-800 bg-red-100 px-3 py-1 rounded-full border border-red-200 flex items-center gap-1">
+                  <AlertTriangle className="w-3 h-3 text-red-600" />
+                  <span>{t.prescription.allergyAlert}</span>
+                </span>
               </div>
             </div>
 
-            <div className="text-right">
-              <span className="text-[10px] font-bold text-red-800 bg-red-100 px-3 py-1 rounded-full border border-red-200 flex items-center gap-1">
-                <AlertTriangle className="w-3 h-3 text-red-600" />
-                <span>{t.prescription.allergyAlert}</span>
-              </span>
-            </div>
+            {patientsList.length > 0 && (
+              <div className="pt-3 border-t border-slate-100 flex items-center gap-2">
+                <User className="w-4 h-4 text-emerald-600 shrink-0" />
+                <select
+                  value={patientId}
+                  onChange={(e) => setPatientId(Number(e.target.value))}
+                  className="flex-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800"
+                >
+                  {patientsList.map((p: any) => (
+                    <option key={p.id} value={p.id}>
+                      #{p.id} — {p.user ? `${p.user.firstName} ${p.user.lastName}` : `Patient #${p.id}`} ({p.bloodGroup || 'O+'})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            {sentPrescriptions.length > 0 && (
+              <div className="pt-3 border-t border-slate-100">
+                <p className="text-[11px] font-bold text-slate-600 mb-2">
+                  {language === 'ar'
+                    ? `الوصفات المرسلة لهذا المريض (${sentPrescriptions.length})`
+                    : `Ordonnances envoyées à ce patient (${sentPrescriptions.length})`}
+                </p>
+                <div className="space-y-1.5 max-h-32 overflow-y-auto">
+                  {sentPrescriptions.map((rx: any) => (
+                    <div
+                      key={rx.id}
+                      className="flex items-center justify-between text-[11px] bg-emerald-50/70 border border-emerald-100 px-3 py-1.5 rounded-xl"
+                    >
+                      <span className="font-bold text-emerald-900">
+                        {rx.qrCodeHash} • {(rx.items || []).length} {language === 'ar' ? 'دواء' : 'méd.'}
+                      </span>
+                      <span className="text-slate-500">
+                        {rx.createdAt ? new Date(rx.createdAt).toLocaleDateString('fr-FR') : ''}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Moteur d'Alertes Cliniques Temps Réel */}

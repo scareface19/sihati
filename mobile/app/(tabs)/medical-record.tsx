@@ -561,11 +561,11 @@ export default function MedicalRecordScreen() {
                 </View>
                 {(rx.items || []).map((item: any, j: number) => (
                   <View key={`item-${j}`} style={{ paddingVertical: 6, borderTopWidth: 1, borderTopColor: '#F1F5F9', alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
-                    <Text style={{ fontSize: 13, fontWeight: '800', color: '#0F172A' }}>
-                      {item.medicationName || item.medication?.brandName || item.name}
+                    <Text style={{ fontSize: 13, fontWeight: '800', color: '#0F172A', textAlign: isRTL ? 'right' : 'left', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+                      {item.medication?.brandName || item.customMedicationName || item.medicationName || item.name}
                     </Text>
-                    <Text style={{ fontSize: 11, color: '#64748B', marginTop: 2 }}>
-                      {item.dosage} • {item.frequency} • {item.duration}
+                    <Text style={{ fontSize: 11, color: '#64748B', marginTop: 2, textAlign: isRTL ? 'right' : 'left', ...(fontRegular ? { fontFamily: fontRegular } : {}) }}>
+                      {[item.dosageInstructions || item.dosage, item.frequency, item.duration].filter(Boolean).join(' • ')}
                     </Text>
                   </View>
                 ))}

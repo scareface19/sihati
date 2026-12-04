@@ -73,6 +73,14 @@ export class PrescriptionsController {
     return this.prescService.getPatientPrescriptions(patient.id);
   }
 
+  @ApiOperation({ summary: 'Ordonnances d’un patient (Médecin)' })
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @Get('patient/:patientId')
+  getByPatient(@Param('patientId', ParseIntPipe) patientId: number) {
+    return this.prescService.getPatientPrescriptions(patientId);
+  }
+
   @ApiOperation({ summary: 'Détails d’une ordonnance' })
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
