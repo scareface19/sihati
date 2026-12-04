@@ -1,6 +1,6 @@
 import { Tabs } from 'expo-router';
-import { Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Home, FileText, Pill, Stethoscope, User } from 'lucide-react-native';
 import { useMobileLanguage } from '../../services/i18n';
 
 export default function TabLayout() {
@@ -42,9 +42,7 @@ export default function TabLayout() {
         name="index"
         options={{
           title: titles.home,
-          tabBarIcon: ({ focused }) => (
-            <Text style={{ fontSize: 20 }}>{focused ? '🏠' : '🏡'}</Text>
-          ),
+          tabBarIcon: ({ color, size }) => <Home color={color} size={size || 20} />,
         }}
       />
 
@@ -53,9 +51,7 @@ export default function TabLayout() {
         name="medical-record"
         options={{
           title: titles.record,
-          tabBarIcon: ({ focused }) => (
-            <Text style={{ fontSize: 20 }}>{focused ? '📂' : '📁'}</Text>
-          ),
+          tabBarIcon: ({ color, size }) => <FileText color={color} size={size || 20} />,
         }}
       />
 
@@ -64,9 +60,7 @@ export default function TabLayout() {
         name="pharmacies"
         options={{
           title: titles.pharm,
-          tabBarIcon: ({ focused }) => (
-            <Text style={{ fontSize: 20 }}>{focused ? '🏥' : '💊'}</Text>
-          ),
+          tabBarIcon: ({ color, size }) => <Pill color={color} size={size || 20} />,
         }}
       />
 
@@ -75,9 +69,7 @@ export default function TabLayout() {
         name="appointments"
         options={{
           title: titles.appts,
-          tabBarIcon: ({ focused }) => (
-            <Text style={{ fontSize: 20 }}>{focused ? '🔍' : '🔎'}</Text>
-          ),
+          tabBarIcon: ({ color, size }) => <Stethoscope color={color} size={size || 20} />,
         }}
       />
 
@@ -86,9 +78,7 @@ export default function TabLayout() {
         name="more"
         options={{
           title: titles.profile,
-          tabBarIcon: ({ focused }) => (
-            <Text style={{ fontSize: 20 }}>{focused ? '👤' : '👥'}</Text>
-          ),
+          tabBarIcon: ({ color, size }) => <User color={color} size={size || 20} />,
         }}
       />
 

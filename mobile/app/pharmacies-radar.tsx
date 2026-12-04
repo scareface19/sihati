@@ -12,6 +12,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import axios from 'axios';
+import { Search, Moon, MapPin, Clock, Phone, ShoppingBag, X } from 'lucide-react-native';
 import { useMobileLanguage, type MobileLang } from '../services/i18n';
 
 const PHARM_COPY: Record<
@@ -257,13 +258,13 @@ export default function PharmaciesRadarScreen() {
             onPress={() => router.back()}
             className="w-9 h-9 rounded-xl bg-slate-100 items-center justify-center"
           >
-            <Text className="text-slate-700 font-bold">✕</Text>
+            <X color="#334155" size={18} />
           </TouchableOpacity>
         </View>
 
         {/* Search Input */}
-        <View className="mt-3 flex-row items-center bg-slate-100 px-3.5 py-2.5 rounded-2xl border border-slate-200">
-          <Text className="text-base mr-2">🔍</Text>
+        <View className="mt-3 flex-row items-center bg-slate-100 px-3.5 py-2.5 rounded-2xl border border-slate-200 gap-2">
+          <Search color="#64748B" size={16} />
           <TextInput
             placeholder={pCopy.searchPlaceholder}
             placeholderTextColor="#94a3b8"
@@ -290,7 +291,7 @@ export default function PharmaciesRadarScreen() {
                 : 'bg-amber-50 border-amber-200'
             }`}
           >
-            <Text className="text-xs">🌙</Text>
+            <Moon color={nightOnly ? '#FFFFFF' : '#78350F'} size={14} />
             <Text
               style={fontBold ? { fontFamily: fontBold } : undefined}
               className={`text-xs font-bold ${
@@ -392,9 +393,15 @@ export default function PharmaciesRadarScreen() {
             </View>
 
             {/* Address & Hours */}
-            <View className="bg-slate-50 p-2.5 rounded-2xl border border-slate-100 mb-3">
-              <Text className="text-xs text-slate-600 mb-1">📍 {pharmacy.address}</Text>
-              <Text className="text-xs text-slate-700 font-semibold">🕒 {pharmacy.openingHours}</Text>
+            <View className="bg-slate-50 p-2.5 rounded-2xl border border-slate-100 mb-3 gap-1">
+              <View className="flex-row items-center gap-1.5">
+                <MapPin color="#64748B" size={13} />
+                <Text className="text-xs text-slate-600 flex-1">{pharmacy.address}</Text>
+              </View>
+              <View className="flex-row items-center gap-1.5">
+                <Clock color="#059669" size={13} />
+                <Text className="text-xs text-slate-700 font-semibold">{pharmacy.openingHours}</Text>
+              </View>
             </View>
 
             {/* Available Meds Chips */}
@@ -417,7 +424,7 @@ export default function PharmaciesRadarScreen() {
                 onPress={() => handleCall(pharmacy.phone)}
                 className="flex-1 py-2.5 bg-slate-100 active:bg-slate-200 rounded-xl flex-row items-center justify-center gap-1.5 border border-slate-200"
               >
-                <Text className="text-sm">📞</Text>
+                <Phone color="#1E293B" size={14} />
                 <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-xs font-bold text-slate-800">
                   {pCopy.callBtn}: {pharmacy.phoneFormatted}
                 </Text>
@@ -427,7 +434,7 @@ export default function PharmaciesRadarScreen() {
                 onPress={() => handleOpenReserve(pharmacy)}
                 className="flex-1 py-2.5 bg-emerald-600 active:bg-emerald-700 rounded-xl flex-row items-center justify-center gap-1.5 shadow-sm"
               >
-                <Text className="text-sm">🛍️</Text>
+                <ShoppingBag color="#FFFFFF" size={14} />
                 <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-xs font-bold text-white">
                   {pCopy.reserveBtn}
                 </Text>

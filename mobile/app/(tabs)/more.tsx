@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { CreditCard, AlertTriangle, LogOut, Edit3 } from 'lucide-react-native';
 import { apiRequest, getAuthToken, getCurrentSession, setAuthToken, setCurrentSession } from '../../services/api';
 import { useMobileLanguage, type MobileLang } from '../../services/i18n';
 
@@ -50,7 +51,7 @@ const PROFILE_COPY: Record<
   ar: {
     title: 'ملفي الصحي',
     subtitle: 'الهوية الوطنية، بطاقة الشفاء والإعدادات',
-    editBtn: '✏️ تعديل',
+    editBtn: 'تعديل',
     citizenSub: 'الملف الطبي الوطني للمواطن',
     activeAccount: '🟢 حساب مفعّل ومصادق عليه',
     pendingAccount: '🟡 في انتظار مصادقة الإدارة',
@@ -80,7 +81,7 @@ const PROFILE_COPY: Record<
   fr: {
     title: 'Mon Profil Santé',
     subtitle: 'Identité, Carte Chifa et paramètres',
-    editBtn: '✏️ Modifier',
+    editBtn: 'Modifier',
     citizenSub: 'Dossier Médical Citoyen National',
     activeAccount: '🟢 Compte Validé & Actif',
     pendingAccount: '🟡 En attente de validation Admin',
@@ -110,7 +111,7 @@ const PROFILE_COPY: Record<
   en: {
     title: 'My Health Profile',
     subtitle: 'National ID, Chifa Card & settings',
-    editBtn: '✏️ Edit',
+    editBtn: 'Edit',
     citizenSub: 'National Citizen Medical Record',
     activeAccount: '🟢 Validated & Active Account',
     pendingAccount: '🟡 Pending Admin Approval',
@@ -226,8 +227,9 @@ export default function ProfileScreen() {
               setWilaya(profile?.wilaya || 'Sétif');
               setShowEdit(true);
             }}
-            className="bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200"
+            className="bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200 flex-row items-center gap-1.5"
           >
+            <Edit3 color="#047857" size={13} />
             <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-xs font-bold text-emerald-700">
               {copy.editBtn}
             </Text>
@@ -308,17 +310,17 @@ export default function ProfileScreen() {
         <View className="flex-row gap-3 mb-4">
           <TouchableOpacity
             onPress={() => router.push('/chifa-card')}
-            className="flex-1 bg-emerald-800 p-4 rounded-2xl items-center"
+            className="flex-1 bg-emerald-800 p-4 rounded-2xl items-center gap-1.5"
           >
-            <Text className="text-xl mb-1">💳</Text>
+            <CreditCard color="#FFFFFF" size={22} />
             <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-white text-xs font-bold">{copy.chifaBtn}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
             onPress={() => router.push('/emergency-sos')}
-            className="flex-1 bg-rose-600 p-4 rounded-2xl items-center"
+            className="flex-1 bg-rose-600 p-4 rounded-2xl items-center gap-1.5"
           >
-            <Text className="text-xl mb-1">🚨</Text>
+            <AlertTriangle color="#FFFFFF" size={22} />
             <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-white text-xs font-bold">{copy.sosBtn}</Text>
           </TouchableOpacity>
         </View>
@@ -338,8 +340,9 @@ export default function ProfileScreen() {
               },
             ])
           }
-          className="w-full py-3.5 bg-rose-50 rounded-2xl items-center mb-6"
+          className="w-full py-3.5 bg-rose-50 rounded-2xl items-center justify-center flex-row gap-2 mb-6"
         >
+          <LogOut color="#BE123C" size={16} />
           <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-rose-700 font-bold text-xs">
             {copy.logoutBtn}
           </Text>

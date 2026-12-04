@@ -11,6 +11,18 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import {
+  Lock,
+  RefreshCw,
+  CheckCircle2,
+  Calendar,
+  FolderOpen,
+  Pill,
+  CreditCard,
+  User,
+  AlertTriangle,
+  Clock,
+} from 'lucide-react-native';
 import { apiRequest, getAuthToken, getCurrentSession, setCurrentSession } from '../../services/api';
 import { useMobileLanguage, type MobileLang } from '../../services/i18n';
 
@@ -44,18 +56,18 @@ const HOME_COPY: Record<
 > = {
   ar: {
     subtitle: 'الملف الطبي الرقمي • قانون 18-07',
-    sos: '🆘 طوارئ 14',
+    sos: 'طوارئ 14',
     welcome: 'مرحباً بك',
     blood: 'الفصيلة',
-    otpTitle: '🔐 رمز الموافقة للطبيب (OTP)',
-    refresh: 'تحديث ↻',
+    otpTitle: 'رمز الموافقة للطبيب (OTP)',
+    refresh: 'تحديث',
     otpPendingDesc: 'طلب الطبيب الاطلاع على ملفك الطبي لمدة ساعتين. أعطه هذا الرمز أو أكّد مباشرة:',
-    otpApproveBtn: '✓ تأكيد ومنح الإذن (ساعتان)',
-    otpGranted: '✓ الوصول مفعّل حالياً للطبيب (صالح لمدة ساعتين)',
+    otpApproveBtn: 'تأكيد ومنح الإذن (ساعتان)',
+    otpGranted: 'الوصول مفعّل حالياً للطبيب (صالح لمدة ساعتين)',
     otpExpires: 'ينتهي في',
     otpRevokeBtn: 'إلغاء صلاحية الوصول',
     otpEmpty: 'ملفك الطبي محمي بالكامل. عندما يطلب الطبيب فتح ملفك، سيظهر رمز OTP هنا فوراً.',
-    nextAppt: '📅 موعدك الطبي القادم',
+    nextAppt: 'موعدك الطبي القادم',
     allAppts: 'كل المواعيد ←',
     noAppt: 'لا توجد مواعيد قادمة حالياً.',
     tRecord: 'ملفي الطبي',
@@ -69,18 +81,18 @@ const HOME_COPY: Record<
   },
   fr: {
     subtitle: 'Dossier Médical Numérique • Loi 18-07',
-    sos: '🆘 Urgence 14',
+    sos: 'Urgence 14',
     welcome: 'Bienvenue',
     blood: 'Groupe',
-    otpTitle: '🔐 Code OTP pour Médecin',
-    refresh: 'Actualiser ↻',
+    otpTitle: 'Code OTP pour Médecin',
+    refresh: 'Actualiser',
     otpPendingDesc: 'Un médecin demande accès à votre dossier (2h). Communiquez ce code ou confirmez :',
-    otpApproveBtn: "✓ Confirmer l'accès (2h)",
-    otpGranted: '✓ Accès médecin actif (valide 2 heures)',
+    otpApproveBtn: "Confirmer l'accès (2h)",
+    otpGranted: 'Accès médecin actif (valide 2 heures)',
     otpExpires: 'Expire à',
     otpRevokeBtn: "Révoquer l'accès",
     otpEmpty: "Votre dossier est protégé. Lorsqu'un médecin demande l'accès, le code OTP s'affichera ici.",
-    nextAppt: '📅 Prochain rendez-vous',
+    nextAppt: 'Prochain rendez-vous',
     allAppts: 'Tous les RDV →',
     noAppt: 'Aucun rendez-vous à venir.',
     tRecord: 'Dossier Médical',
@@ -94,18 +106,18 @@ const HOME_COPY: Record<
   },
   en: {
     subtitle: 'Digital Medical Record • Law 18-07',
-    sos: '🆘 SOS 14',
+    sos: 'SOS 14',
     welcome: 'Welcome',
     blood: 'Blood',
-    otpTitle: '🔐 Doctor OTP Consent',
-    refresh: 'Refresh ↻',
+    otpTitle: 'Doctor OTP Consent',
+    refresh: 'Refresh',
     otpPendingDesc: 'A doctor requested 2h access to your record. Share this code or approve directly:',
-    otpApproveBtn: '✓ Approve 2h Access',
-    otpGranted: '✓ Doctor access active (valid 2 hours)',
+    otpApproveBtn: 'Approve 2h Access',
+    otpGranted: 'Doctor access active (valid 2 hours)',
     otpExpires: 'Expires at',
     otpRevokeBtn: 'Revoke Access',
     otpEmpty: 'Your record is protected. When a doctor requests access, the OTP code will appear here.',
-    nextAppt: '📅 Next Appointment',
+    nextAppt: 'Next Appointment',
     allAppts: 'All Appts →',
     noAppt: 'No upcoming appointments.',
     tRecord: 'Medical Record',
@@ -264,8 +276,12 @@ export default function HomeScreen() {
                   paddingHorizontal: 10,
                   paddingVertical: 7,
                   borderRadius: 10,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 4,
                 }}
               >
+                <AlertTriangle color="#FFFFFF" size={13} />
                 <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '900' }}>{copy.sos}</Text>
               </TouchableOpacity>
             </View>
@@ -326,10 +342,14 @@ export default function HomeScreen() {
             }}
           >
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-              <Text style={{ fontSize: 14, fontWeight: '900', color: '#064E3B', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>
-                {copy.otpTitle}
-              </Text>
-              <TouchableOpacity onPress={onRefresh}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <Lock color="#064E3B" size={16} />
+                <Text style={{ fontSize: 14, fontWeight: '900', color: '#064E3B', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>
+                  {copy.otpTitle}
+                </Text>
+              </View>
+              <TouchableOpacity onPress={onRefresh} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                <RefreshCw color="#059669" size={13} />
                 <Text style={{ fontSize: 11, fontWeight: '800', color: '#059669' }}>{copy.refresh}</Text>
               </TouchableOpacity>
             </View>
@@ -436,9 +456,12 @@ export default function HomeScreen() {
             }}
           >
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-              <Text style={{ fontSize: 14, fontWeight: '900', color: '#0F172A', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>
-                {copy.nextAppt}
-              </Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <Calendar color="#059669" size={16} />
+                <Text style={{ fontSize: 14, fontWeight: '900', color: '#0F172A', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>
+                  {copy.nextAppt}
+                </Text>
+              </View>
               <TouchableOpacity onPress={() => router.push('/(tabs)/appointments')}>
                 <Text style={{ fontSize: 12, fontWeight: '800', color: '#059669' }}>{copy.allAppts}</Text>
               </TouchableOpacity>
@@ -452,9 +475,12 @@ export default function HomeScreen() {
                 <Text style={{ fontSize: 12, color: '#059669', fontWeight: '700', marginTop: 2 }}>
                   {nextAppt.doctor?.specialty || 'طب عام'}
                 </Text>
-                <Text style={{ fontSize: 12, color: '#475569', marginTop: 6 }}>
-                  🕒 {new Date(nextAppt.appointmentDate).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} • {nextAppt.status}
-                </Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 6 }}>
+                  <Clock color="#475569" size={13} />
+                  <Text style={{ fontSize: 12, color: '#475569' }}>
+                    {new Date(nextAppt.appointmentDate).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} • {nextAppt.status}
+                  </Text>
+                </View>
               </View>
             ) : (
               <Text style={{ fontSize: 12, color: '#64748B' }}>
@@ -466,10 +492,10 @@ export default function HomeScreen() {
           {/* Quick Actions Grid */}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
             {[
-              { title: copy.tRecord, sub: copy.tRecordSub, icon: '📂', route: '/(tabs)/medical-record' },
-              { title: copy.tRx, sub: copy.tRxSub, icon: '💊', route: '/(tabs)/medications' },
-              { title: copy.tCard, sub: copy.tCardSub, icon: '🪪', route: '/chifa-card' },
-              { title: copy.tProfile, sub: copy.tProfileSub, icon: '👤', route: '/(tabs)/more' },
+              { title: copy.tRecord, sub: copy.tRecordSub, Icon: FolderOpen, color: '#059669', route: '/(tabs)/medical-record' },
+              { title: copy.tRx, sub: copy.tRxSub, Icon: Pill, color: '#2563EB', route: '/(tabs)/medications' },
+              { title: copy.tCard, sub: copy.tCardSub, Icon: CreditCard, color: '#0D9488', route: '/chifa-card' },
+              { title: copy.tProfile, sub: copy.tProfileSub, Icon: User, color: '#7C3AED', route: '/(tabs)/more' },
             ].map((tile) => (
               <TouchableOpacity
                 key={tile.route}
@@ -483,7 +509,19 @@ export default function HomeScreen() {
                   borderColor: '#E2E8F0',
                 }}
               >
-                <Text style={{ fontSize: 24, marginBottom: 6 }}>{tile.icon}</Text>
+                <View
+                  style={{
+                    width: 40,
+                    height: 40,
+                    borderRadius: 12,
+                    backgroundColor: '#ECFDF5',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    marginBottom: 8,
+                  }}
+                >
+                  <tile.Icon color={tile.color} size={20} />
+                </View>
                 <Text style={{ fontSize: 13, fontWeight: '800', color: '#0F172A', ...(fontBold ? { fontFamily: fontBold } : {}) }}>{tile.title}</Text>
                 <Text style={{ fontSize: 11, color: '#64748B', marginTop: 2, ...(fontRegular ? { fontFamily: fontRegular } : {}) }}>{tile.sub}</Text>
               </TouchableOpacity>
