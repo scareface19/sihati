@@ -61,10 +61,37 @@ export async function apiRequest<T = any>(config: AxiosRequestConfig): Promise<T
     const localRes = await axios.request<T>({
       ...config,
       baseURL: LOCAL_API_URL,
-      timeout: 8000,
       headers,
+      timeout: 6000,
     });
     return localRes.data;
+  }
+}
+
+export async function uploadDocumentFile(path: string, formData: FormData): Promise<any> {
+  const headers: Record<string, string> = {};
+  if (authToken) headers['Authorization'] = `Bearer ${authToken}`;
+
+  const tryUpload = async (base: string) => {
+    const res = await fetch(`${base}${path}`, {
+      method: 'POST',
+      headers,
+      body: formData,
+    });
+    if (!res.ok) {
+      const text = await res.text().catch(() => '');
+      throw new Error(text || `Upload failed (${res.status})`);
+    }
+    return res.json();
+  };
+
+  try {
+    return await tryUpload(API_URL);
+  } catch (err: any) {
+    if (String(err?.message || '').includes('400') || String(err?.message || '').includes('401')) {
+      throw err;
+    }
+    return tryUpload(LOCAL_API_URL);
   }
 }
 

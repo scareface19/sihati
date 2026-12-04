@@ -9,8 +9,10 @@ import {
   ActivityIndicator,
   RefreshControl,
   Alert,
+  Linking,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import * as DocumentPicker from 'expo-document-picker';
 import {
   FlaskConical,
   ScanLine,
@@ -20,8 +22,10 @@ import {
   CheckCircle2,
   Calendar,
   Upload,
+  Paperclip,
+  ExternalLink,
 } from 'lucide-react-native';
-import { apiRequest, getAuthToken } from '../../services/api';
+import { API_URL, apiRequest, getAuthToken, uploadDocumentFile } from '../../services/api';
 import { useMobileLanguage, type MobileLang } from '../../services/i18n';
 
 const DOC_TYPES = [
@@ -131,6 +135,7 @@ export default function LaboratoryScreen() {
   const [title, setTitle] = useState('');
   const [docType, setDocType] = useState('LAB_RESULT');
   const [notes, setNotes] = useState('');
+  const [pickedFile, setPickedFile] = useState<{ uri: string; name: string; mimeType?: string; size?: number } | null>(null);
   const [saving, setSaving] = useState(false);
 
   const loadDocuments = useCallback(async () => {
@@ -158,6 +163,29 @@ export default function LaboratoryScreen() {
     setRefreshing(false);
   };
 
+  const handlePickFile = async () => {
+    try {
+      const res = await DocumentPicker.getDocumentAsync({
+        type: ['application/pdf', 'image/*'],
+        copyToCacheDirectory: true,
+      });
+      if (!res.canceled && res.assets && res.assets.length > 0) {
+        const asset = res.assets[0];
+        setPickedFile({
+          uri: asset.uri,
+          name: asset.name || 'document.pdf',
+          mimeType: asset.mimeType || 'application/pdf',
+          size: asset.size,
+        });
+        if (!title.trim() && asset.name) {
+          setTitle(asset.name.replace(/\.[^/.]+$/, ''));
+        }
+      }
+    } catch {
+      Alert.alert('Erreur', copy.errMsg);
+    }
+  };
+
   const handleSave = async () => {
     if (!title.trim()) {
       Alert.alert('Info', copy.requiredTitle);
@@ -165,23 +193,37 @@ export default function LaboratoryScreen() {
     }
     setSaving(true);
     try {
-      await apiRequest({
-        method: 'POST',
-        url: '/patients/me/documents',
-        data: {
-          title: title.trim(),
-          documentType: docType,
-          notes: notes.trim() || undefined,
-          uploadedBy: 'PATIENT',
-        },
-      });
+      if (pickedFile) {
+        const formData = new FormData();
+        formData.append('file', {
+          uri: pickedFile.uri,
+          name: pickedFile.name,
+          type: pickedFile.mimeType || 'application/pdf',
+        } as any);
+        formData.append('title', title.trim());
+        formData.append('documentType', docType);
+        if (notes.trim()) formData.append('notes', notes.trim());
+        await uploadDocumentFile('/patients/me/documents/upload', formData);
+      } else {
+        await apiRequest({
+          method: 'POST',
+          url: '/patients/me/documents',
+          data: {
+            title: title.trim(),
+            documentType: docType,
+            notes: notes.trim() || undefined,
+            uploadedBy: 'PATIENT',
+          },
+        });
+      }
       setTitle('');
       setNotes('');
+      setPickedFile(null);
       setShowModal(false);
       await loadDocuments();
       Alert.alert('✓', copy.successMsg);
     } catch (err: any) {
-      Alert.alert('Erreur', err?.response?.data?.message || copy.errMsg);
+      Alert.alert('Erreur', err?.response?.data?.message || err?.message || copy.errMsg);
     } finally {
       setSaving(false);
     }
@@ -356,9 +398,22 @@ export default function LaboratoryScreen() {
                   </Text>
                 ) : null}
 
-                <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', alignItems: 'center', gap: 4, marginTop: 8 }}>
-                  <Calendar color="#94A3B8" size={12} />
-                  <Text style={{ fontSize: 10, color: '#64748B' }}>{dt}</Text>
+                <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 }}>
+                  <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', alignItems: 'center', gap: 4 }}>
+                    <Calendar color="#94A3B8" size={12} />
+                    <Text style={{ fontSize: 10, color: '#64748B' }}>{dt}</Text>
+                  </View>
+                  {doc.fileUrl ? (
+                    <TouchableOpacity
+                      onPress={() => Linking.openURL(`${API_URL}${doc.fileUrl}`)}
+                      style={{ flexDirection: isRTL ? 'row-reverse' : 'row', alignItems: 'center', gap: 4, backgroundColor: '#F0F9FF', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, borderWidth: 1, borderColor: '#BAE6FD' }}
+                    >
+                      <ExternalLink color="#0369A1" size={11} />
+                      <Text style={{ fontSize: 10, fontWeight: '800', color: '#0369A1', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+                        {lang === 'ar' ? 'فتح الملف' : lang === 'en' ? 'Open File' : 'Ouvrir'}
+                      </Text>
+                    </TouchableOpacity>
+                  ) : null}
                 </View>
               </View>
             );
@@ -419,8 +474,37 @@ export default function LaboratoryScreen() {
               onChangeText={setNotes}
               placeholder={copy.notesPlaceholder}
               multiline
-              style={{ borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontSize: 13, marginBottom: 16, minHeight: 64, textAlign: isRTL ? 'right' : 'left' }}
+              style={{ borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontSize: 13, marginBottom: 12, minHeight: 60, textAlign: isRTL ? 'right' : 'left' }}
             />
+
+            <TouchableOpacity
+              onPress={handlePickFile}
+              style={{
+                borderWidth: 1,
+                borderStyle: 'dashed',
+                borderColor: pickedFile ? '#10B981' : '#94A3B8',
+                backgroundColor: pickedFile ? '#ECFDF5' : '#F8FAFC',
+                borderRadius: 12,
+                paddingVertical: 12,
+                paddingHorizontal: 12,
+                marginBottom: 16,
+                flexDirection: isRTL ? 'row-reverse' : 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 8,
+              }}
+            >
+              <Paperclip color={pickedFile ? '#059669' : '#475569'} size={16} />
+              <Text numberOfLines={1} style={{ fontSize: 12, fontWeight: '700', color: pickedFile ? '#065F46' : '#334155', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+                {pickedFile
+                  ? `${pickedFile.name}${pickedFile.size ? ` (${Math.round(pickedFile.size / 1024)} KB)` : ''}`
+                  : lang === 'ar'
+                  ? 'اختر ملف حقيقي (PDF أو صورة)'
+                  : lang === 'en'
+                  ? 'Choose file (PDF or Image)'
+                  : 'Choisir un fichier (PDF ou Image)'}
+              </Text>
+            </TouchableOpacity>
 
             <TouchableOpacity
               onPress={handleSave}

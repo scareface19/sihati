@@ -7,8 +7,14 @@ import {
   Param,
   Query,
   UseGuards,
+  UseInterceptors,
+  UploadedFile,
   ParseIntPipe,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { diskStorage } from 'multer';
+import { extname, join } from 'path';
+import * as fs from 'fs';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
@@ -101,6 +107,48 @@ export class PatientsController {
   async uploadDocument(@CurrentUser() user: any, @Body() data: any) {
     const profile = await this.patientsService.getProfileByUserId(user.id);
     return this.patientsService.addDocument(profile.id, data);
+  }
+
+  @ApiOperation({ summary: 'Téléverser un fichier réel (PDF/Image) dans mon dossier' })
+  @Post('me/documents/upload')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: diskStorage({
+        destination: (_req, _file, cb) => {
+          const dir = join(process.cwd(), 'uploads', 'analyses');
+          fs.mkdirSync(dir, { recursive: true });
+          cb(null, dir);
+        },
+        filename: (_req, file, cb) => {
+          const ext = extname(file.originalname || '').toLowerCase() || '.bin';
+          const base = (file.originalname || 'doc')
+            .replace(ext, '')
+            .replace(/[^a-zA-Z0-9_-]/g, '_')
+            .slice(0, 32);
+          cb(null, `${Date.now()}-${base}${ext}`);
+        },
+      }),
+      limits: { fileSize: 15 * 1024 * 1024 },
+    }),
+  )
+  async uploadRealDocument(
+    @CurrentUser() user: any,
+    @UploadedFile() file: any,
+    @Body() body: any,
+  ) {
+    const profile = await this.patientsService.getProfileByUserId(user.id);
+    if (!file) {
+      return this.patientsService.addDocument(profile.id, body);
+    }
+    return this.patientsService.addDocument(profile.id, {
+      title: body?.title || file.originalname || 'Document Médical',
+      documentType: body?.documentType,
+      fileUrl: `/uploads/analyses/${file.filename}`,
+      fileSize: file.size,
+      mimeType: file.mimetype,
+      uploadedBy: 'PATIENT',
+      extractedData: body?.notes ? { notes: body.notes } : undefined,
+    });
   }
 
   @ApiOperation({ summary: 'Consulter tout l’historique médical d’un patient (Dossier Unique multi-médecins)' })

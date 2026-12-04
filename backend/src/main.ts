@@ -1,6 +1,9 @@
 import { NestFactory } from '@nestjs/core';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import { ValidationPipe, Logger } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+import * as fs from 'fs';
+import { join } from 'path';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
@@ -13,7 +16,12 @@ async function bootstrap() {
     logger.error('Failed to require sqlite3:', err?.message || err);
   }
 
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+
+  // Servir les fichiers médicaux téléversés (/uploads/...)
+  const uploadsDir = join(process.cwd(), 'uploads', 'analyses');
+  fs.mkdirSync(uploadsDir, { recursive: true });
+  app.useStaticAssets(join(process.cwd(), 'uploads'), { prefix: '/uploads/' });
 
   // Activation CORS pour Next.js (Web) et Expo (Mobile)
   app.enableCors({
