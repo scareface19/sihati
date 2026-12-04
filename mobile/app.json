@@ -7,6 +7,10 @@
     "icon": "./assets/icon.png",
     "scheme": "reayati",
     "userInterfaceStyle": "light",
+    "androidNavigationBar": {
+      "visible": "immersive",
+      "backgroundColor": "#064E3B"
+    },
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",

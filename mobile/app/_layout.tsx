@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { View, ActivityIndicator, Text } from 'react-native';
+import { View, ActivityIndicator, Text, Platform, AppState } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import * as NavigationBar from 'expo-navigation-bar';
 import { useFonts } from 'expo-font';
 import {
   Cairo_400Regular,
@@ -27,6 +28,23 @@ export default function RootLayout() {
   useEffect(() => {
     const timer = setTimeout(() => setTimedOut(true), 5000);
     return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const hideNavBar = async () => {
+      try {
+        await NavigationBar.setBehaviorAsync('overlay-swipe');
+        await NavigationBar.setVisibilityAsync('hidden');
+      } catch {
+        // ignore if unsupported
+      }
+    };
+    hideNavBar();
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') hideNavBar();
+    });
+    return () => sub.remove();
   }, []);
 
   if (!fontsLoaded && !fontError && !timedOut) {
