@@ -17,37 +17,53 @@ import { useMobileLanguage, type MobileLang } from '../../services/i18n';
 const APPTS_COPY: Record<
   MobileLang,
   {
+    title: string;
+    subtitle: string;
     myAppts: string;
     searchPlaceholder: string;
     all: string;
+    confirmed: string;
+    cancelled: string;
     done: string;
     inProgress: string;
     pending: string;
   }
 > = {
   ar: {
-    myAppts: 'مواعيدي الطبية',
+    title: 'الأطباء والمواعيد',
+    subtitle: 'تابع مواعيدك أو احجز موعداً جديداً',
+    myAppts: 'جميع مواعيدي الطبية',
     searchPlaceholder: 'ابحث بالاسم، التخصص، الولاية...',
     all: 'الكل',
+    confirmed: '✅ مؤكد',
+    cancelled: '❌ ملغى',
     done: '🟢 مكتمل',
     inProgress: '🟡 في العيادة',
-    pending: '🔴 قيد الانتظار',
+    pending: '⏳ قيد الانتظار',
   },
   fr: {
-    myAppts: 'Mes Rendez-vous',
+    title: 'Médecins & Rendez-vous',
+    subtitle: 'Suivez tous vos RDV ou prenez un nouveau rendez-vous',
+    myAppts: 'Tous mes Rendez-vous',
     searchPlaceholder: 'Rechercher nom, cabinet, wilaya...',
     all: 'Tous',
+    confirmed: '✅ Validé',
+    cancelled: '❌ Annulé',
     done: '🟢 Terminé',
     inProgress: '🟡 En cours',
-    pending: '🔴 En attente',
+    pending: '⏳ En attente',
   },
   en: {
-    myAppts: 'My Appointments',
+    title: 'Doctors & Appointments',
+    subtitle: 'Track all appointments or book a new one',
+    myAppts: 'All My Appointments',
     searchPlaceholder: 'Search name, clinic, wilaya...',
     all: 'All',
+    confirmed: '✅ Confirmed',
+    cancelled: '❌ Cancelled',
     done: '🟢 Completed',
     inProgress: '🟡 In Progress',
-    pending: '🔴 Pending',
+    pending: '⏳ Pending',
   },
 };
 
@@ -222,19 +238,23 @@ export default function DoctorsAppointmentScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
-        {/* Titre (Screen 8 PDF) */}
-        <View className="mb-3">
-          <Text className="text-xl font-black text-slate-900">Recherche Docteur</Text>
-          <Text className="text-xs text-slate-400">Trouver un médecin ou cabinet en Algérie</Text>
+        {/* Titre */}
+        <View className="mb-3" style={{ alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
+          <Text style={{ textAlign: isRTL ? 'right' : 'left', ...(fontBlack ? { fontFamily: fontBlack } : {}) }} className="text-xl font-black text-slate-900">
+            {apptsCopy.title}
+          </Text>
+          <Text style={{ textAlign: isRTL ? 'right' : 'left', ...(fontRegular ? { fontFamily: fontRegular } : {}) }} className="text-xs text-slate-400">
+            {apptsCopy.subtitle}
+          </Text>
         </View>
 
-        {/* Mes Rendez-vous enregistrés */}
+        {/* Mes Rendez-vous enregistrés (Tous) */}
         {myAppointments.length > 0 && (
           <View className="mb-4">
             <Text style={{ textAlign: isRTL ? 'right' : 'left', ...(fontBlack ? { fontFamily: fontBlack } : {}) }} className="text-xs font-black text-slate-900 uppercase tracking-wider mb-2">
               {apptsCopy.myAppts} ({myAppointments.length})
             </Text>
-            {myAppointments.slice(0, 3).map((appt: any) => {
+            {myAppointments.map((appt: any) => {
               const dt = new Date(appt.appointmentDate);
               const dName = appt.doctor?.user
                 ? `Dr. ${appt.doctor.user.firstName} ${appt.doctor.user.lastName}`
@@ -253,28 +273,36 @@ export default function DoctorsAppointmentScreen() {
                   </View>
                   <View
                     className={`px-2.5 py-1 rounded-lg border ${
-                      appt.status === 'COMPLETED'
+                      appt.status === 'COMPLETED' || appt.status === 'CONFIRMED'
                         ? 'bg-emerald-100 border-emerald-300'
                         : appt.status === 'IN_PROGRESS'
                           ? 'bg-amber-50 border-amber-200'
-                          : 'bg-rose-50 border-rose-200'
+                          : appt.status === 'CANCELLED'
+                            ? 'bg-rose-50 border-rose-200'
+                            : 'bg-slate-100 border-slate-200'
                     }`}
                   >
                     <Text
                       style={fontBold ? { fontFamily: fontBold } : undefined}
                       className={`text-[10px] font-bold ${
-                        appt.status === 'COMPLETED'
+                        appt.status === 'COMPLETED' || appt.status === 'CONFIRMED'
                           ? 'text-emerald-800'
                           : appt.status === 'IN_PROGRESS'
                             ? 'text-amber-700'
-                            : 'text-rose-700'
+                            : appt.status === 'CANCELLED'
+                              ? 'text-rose-700'
+                              : 'text-slate-700'
                       }`}
                     >
                       {appt.status === 'COMPLETED'
                         ? apptsCopy.done
-                        : appt.status === 'IN_PROGRESS'
-                          ? apptsCopy.inProgress
-                          : apptsCopy.pending}
+                        : appt.status === 'CONFIRMED'
+                          ? apptsCopy.confirmed
+                          : appt.status === 'IN_PROGRESS'
+                            ? apptsCopy.inProgress
+                            : appt.status === 'CANCELLED'
+                              ? apptsCopy.cancelled
+                              : apptsCopy.pending}
                     </Text>
                   </View>
                 </View>

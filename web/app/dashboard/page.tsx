@@ -12,6 +12,7 @@ import {
   Stethoscope,
   Calendar,
   CheckCircle2,
+  XCircle,
   Loader2,
   RefreshCw,
 } from 'lucide-react';
@@ -290,7 +291,18 @@ function DashboardContent() {
                       >
                         {t.dashboard.writeRx}
                       </Link>
-                      {!isDone && (
+                      {appt.status === 'PENDING' && (
+                        <button
+                          type="button"
+                          onClick={() => handleStatusChange(appt.id, 'CONFIRMED')}
+                          className="px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl text-xs font-bold transition flex items-center gap-1 cursor-pointer"
+                          title={language === 'ar' ? 'تأكيد الموعد' : 'Valider le rendez-vous'}
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span>{language === 'ar' ? 'تأكيد' : 'Valider'}</span>
+                        </button>
+                      )}
+                      {(appt.status === 'CONFIRMED' || appt.status === 'IN_PROGRESS') && (
                         <button
                           type="button"
                           onClick={() => handleStatusChange(appt.id, 'COMPLETED')}
@@ -298,6 +310,18 @@ function DashboardContent() {
                           title={language === 'ar' ? 'إنهاء الموعد' : 'Marquer terminé'}
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span>{language === 'ar' ? 'إنهاء' : 'Terminer'}</span>
+                        </button>
+                      )}
+                      {appt.status !== 'COMPLETED' && appt.status !== 'CANCELLED' && (
+                        <button
+                          type="button"
+                          onClick={() => handleStatusChange(appt.id, 'CANCELLED')}
+                          className="px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-xs font-bold transition flex items-center gap-1 cursor-pointer"
+                          title={language === 'ar' ? 'إلغاء الموعد' : 'Annuler le rendez-vous'}
+                        >
+                          <XCircle className="w-3.5 h-3.5" />
+                          <span>{language === 'ar' ? 'إلغاء' : 'Annuler'}</span>
                         </button>
                       )}
                     </div>
