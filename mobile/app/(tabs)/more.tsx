@@ -8,12 +8,28 @@ import {
   Modal,
   TextInput,
   ActivityIndicator,
+  RefreshControl,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { CreditCard, AlertTriangle, LogOut, Edit3 } from 'lucide-react-native';
+import {
+  CreditCard,
+  AlertTriangle,
+  LogOut,
+  Edit3,
+  ShieldCheck,
+  X,
+  HeartPulse,
+  Phone,
+  MapPin,
+  Fingerprint,
+  Lock,
+  Globe,
+} from 'lucide-react-native';
 import { apiRequest, getAuthToken, getCurrentSession, setAuthToken, setCurrentSession } from '../../services/api';
 import { useMobileLanguage, type MobileLang } from '../../services/i18n';
+
+const BLOOD_GROUPS = ['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'];
 
 const PROFILE_COPY: Record<
   MobileLang,
@@ -24,9 +40,17 @@ const PROFILE_COPY: Record<
     citizenSub: string;
     activeAccount: string;
     pendingAccount: string;
+    clinicalTitle: string;
+    weightLabel: string;
+    heightLabel: string;
+    allergiesLabel: string;
+    chronicLabel: string;
+    none: string;
+    adminTitle: string;
     ninLabel: string;
     phoneLabel: string;
     wilayaLabel: string;
+    communeLabel: string;
     bloodLabel: string;
     lawLabel: string;
     lawBadge: string;
@@ -40,8 +64,6 @@ const PROFILE_COPY: Record<
     logoutConfirm: string;
     cancel: string;
     modalTitle: string;
-    allergiesLabel: string;
-    chronicLabel: string;
     saveBtn: string;
     savedTitle: string;
     savedMsg: string;
@@ -49,20 +71,28 @@ const PROFILE_COPY: Record<
   }
 > = {
   ar: {
-    title: 'ملفي الصحي',
-    subtitle: 'الهوية الوطنية، بطاقة الشفاء والإعدادات',
+    title: 'ملفي الصحي الشخصي',
+    subtitle: 'الهوية الوطنية، المؤشرات الحيوية والإعدادات',
     editBtn: 'تعديل',
     citizenSub: 'الملف الطبي الوطني للمواطن',
-    activeAccount: '🟢 حساب مفعّل ومصادق عليه',
-    pendingAccount: '🟡 في انتظار مصادقة الإدارة',
+    activeAccount: 'حساب مفعّل ومصادق عليه',
+    pendingAccount: 'في انتظار مصادقة الإدارة',
+    clinicalTitle: 'الملخص السريري والطوارئ',
+    weightLabel: 'الوزن (كلغ)',
+    heightLabel: 'الطول (سم)',
+    allergiesLabel: 'الحساسية',
+    chronicLabel: 'الأمراض المزمنة',
+    none: 'لا توجد',
+    adminTitle: 'البيانات الإدارية والأمنية',
     ninLabel: 'رقم التعريف الوطني (NIN)',
     phoneLabel: 'رقم الهاتف',
     wilayaLabel: 'الولاية',
+    communeLabel: 'البلدية',
     bloodLabel: 'فصيلة الدم',
     lawLabel: 'حماية المعطيات (قانون 18-07)',
     lawBadge: 'مطابق ANPDP',
     otpLabel: 'موافقة فتح الملف',
-    otpValue: 'OTP مفعّل (ساعتان)',
+    otpValue: 'OTP مفعّل',
     langLabel: 'لغة التطبيق',
     chifaBtn: 'بطاقة الشفاء 3D',
     sosBtn: 'طوارئ SOS',
@@ -70,9 +100,7 @@ const PROFILE_COPY: Record<
     logoutTitle: 'تسجيل الخروج',
     logoutConfirm: 'هل أنت متأكد من رغبتك في تسجيل الخروج؟',
     cancel: 'إلغاء',
-    modalTitle: 'تحديث ملفي الطبي',
-    allergiesLabel: 'الحساسية',
-    chronicLabel: 'الأمراض المزمنة',
+    modalTitle: 'تحديث بياناتي الصحية',
     saveBtn: 'حفظ التعديلات',
     savedTitle: 'تم التحديث ✓',
     savedMsg: 'تم حفظ بياناتك الصحية بنجاح.',
@@ -80,19 +108,27 @@ const PROFILE_COPY: Record<
   },
   fr: {
     title: 'Mon Profil Santé',
-    subtitle: 'Identité, Carte Chifa et paramètres',
+    subtitle: 'Identité nationale, constantes et paramètres',
     editBtn: 'Modifier',
     citizenSub: 'Dossier Médical Citoyen National',
-    activeAccount: '🟢 Compte Validé & Actif',
-    pendingAccount: '🟡 En attente de validation Admin',
+    activeAccount: 'Compte Validé & Actif',
+    pendingAccount: 'En attente de validation Admin',
+    clinicalTitle: 'Résumé Clinique & Urgence',
+    weightLabel: 'Poids (kg)',
+    heightLabel: 'Taille (cm)',
+    allergiesLabel: 'Allergies',
+    chronicLabel: 'Maladies Chroniques',
+    none: 'Aucune',
+    adminTitle: 'Informations & Sécurité',
     ninLabel: "Numéro d'Identification (NIN)",
     phoneLabel: 'Numéro de téléphone',
-    wilayaLabel: 'Wilaya de résidence',
+    wilayaLabel: 'Wilaya',
+    communeLabel: 'Commune',
     bloodLabel: 'Groupe Sanguin',
     lawLabel: 'Protection des Données (Loi 18-07)',
     lawBadge: 'Conforme ANPDP',
     otpLabel: 'Consentement Dossier Médical',
-    otpValue: 'OTP Actif (2h)',
+    otpValue: 'OTP Actif',
     langLabel: "Langue de l'application",
     chifaBtn: 'Carte Chifa 3D',
     sosBtn: 'Urgence SOS',
@@ -101,8 +137,6 @@ const PROFILE_COPY: Record<
     logoutConfirm: 'Êtes-vous sûr de vouloir vous déconnecter ?',
     cancel: 'Annuler',
     modalTitle: 'Mettre à jour mon Profil',
-    allergiesLabel: 'Allergies',
-    chronicLabel: 'Maladies Chroniques',
     saveBtn: 'Enregistrer les modifications',
     savedTitle: 'Profil mis à jour ✓',
     savedMsg: 'Vos données de santé ont été enregistrées.',
@@ -110,19 +144,27 @@ const PROFILE_COPY: Record<
   },
   en: {
     title: 'My Health Profile',
-    subtitle: 'National ID, Chifa Card & settings',
+    subtitle: 'National ID, vitals & account settings',
     editBtn: 'Edit',
     citizenSub: 'National Citizen Medical Record',
-    activeAccount: '🟢 Validated & Active Account',
-    pendingAccount: '🟡 Pending Admin Approval',
+    activeAccount: 'Validated & Active Account',
+    pendingAccount: 'Pending Admin Approval',
+    clinicalTitle: 'Clinical & Emergency Summary',
+    weightLabel: 'Weight (kg)',
+    heightLabel: 'Height (cm)',
+    allergiesLabel: 'Allergies',
+    chronicLabel: 'Chronic Conditions',
+    none: 'None',
+    adminTitle: 'Administrative & Security',
     ninLabel: 'National ID (NIN)',
     phoneLabel: 'Phone Number',
     wilayaLabel: 'Wilaya',
+    communeLabel: 'Commune',
     bloodLabel: 'Blood Group',
     lawLabel: 'Data Protection (Law 18-07)',
     lawBadge: 'ANPDP Compliant',
     otpLabel: 'Medical Record Consent',
-    otpValue: 'OTP Active (2h)',
+    otpValue: 'OTP Active',
     langLabel: 'App Language',
     chifaBtn: 'Chifa 3D Card',
     sosBtn: 'SOS Emergency',
@@ -130,9 +172,7 @@ const PROFILE_COPY: Record<
     logoutTitle: 'Sign Out',
     logoutConfirm: 'Are you sure you want to sign out?',
     cancel: 'Cancel',
-    modalTitle: 'Update Medical Profile',
-    allergiesLabel: 'Allergies',
-    chronicLabel: 'Chronic Diseases',
+    modalTitle: 'Update Health Profile',
     saveBtn: 'Save Changes',
     savedTitle: 'Profile Updated ✓',
     savedMsg: 'Your health data has been saved.',
@@ -141,6 +181,7 @@ const PROFILE_COPY: Record<
 };
 
 export default function ProfileScreen() {
+  const insets = useSafeAreaInsets();
   const router = useRouter();
   const { lang, setLang, isRTL, fontRegular, fontBold, fontBlack } = useMobileLanguage();
   const copy = PROFILE_COPY[lang];
@@ -148,12 +189,27 @@ export default function ProfileScreen() {
 
   const [user, setUser] = useState<any>(session.user || null);
   const [profile, setProfile] = useState<any>(session.profile || null);
+  const [refreshing, setRefreshing] = useState(false);
 
   const [showEdit, setShowEdit] = useState(false);
+  const [wilaya, setWilaya] = useState('');
+  const [commune, setCommune] = useState('');
+  const [bloodGroup, setBloodGroup] = useState('O+');
+  const [weightKg, setWeightKg] = useState('');
+  const [heightCm, setHeightCm] = useState('');
   const [allergies, setAllergies] = useState('');
   const [chronicDiseases, setChronicDiseases] = useState('');
-  const [wilaya, setWilaya] = useState('');
   const [saving, setSaving] = useState(false);
+
+  const syncFormFields = (pData: any) => {
+    setWilaya(pData?.wilaya || 'Sétif');
+    setCommune(pData?.commune || '');
+    setBloodGroup(pData?.bloodGroup || 'O+');
+    setWeightKg(pData?.weightKg ? String(pData.weightKg) : '');
+    setHeightCm(pData?.heightCm ? String(pData.heightCm) : '');
+    setAllergies(pData?.allergies || '');
+    setChronicDiseases(pData?.chronicDiseases || '');
+  };
 
   const loadProfile = useCallback(async () => {
     if (!getAuthToken()) return;
@@ -165,12 +221,10 @@ export default function ProfileScreen() {
           setUser(pData.user);
           setCurrentSession(pData.user, pData);
         }
-        setAllergies(pData.allergies || '');
-        setChronicDiseases(pData.chronicDiseases || '');
-        setWilaya(pData.wilaya || 'Sétif');
+        syncFormFields(pData);
       }
     } catch {
-      // fallback
+      // Keep cached session
     }
   }, []);
 
@@ -178,126 +232,328 @@ export default function ProfileScreen() {
     loadProfile();
   }, [loadProfile]);
 
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await loadProfile();
+    setRefreshing(false);
+  };
+
   const handleSaveProfile = async () => {
     setSaving(true);
     try {
       if (getAuthToken()) {
+        const payload: Record<string, any> = {
+          wilaya: wilaya.trim() || 'Sétif',
+          commune: commune.trim() || undefined,
+          bloodGroup,
+          allergies: allergies.trim(),
+          chronicDiseases: chronicDiseases.trim(),
+        };
+        const w = Number(weightKg);
+        const h = Number(heightCm);
+        if (!Number.isNaN(w) && w > 0) payload.weightKg = w;
+        if (!Number.isNaN(h) && h > 0) payload.heightCm = h;
+
         await apiRequest({
           method: 'PUT',
           url: '/patients/me',
-          data: {
-            allergies: allergies.trim(),
-            chronicDiseases: chronicDiseases.trim(),
-            wilaya: wilaya.trim() || 'Sétif',
-          },
+          data: payload,
         });
         await loadProfile();
       }
       setShowEdit(false);
       Alert.alert(copy.savedTitle, copy.savedMsg);
-    } catch {
-      Alert.alert('Erreur', copy.errMsg);
+    } catch (err: any) {
+      Alert.alert(lang === 'ar' ? 'خطأ' : 'Erreur', err?.response?.data?.message || copy.errMsg);
     } finally {
       setSaving(false);
     }
   };
 
-  const fullName = user ? `${user.firstName} ${user.lastName}` : 'المريض';
+  const fullName = user ? `${user.firstName || ''} ${user.lastName || ''}`.trim() : 'المريض';
   const initials = user
-    ? `${user.firstName?.[0] || 'M'}${user.lastName?.[0] || 'A'}`.toUpperCase()
-    : 'MA';
+    ? `${user.firstName?.[0] || 'م'}${user.lastName?.[0] || 'ب'}`.toUpperCase()
+    : 'MB';
   const isValidated = user ? user.isActive !== false : true;
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#F8FAFC' }}>
-      <ScrollView className="px-4 py-3" showsVerticalScrollIndicator={false}>
-        <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-          <View style={{ alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
-            <Text style={fontBlack ? { fontFamily: fontBlack } : undefined} className="text-xl font-black text-slate-900">
+    <View style={{ flex: 1, backgroundColor: '#F8FAFC' }}>
+      {/* Institutional Emerald Header */}
+      <View
+        style={{
+          backgroundColor: '#064E3B',
+          paddingHorizontal: 16,
+          paddingTop: Math.max(insets.top, 20) + 10,
+          paddingBottom: 18,
+          borderBottomLeftRadius: 24,
+          borderBottomRightRadius: 24,
+        }}
+      >
+        <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <View style={{ flex: 1, alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
+            <Text style={{ fontSize: 19, fontWeight: '900', color: '#FFFFFF', textAlign: isRTL ? 'right' : 'left', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>
               {copy.title}
             </Text>
-            <Text style={fontRegular ? { fontFamily: fontRegular } : undefined} className="text-xs text-slate-400">
+            <Text style={{ fontSize: 11, fontWeight: '600', color: '#A7F3D0', marginTop: 2, textAlign: isRTL ? 'right' : 'left', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
               {copy.subtitle}
             </Text>
           </View>
           <TouchableOpacity
             onPress={() => {
-              setAllergies(profile?.allergies || '');
-              setChronicDiseases(profile?.chronicDiseases || '');
-              setWilaya(profile?.wilaya || 'Sétif');
+              syncFormFields(profile);
               setShowEdit(true);
             }}
-            className="bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200 flex-row items-center gap-1.5"
+            style={{
+              backgroundColor: '#10B981',
+              paddingHorizontal: 12,
+              paddingVertical: 8,
+              borderRadius: 12,
+              flexDirection: isRTL ? 'row-reverse' : 'row',
+              alignItems: 'center',
+              gap: 5,
+            }}
           >
-            <Edit3 color="#047857" size={13} />
-            <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-xs font-bold text-emerald-700">
+            <Edit3 color="#FFFFFF" size={14} />
+            <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '800', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
               {copy.editBtn}
             </Text>
           </TouchableOpacity>
         </View>
+      </View>
 
+      <ScrollView
+        style={{ flex: 1, paddingHorizontal: 16 }}
+        contentContainerStyle={{ paddingTop: 14, paddingBottom: 32 }}
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#059669" />}
+      >
         {/* Identity Card */}
-        <View className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs items-center mb-4">
-          <View className="w-16 h-16 rounded-full bg-emerald-100 items-center justify-center border-2 border-emerald-200 mb-2">
-            <Text className="text-emerald-800 font-black text-xl">{initials}</Text>
-          </View>
-          <Text style={fontBlack ? { fontFamily: fontBlack } : undefined} className="text-base font-black text-slate-900">
-            {fullName}
-          </Text>
-          <Text style={fontRegular ? { fontFamily: fontRegular } : undefined} className="text-xs text-slate-400 mt-0.5">
-            {copy.citizenSub}
-          </Text>
-
-          <View className={`px-3 py-1 rounded-full mt-2 ${isValidated ? 'bg-emerald-50' : 'bg-amber-50'}`}>
-            <Text
-              style={fontBold ? { fontFamily: fontBold } : undefined}
-              className={`text-[11px] font-bold ${isValidated ? 'text-emerald-700' : 'text-amber-800'}`}
-            >
-              {isValidated ? copy.activeAccount : copy.pendingAccount}
+        <View
+          style={{
+            backgroundColor: '#FFFFFF',
+            borderRadius: 22,
+            padding: 18,
+            borderWidth: 1,
+            borderColor: '#E2E8F0',
+            marginBottom: 14,
+            flexDirection: isRTL ? 'row-reverse' : 'row',
+            alignItems: 'center',
+            gap: 14,
+          }}
+        >
+          <View
+            style={{
+              width: 60,
+              height: 60,
+              borderRadius: 20,
+              backgroundColor: '#ECFDF5',
+              borderWidth: 2,
+              borderColor: '#A7F3D0',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Text style={{ fontSize: 20, fontWeight: '900', color: '#065F46', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>
+              {initials}
             </Text>
+          </View>
+
+          <View style={{ flex: 1, alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
+            <Text style={{ fontSize: 16, fontWeight: '900', color: '#0F172A', textAlign: isRTL ? 'right' : 'left', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>
+              {fullName}
+            </Text>
+            <Text style={{ fontSize: 11, color: '#64748B', marginTop: 2, textAlign: isRTL ? 'right' : 'left', ...(fontRegular ? { fontFamily: fontRegular } : {}) }}>
+              {copy.citizenSub}
+            </Text>
+            <View
+              style={{
+                flexDirection: isRTL ? 'row-reverse' : 'row',
+                alignItems: 'center',
+                gap: 6,
+                marginTop: 8,
+              }}
+            >
+              <View
+                style={{
+                  backgroundColor: isValidated ? '#ECFDF5' : '#FFFBEB',
+                  paddingHorizontal: 9,
+                  paddingVertical: 4,
+                  borderRadius: 8,
+                  flexDirection: isRTL ? 'row-reverse' : 'row',
+                  alignItems: 'center',
+                  gap: 4,
+                }}
+              >
+                <ShieldCheck color={isValidated ? '#059669' : '#D97706'} size={12} />
+                <Text style={{ fontSize: 10, fontWeight: '800', color: isValidated ? '#065F46' : '#92400E', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+                  {isValidated ? copy.activeAccount : copy.pendingAccount}
+                </Text>
+              </View>
+              <View style={{ backgroundColor: '#FEF2F2', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 }}>
+                <Text style={{ fontSize: 11, fontWeight: '900', color: '#DC2626' }}>
+                  {profile?.bloodGroup || 'O+'}
+                </Text>
+              </View>
+            </View>
           </View>
         </View>
 
-        {/* Health Details */}
-        <View className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs mb-4 space-y-3">
-          <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: '#F1F5F9' }}>
-            <Text style={fontRegular ? { fontFamily: fontRegular } : undefined} className="text-xs text-slate-500">{copy.ninLabel}</Text>
-            <Text className="text-xs font-bold text-slate-800 font-mono">{profile?.nin || '—'}</Text>
+        {/* Clinical Summary Card */}
+        <View
+          style={{
+            backgroundColor: '#FFFFFF',
+            borderRadius: 20,
+            padding: 16,
+            borderWidth: 1,
+            borderColor: '#D1FAE5',
+            marginBottom: 14,
+          }}
+        >
+          <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', alignItems: 'center', gap: 6, marginBottom: 12 }}>
+            <HeartPulse color="#059669" size={16} />
+            <Text style={{ fontSize: 13, fontWeight: '900', color: '#064E3B', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>
+              {copy.clinicalTitle}
+            </Text>
           </View>
-          <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: '#F1F5F9' }}>
-            <Text style={fontRegular ? { fontFamily: fontRegular } : undefined} className="text-xs text-slate-500">{copy.phoneLabel}</Text>
-            <Text className="text-xs font-bold text-slate-800">{user?.phone || '—'}</Text>
-          </View>
-          <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: '#F1F5F9' }}>
-            <Text style={fontRegular ? { fontFamily: fontRegular } : undefined} className="text-xs text-slate-500">{copy.wilayaLabel}</Text>
-            <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-xs font-bold text-slate-800">{profile?.wilaya || 'Sétif'}</Text>
-          </View>
-          <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: '#F1F5F9' }}>
-            <Text style={fontRegular ? { fontFamily: fontRegular } : undefined} className="text-xs text-slate-500">{copy.bloodLabel}</Text>
-            <Text className="text-xs font-black text-rose-600">{profile?.bloodGroup || 'O+'}</Text>
-          </View>
-          <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: '#F1F5F9' }}>
-            <Text style={fontRegular ? { fontFamily: fontRegular } : undefined} className="text-xs text-slate-500">{copy.lawLabel}</Text>
-            <View className="bg-emerald-50 px-2 py-0.5 rounded-md">
-              <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-[10px] font-bold text-emerald-700">{copy.lawBadge}</Text>
+
+          <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', gap: 8, marginBottom: 10 }}>
+            <View style={{ flex: 1, backgroundColor: '#F8FAFC', borderRadius: 12, padding: 10, borderWidth: 1, borderColor: '#E2E8F0', alignItems: 'center' }}>
+              <Text style={{ fontSize: 10, color: '#64748B', ...(fontRegular ? { fontFamily: fontRegular } : {}) }}>{copy.weightLabel}</Text>
+              <Text style={{ fontSize: 14, fontWeight: '900', color: '#0F172A', marginTop: 2 }}>
+                {profile?.weightKg ? `${profile.weightKg} kg` : '—'}
+              </Text>
+            </View>
+            <View style={{ flex: 1, backgroundColor: '#F8FAFC', borderRadius: 12, padding: 10, borderWidth: 1, borderColor: '#E2E8F0', alignItems: 'center' }}>
+              <Text style={{ fontSize: 10, color: '#64748B', ...(fontRegular ? { fontFamily: fontRegular } : {}) }}>{copy.heightLabel}</Text>
+              <Text style={{ fontSize: 14, fontWeight: '900', color: '#0F172A', marginTop: 2 }}>
+                {profile?.heightCm ? `${profile.heightCm} cm` : '—'}
+              </Text>
             </View>
           </View>
-          <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: '#F1F5F9' }}>
-            <Text style={fontRegular ? { fontFamily: fontRegular } : undefined} className="text-xs text-slate-500">{copy.otpLabel}</Text>
-            <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-xs font-bold text-emerald-600">{copy.otpValue}</Text>
+
+          <View style={{ gap: 8 }}>
+            <View style={{ backgroundColor: '#FFF1F2', borderRadius: 12, padding: 10, borderWidth: 1, borderColor: '#FECDD3', alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
+              <Text style={{ fontSize: 10, fontWeight: '800', color: '#BE123C', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+                {copy.allergiesLabel}
+              </Text>
+              <Text style={{ fontSize: 12, fontWeight: '700', color: '#881337', marginTop: 2, textAlign: isRTL ? 'right' : 'left', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+                {profile?.allergies || copy.none}
+              </Text>
+            </View>
+            <View style={{ backgroundColor: '#FFFBEB', borderRadius: 12, padding: 10, borderWidth: 1, borderColor: '#FDE68A', alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
+              <Text style={{ fontSize: 10, fontWeight: '800', color: '#B45309', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+                {copy.chronicLabel}
+              </Text>
+              <Text style={{ fontSize: 12, fontWeight: '700', color: '#78350F', marginTop: 2, textAlign: isRTL ? 'right' : 'left', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+                {profile?.chronicDiseases || copy.none}
+              </Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Administrative & Security Details */}
+        <View
+          style={{
+            backgroundColor: '#FFFFFF',
+            borderRadius: 20,
+            padding: 16,
+            borderWidth: 1,
+            borderColor: '#E2E8F0',
+            marginBottom: 14,
+            gap: 12,
+          }}
+        >
+          <Text style={{ fontSize: 13, fontWeight: '900', color: '#0F172A', textAlign: isRTL ? 'right' : 'left', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>
+            {copy.adminTitle}
+          </Text>
+
+          {[
+            { icon: Fingerprint, label: copy.ninLabel, value: profile?.nin || '—', mono: true },
+            { icon: Phone, label: copy.phoneLabel, value: user?.phone || '—', mono: true },
+            {
+              icon: MapPin,
+              label: copy.wilayaLabel,
+              value: [profile?.wilaya || 'Sétif', profile?.commune].filter(Boolean).join(' • '),
+            },
+            { icon: Lock, label: copy.otpLabel, value: copy.otpValue, accent: '#059669' },
+          ].map((row, idx) => {
+            const Icon = row.icon;
+            return (
+              <View
+                key={idx}
+                style={{
+                  flexDirection: isRTL ? 'row-reverse' : 'row',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  paddingBottom: 10,
+                  borderBottomWidth: 1,
+                  borderBottomColor: '#F1F5F9',
+                }}
+              >
+                <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', alignItems: 'center', gap: 6 }}>
+                  <Icon color="#64748B" size={14} />
+                  <Text style={{ fontSize: 12, color: '#64748B', ...(fontRegular ? { fontFamily: fontRegular } : {}) }}>
+                    {row.label}
+                  </Text>
+                </View>
+                <Text
+                  style={{
+                    fontSize: 12,
+                    fontWeight: '800',
+                    color: row.accent || '#0F172A',
+                    ...(row.mono ? {} : fontBold ? { fontFamily: fontBold } : {}),
+                  }}
+                >
+                  {row.value}
+                </Text>
+              </View>
+            );
+          })}
+
+          <View
+            style={{
+              flexDirection: isRTL ? 'row-reverse' : 'row',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              paddingBottom: 10,
+              borderBottomWidth: 1,
+              borderBottomColor: '#F1F5F9',
+            }}
+          >
+            <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', alignItems: 'center', gap: 6 }}>
+              <ShieldCheck color="#64748B" size={14} />
+              <Text style={{ fontSize: 12, color: '#64748B', ...(fontRegular ? { fontFamily: fontRegular } : {}) }}>
+                {copy.lawLabel}
+              </Text>
+            </View>
+            <View style={{ backgroundColor: '#ECFDF5', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 }}>
+              <Text style={{ fontSize: 10, fontWeight: '800', color: '#065F46', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+                {copy.lawBadge}
+              </Text>
+            </View>
           </View>
 
           {/* Language Selector */}
-          <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 4 }}>
-            <Text style={fontRegular ? { fontFamily: fontRegular } : undefined} className="text-xs text-slate-500">{copy.langLabel}</Text>
+          <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', alignItems: 'center', gap: 6 }}>
+              <Globe color="#64748B" size={14} />
+              <Text style={{ fontSize: 12, color: '#64748B', ...(fontRegular ? { fontFamily: fontRegular } : {}) }}>
+                {copy.langLabel}
+              </Text>
+            </View>
             <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', backgroundColor: '#F1F5F9', padding: 4, borderRadius: 12, gap: 4 }}>
               {(['ar', 'fr', 'en'] as MobileLang[]).map((l) => (
                 <TouchableOpacity
                   key={l}
                   onPress={() => setLang(l)}
-                  className={`px-2.5 py-1 rounded-lg ${lang === l ? 'bg-emerald-600' : ''}`}
+                  style={{
+                    paddingHorizontal: 10,
+                    paddingVertical: 5,
+                    borderRadius: 8,
+                    backgroundColor: lang === l ? '#059669' : 'transparent',
+                  }}
                 >
-                  <Text className={`text-[11px] font-bold ${lang === l ? 'text-white' : 'text-slate-600'}`}>
+                  <Text style={{ fontSize: 11, fontWeight: '800', color: lang === l ? '#FFFFFF' : '#475569', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
                     {l === 'ar' ? 'عربي' : l.toUpperCase()}
                   </Text>
                 </TouchableOpacity>
@@ -307,21 +563,25 @@ export default function ProfileScreen() {
         </View>
 
         {/* Quick Actions */}
-        <View className="flex-row gap-3 mb-4">
+        <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', gap: 10, marginBottom: 14 }}>
           <TouchableOpacity
             onPress={() => router.push('/chifa-card')}
-            className="flex-1 bg-emerald-800 p-4 rounded-2xl items-center gap-1.5"
+            style={{ flex: 1, backgroundColor: '#065F46', padding: 16, borderRadius: 18, alignItems: 'center', gap: 6 }}
           >
             <CreditCard color="#FFFFFF" size={22} />
-            <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-white text-xs font-bold">{copy.chifaBtn}</Text>
+            <Text style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '800', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+              {copy.chifaBtn}
+            </Text>
           </TouchableOpacity>
 
           <TouchableOpacity
             onPress={() => router.push('/emergency-sos')}
-            className="flex-1 bg-rose-600 p-4 rounded-2xl items-center gap-1.5"
+            style={{ flex: 1, backgroundColor: '#E11D48', padding: 16, borderRadius: 18, alignItems: 'center', gap: 6 }}
           >
             <AlertTriangle color="#FFFFFF" size={22} />
-            <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-white text-xs font-bold">{copy.sosBtn}</Text>
+            <Text style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '800', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+              {copy.sosBtn}
+            </Text>
           </TouchableOpacity>
         </View>
 
@@ -340,10 +600,21 @@ export default function ProfileScreen() {
               },
             ])
           }
-          className="w-full py-3.5 bg-rose-50 rounded-2xl items-center justify-center flex-row gap-2 mb-6"
+          style={{
+            width: '100%',
+            paddingVertical: 14,
+            backgroundColor: '#FFF1F2',
+            borderWidth: 1,
+            borderColor: '#FECDD3',
+            borderRadius: 16,
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexDirection: isRTL ? 'row-reverse' : 'row',
+            gap: 8,
+          }}
         >
           <LogOut color="#BE123C" size={16} />
-          <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-rose-700 font-bold text-xs">
+          <Text style={{ color: '#BE123C', fontWeight: '800', fontSize: 12, ...(fontBold ? { fontFamily: fontBold } : {}) }}>
             {copy.logoutBtn}
           </Text>
         </TouchableOpacity>
@@ -351,66 +622,130 @@ export default function ProfileScreen() {
 
       {/* Edit Modal */}
       <Modal visible={showEdit} animationType="slide" transparent onRequestClose={() => setShowEdit(false)}>
-        <View className="flex-1 justify-end bg-black/60">
-          <View className="bg-white rounded-t-3xl p-5">
-            <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: '#F1F5F9', marginBottom: 12 }}>
-              <Text style={fontBlack ? { fontFamily: fontBlack } : undefined} className="text-sm font-black text-slate-900">
+        <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.55)' }}>
+          <ScrollView
+            style={{ maxHeight: '88%', backgroundColor: '#FFFFFF', borderTopLeftRadius: 24, borderTopRightRadius: 24 }}
+            contentContainerStyle={{ padding: 20 }}
+          >
+            <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: '#F1F5F9', marginBottom: 14 }}>
+              <Text style={{ fontSize: 15, fontWeight: '900', color: '#0F172A', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>
                 {copy.modalTitle}
               </Text>
-              <TouchableOpacity
-                onPress={() => setShowEdit(false)}
-                className="w-7 h-7 rounded-full bg-slate-100 items-center justify-center"
-              >
-                <Text className="text-slate-600 font-bold">✕</Text>
+              <TouchableOpacity onPress={() => setShowEdit(false)} style={{ padding: 4 }}>
+                <X color="#64748B" size={18} />
               </TouchableOpacity>
             </View>
 
-            <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-[10px] font-bold text-slate-500 mb-1">
-              {copy.wilayaLabel}
-            </Text>
-            <TextInput
-              value={wilaya}
-              onChangeText={setWilaya}
-              placeholder="Sétif"
-              className="border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-slate-800 bg-slate-50 mb-3"
-            />
+            <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', gap: 10, marginBottom: 12 }}>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 11, fontWeight: '800', color: '#334155', marginBottom: 4, textAlign: isRTL ? 'right' : 'left', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+                  {copy.wilayaLabel}
+                </Text>
+                <TextInput
+                  value={wilaya}
+                  onChangeText={setWilaya}
+                  placeholder="Sétif"
+                  style={{ borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontSize: 13, textAlign: isRTL ? 'right' : 'left' }}
+                />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 11, fontWeight: '800', color: '#334155', marginBottom: 4, textAlign: isRTL ? 'right' : 'left', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+                  {copy.communeLabel}
+                </Text>
+                <TextInput
+                  value={commune}
+                  onChangeText={setCommune}
+                  placeholder={lang === 'ar' ? 'سطيف' : 'Sétif'}
+                  style={{ borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontSize: 13, textAlign: isRTL ? 'right' : 'left' }}
+                />
+              </View>
+            </View>
 
-            <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-[10px] font-bold text-slate-500 mb-1">
+            <Text style={{ fontSize: 11, fontWeight: '800', color: '#334155', marginBottom: 6, textAlign: isRTL ? 'right' : 'left', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+              {copy.bloodLabel}
+            </Text>
+            <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', flexWrap: 'wrap', gap: 6, marginBottom: 12 }}>
+              {BLOOD_GROUPS.map((bg) => (
+                <TouchableOpacity
+                  key={bg}
+                  onPress={() => setBloodGroup(bg)}
+                  style={{
+                    paddingHorizontal: 12,
+                    paddingVertical: 6,
+                    borderRadius: 10,
+                    backgroundColor: bloodGroup === bg ? '#DC2626' : '#F1F5F9',
+                  }}
+                >
+                  <Text style={{ fontSize: 12, fontWeight: '800', color: bloodGroup === bg ? '#FFFFFF' : '#475569' }}>
+                    {bg}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', gap: 10, marginBottom: 12 }}>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 11, fontWeight: '800', color: '#334155', marginBottom: 4, textAlign: isRTL ? 'right' : 'left', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+                  {copy.weightLabel}
+                </Text>
+                <TextInput
+                  value={weightKg}
+                  onChangeText={setWeightKg}
+                  keyboardType="numeric"
+                  placeholder="72"
+                  style={{ borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontSize: 13, textAlign: isRTL ? 'right' : 'left' }}
+                />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 11, fontWeight: '800', color: '#334155', marginBottom: 4, textAlign: isRTL ? 'right' : 'left', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+                  {copy.heightLabel}
+                </Text>
+                <TextInput
+                  value={heightCm}
+                  onChangeText={setHeightCm}
+                  keyboardType="numeric"
+                  placeholder="175"
+                  style={{ borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontSize: 13, textAlign: isRTL ? 'right' : 'left' }}
+                />
+              </View>
+            </View>
+
+            <Text style={{ fontSize: 11, fontWeight: '800', color: '#334155', marginBottom: 4, textAlign: isRTL ? 'right' : 'left', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
               {copy.allergiesLabel}
             </Text>
             <TextInput
               value={allergies}
               onChangeText={setAllergies}
-              placeholder="Pénicilline"
-              className="border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-slate-800 bg-slate-50 mb-3"
+              placeholder={lang === 'ar' ? 'مثال: البنسلين' : 'Ex: Pénicilline'}
+              style={{ borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontSize: 13, marginBottom: 12, textAlign: isRTL ? 'right' : 'left' }}
             />
 
-            <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-[10px] font-bold text-slate-500 mb-1">
+            <Text style={{ fontSize: 11, fontWeight: '800', color: '#334155', marginBottom: 4, textAlign: isRTL ? 'right' : 'left', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
               {copy.chronicLabel}
             </Text>
             <TextInput
               value={chronicDiseases}
               onChangeText={setChronicDiseases}
-              placeholder="Hypertension"
-              className="border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-slate-800 bg-slate-50 mb-5"
+              placeholder={lang === 'ar' ? 'مثال: السكري أو ارتفاع الضغط' : 'Ex: Diabète, Hypertension'}
+              style={{ borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontSize: 13, marginBottom: 18, textAlign: isRTL ? 'right' : 'left' }}
             />
 
             <TouchableOpacity
               onPress={handleSaveProfile}
               disabled={saving}
-              className="w-full py-3.5 bg-emerald-600 rounded-xl items-center"
+              style={{ width: '100%', paddingVertical: 14, backgroundColor: '#059669', borderRadius: 14, alignItems: 'center' }}
             >
               {saving ? (
                 <ActivityIndicator color="#FFFFFF" />
               ) : (
-                <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-white font-bold text-xs">
+                <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 13, ...(fontBold ? { fontFamily: fontBold } : {}) }}>
                   {copy.saveBtn}
                 </Text>
               )}
             </TouchableOpacity>
-          </View>
+          </ScrollView>
         </View>
       </Modal>
-    </SafeAreaView>
+    </View>
   );
 }
