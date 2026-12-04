@@ -12,6 +12,7 @@ import {
   Image,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Lock, LogIn, Eye, EyeOff, ShieldCheck, UserCheck, KeyRound } from 'lucide-react-native';
 import { apiRequest, setAuthToken, setCurrentSession } from '../services/api';
 import { useMobileLanguage, type MobileLang } from '../services/i18n';
@@ -103,6 +104,7 @@ const COPY: Record<
 
 export default function LoginScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { lang, setLang, dir, isRTL, fontRegular, fontBold, fontBlack } = useMobileLanguage();
   const [authMode, setAuthMode] = useState<'PASSWORD' | 'OTP'>('PASSWORD');
   const [phone, setPhone] = useState('');
@@ -166,7 +168,7 @@ export default function LoginScreen() {
         <View
           style={{
             backgroundColor: '#064E3B',
-            paddingTop: 50,
+            paddingTop: Math.max(insets.top, 20) + 14,
             paddingBottom: 42,
             paddingHorizontal: 24,
             borderBottomLeftRadius: 32,
@@ -232,7 +234,7 @@ export default function LoginScreen() {
         </View>
 
         {/* Clean Professional Login Card */}
-        <View style={{ paddingHorizontal: 20, marginTop: -22, flex: 1, justifyContent: 'space-between', paddingBottom: 24 }}>
+        <View style={{ paddingHorizontal: 20, marginTop: -22, flex: 1, justifyContent: 'space-between', paddingBottom: Math.max(insets.bottom, 16) + 12 }}>
           <View
             style={{
               backgroundColor: '#FFFFFF',

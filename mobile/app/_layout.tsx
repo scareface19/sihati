@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { View, ActivityIndicator, Text, Platform, AppState } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import * as NavigationBar from 'expo-navigation-bar';
 import { useFonts } from 'expo-font';
 import {
@@ -61,9 +62,11 @@ export default function RootLayout() {
   }
 
   return (
-    <MobileLanguageProvider>
-      <RootNavigator />
-    </MobileLanguageProvider>
+    <SafeAreaProvider>
+      <MobileLanguageProvider>
+        <RootNavigator />
+      </MobileLanguageProvider>
+    </SafeAreaProvider>
   );
 }
 
@@ -71,7 +74,7 @@ function RootNavigator() {
   const { dir, fontBold } = useMobileLanguage();
   return (
     <View style={{ flex: 1, direction: dir }}>
-      <StatusBar style="dark" />
+      <StatusBar style="light" translucent backgroundColor="transparent" />
       <Stack
         id={undefined}
         screenOptions={{

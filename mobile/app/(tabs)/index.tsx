@@ -9,7 +9,7 @@ import {
   Alert,
   ActivityIndicator,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import {
   Lock,
@@ -133,6 +133,7 @@ const HOME_COPY: Record<
 
 export default function HomeScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { lang, setLang, dir, fontRegular, fontBold, fontBlack } = useMobileLanguage();
   const copy = HOME_COPY[lang];
   const session = getCurrentSession();
@@ -218,7 +219,7 @@ export default function HomeScreen() {
   );
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#F8FAFC', direction: dir }} edges={['top']}>
+    <View style={{ flex: 1, backgroundColor: '#F8FAFC', direction: dir }}>
       <ScrollView
         contentContainerStyle={{ paddingBottom: 32 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#059669" />}
@@ -228,7 +229,7 @@ export default function HomeScreen() {
           style={{
             backgroundColor: '#064E3B',
             paddingHorizontal: 20,
-            paddingTop: 16,
+            paddingTop: Math.max(insets.top, 20) + 12,
             paddingBottom: 28,
             borderBottomLeftRadius: 28,
             borderBottomRightRadius: 28,
@@ -529,6 +530,6 @@ export default function HomeScreen() {
           </View>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
