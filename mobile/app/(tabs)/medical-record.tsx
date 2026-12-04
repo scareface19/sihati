@@ -600,7 +600,7 @@ export default function MedicalRecordScreen() {
               ))
             )}
           </View>
-        )}
+        ) : null}
       </ScrollView>
 
       {/* Upload Document Modal */}
