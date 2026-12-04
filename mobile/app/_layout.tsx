@@ -1,4 +1,4 @@
-import { useEffect, useCallback } from 'react';
+import { useEffect } from 'react';
 import { I18nManager, View, ActivityIndicator, Text } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -9,16 +9,12 @@ import {
   Cairo_700Bold,
   Cairo_900Black,
 } from '@expo-google-fonts/cairo';
-import * as SplashScreen from 'expo-splash-screen';
 
 // Force RTL for Arabic support
 if (!I18nManager.isRTL) {
   I18nManager.allowRTL(true);
   I18nManager.forceRTL(true);
 }
-
-// Prevent splash screen from auto-hiding
-SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
@@ -33,20 +29,14 @@ export default function RootLayout() {
     'Cairo-Black': Cairo_900Black,
   });
 
-  const onLayoutReady = useCallback(async () => {
-    if (fontsLoaded || fontError) {
-      await SplashScreen.hideAsync().catch(() => {});
-    }
-  }, [fontsLoaded, fontError]);
-
   useEffect(() => {
-    onLayoutReady();
-  }, [onLayoutReady]);
+    // Fonts ready
+  }, [fontsLoaded, fontError]);
 
   if (!fontsLoaded && !fontError) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F8FAFC' }}>
-        <ActivityIndicator size="large" color="#0284C7" />
+        <ActivityIndicator size="large" color="#059669" />
         <Text style={{ marginTop: 12, color: '#64748B', fontSize: 13 }}>جاري التحميل...</Text>
       </View>
     );
