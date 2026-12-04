@@ -17,7 +17,7 @@ export default function TabLayout() {
           elevation: 20, // Android: on top of everything
           zIndex: 1000,
         },
-        tabBarActiveTintColor: '#0284c7',
+        tabBarActiveTintColor: '#059669',
         tabBarInactiveTintColor: '#94a3b8',
         tabBarLabelStyle: {
           fontSize: 11,
