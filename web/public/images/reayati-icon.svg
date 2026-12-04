@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <!-- Main Teal to Fresh Green Gradient -->
+    <linearGradient id="reayatiTealGreen" x1="24" y1="128" x2="232" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0E8A90" />
+      <stop offset="45%" stop-color="#1EA48A" />
+      <stop offset="100%" stop-color="#76C167" />
+    </linearGradient>
+
+    <!-- Heart Outline Gradient -->
+    <linearGradient id="heartStrokeGrad" x1="52" y1="40" x2="204" y2="150" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#138E91" />
+      <stop offset="50%" stop-color="#27A888" />
+      <stop offset="100%" stop-color="#78C268" />
+    </linearGradient>
+
+    <!-- Inner Heart Soft Mint Radial Fill -->
+    <radialGradient id="heartInnerGrad" cx="50%" cy="44%" r="55%" fx="50%" fy="40%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="62%" stop-color="#F1FBF7" />
+      <stop offset="100%" stop-color="#CBEFE4" />
+    </radialGradient>
+
+    <!-- Medical Cross & Leaf Gradient -->
+    <linearGradient id="crossLeafGrad" x1="86" y1="68" x2="172" y2="148" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0C5D74" />
+      <stop offset="45%" stop-color="#188C84" />
+      <stop offset="100%" stop-color="#64B96A" />
+    </linearGradient>
+
+    <!-- Deep Navy Shadow Accent on Lower Hands -->
+    <linearGradient id="handShadowGrad" x1="36" y1="170" x2="220" y2="236" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0E3B66" />
+      <stop offset="50%" stop-color="#11466E" />
+      <stop offset="100%" stop-color="#16536E" />
+    </linearGradient>
+  </defs>
+
+  <!-- Heart Outer Silhouette -->
+  <path
+    d="M128 171
+       C128 171 58 128 58 76
+       C58 49 79 30 103 30
+       C116 30 124 37 128 45
+       C132 37 140 30 153 30
+       C177 30 198 49 198 76
+       C198 128 128 171 128 171 Z"
+    fill="url(#heartInnerGrad)"
+    stroke="url(#heartStrokeGrad)"
+    stroke-width="11"
+    stroke-linejoin="round"
+  />
+
+  <!-- Medical Cross inside Heart (slightly left to balance the leaf) -->
+  <path
+    d="M111 66
+       H127
+       V84
+       H144
+       V100
+       H127
+       V118
+       H111
+       V100
+       H94
+       V84
+       H111
+       Z"
+    fill="url(#crossLeafGrad)"
+  />
+
+  <!-- Graceful Rising Leaf inside Heart -->
+  <path
+    d="M112 161
+       C114 134 123 111 141 94
+       C154 81 169 75 177 73
+       C176 92 168 113 151 125
+       C139 133 125 135 120 148
+       C118 154 117 159 116 163
+       Z"
+    fill="url(#crossLeafGrad)"
+    stroke="#F1FBF7"
+    stroke-width="3"
+    stroke-linejoin="round"
+  />
+  <!-- Leaf Central Vein -->
+  <path
+    d="M120 148 C132 124 148 103 169 85"
+    stroke="#F1FBF7"
+    stroke-width="3"
+    stroke-linecap="round"
+  />
+
+  <!-- Left Hand -->
+  <path
+    d="M119 238
+       H87
+       C82 222 65 204 49 187
+       C31 168 24 145 27 118
+       C28 104 31 94 34 92
+       C38 92 41 102 41 116
+       V136
+       C41 140 44 140 45 136
+       V106
+       C45 98 49 96 52 102
+       V135
+       C52 139 55 139 56 135
+       V114
+       C56 108 60 107 62 113
+       V143
+       C62 152 66 158 72 164
+       C79 170 86 175 94 182
+       C88 172 78 158 69 149
+       C64 144 65 137 72 138
+       C81 139 94 152 104 167
+       C114 182 119 204 119 238 Z"
+    fill="url(#reayatiTealGreen)"
+  />
+  <!-- Left Hand Deep Navy Lower Contour -->
+  <path
+    d="M107 238
+       H87
+       C82 222 65 204 49 187
+       C31 168 25 147 27 122
+       C29 144 38 164 56 181
+       C74 198 95 215 107 238 Z"
+    fill="url(#handShadowGrad)"
+  />
+
+  <!-- Right Hand (Mirrored) -->
+  <path
+    d="M137 238
+       H169
+       C174 222 191 204 207 187
+       C225 168 232 145 229 118
+       C228 104 225 94 222 92
+       C218 92 215 102 215 116
+       V136
+       C215 140 212 140 211 136
+       V106
+       C211 98 207 96 204 102
+       V135
+       C204 139 201 139 200 135
+       V114
+       C200 108 196 107 194 113
+       V143
+       C194 152 190 158 184 164
+       C177 170 170 175 162 182
+       C168 172 178 158 187 149
+       C192 144 191 137 184 138
+       C175 139 162 152 152 167
+       C142 182 137 204 137 238 Z"
+    fill="url(#reayatiTealGreen)"
+  />
+  <!-- Right Hand Deep Navy Lower Contour -->
+  <path
+    d="M149 238
+       H169
+       C174 222 191 204 207 187
+       C225 168 231 147 229 122
+       C227 144 218 164 200 181
+       C182 198 161 215 149 238 Z"
+    fill="url(#handShadowGrad)"
+  />
+</svg>

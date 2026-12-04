@@ -37,7 +37,7 @@ export default function Navbar() {
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2.5 group shrink-0">
           <img
-            src="/images/reayati-icon.png"
+            src="/images/reayati-icon.svg"
             alt="رعايتي • Reayati"
             className="w-11 h-11 object-contain group-hover:scale-105 transition"
           />

@@ -295,9 +295,9 @@ function LoginFormContent() {
           <div className="relative z-10">
             <div className="flex items-center gap-4 mb-8">
               <img
-                src="/images/reayati-icon.png"
+                src="/images/reayati-icon.svg"
                 alt="Reayati Logo"
-                className="w-20 h-20 sm:w-24 sm:h-24 object-contain shrink-0 drop-shadow-[0_0_22px_rgba(255,255,255,0.55)]"
+                className="w-20 h-20 sm:w-24 sm:h-24 object-contain shrink-0 drop-shadow-[0_4px_20px_rgba(255,255,255,0.35)]"
               />
               <div>
                 <div className="flex items-center gap-2.5">
