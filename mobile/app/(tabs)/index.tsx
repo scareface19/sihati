@@ -121,7 +121,7 @@ const HOME_COPY: Record<
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { lang, setLang, dir, fontBold, fontBlack } = useMobileLanguage();
+  const { lang, setLang, dir, fontRegular, fontBold, fontBlack } = useMobileLanguage();
   const copy = HOME_COPY[lang];
   const session = getCurrentSession();
 
@@ -392,10 +392,10 @@ export default function HomeScreen() {
                   borderColor: '#A7F3D0',
                 }}
               >
-                <Text style={{ fontSize: 13, fontWeight: '800', color: '#065F46' }}>
+                <Text style={{ fontSize: 13, fontWeight: '800', color: '#065F46', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
                   {copy.otpGranted}
                 </Text>
-                <Text style={{ fontSize: 11, color: '#047857', marginTop: 4 }}>
+                <Text style={{ fontSize: 11, color: '#047857', marginTop: 4, ...(fontRegular ? { fontFamily: fontRegular } : {}) }}>
                   {copy.otpExpires}: {new Date(grantedConsent.expiresAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
                 </Text>
                 <TouchableOpacity
@@ -411,14 +411,14 @@ export default function HomeScreen() {
                     alignItems: 'center',
                   }}
                 >
-                  <Text style={{ color: '#B91C1C', fontSize: 12, fontWeight: '800' }}>
+                  <Text style={{ color: '#B91C1C', fontSize: 12, fontWeight: '800', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
                     {copy.otpRevokeBtn}
                   </Text>
                 </TouchableOpacity>
               </View>
             ) : (
               <View style={{ backgroundColor: '#F8FAFC', padding: 14, borderRadius: 14, borderWidth: 1, borderColor: '#E2E8F0' }}>
-                <Text style={{ fontSize: 12, color: '#475569', textAlign: 'center' }}>
+                <Text style={{ fontSize: 12, color: '#475569', textAlign: 'center', ...(fontRegular ? { fontFamily: fontRegular } : {}) }}>
                   {copy.otpEmpty}
                 </Text>
               </View>
@@ -484,8 +484,8 @@ export default function HomeScreen() {
                 }}
               >
                 <Text style={{ fontSize: 24, marginBottom: 6 }}>{tile.icon}</Text>
-                <Text style={{ fontSize: 13, fontWeight: '800', color: '#0F172A' }}>{tile.title}</Text>
-                <Text style={{ fontSize: 11, color: '#64748B', marginTop: 2 }}>{tile.sub}</Text>
+                <Text style={{ fontSize: 13, fontWeight: '800', color: '#0F172A', ...(fontBold ? { fontFamily: fontBold } : {}) }}>{tile.title}</Text>
+                <Text style={{ fontSize: 11, color: '#64748B', marginTop: 2, ...(fontRegular ? { fontFamily: fontRegular } : {}) }}>{tile.sub}</Text>
               </TouchableOpacity>
             ))}
           </View>

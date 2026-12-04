@@ -104,7 +104,7 @@ const COPY: Record<
 
 export default function LoginScreen() {
   const router = useRouter();
-  const { lang, setLang, dir, fontBold, fontBlack } = useMobileLanguage();
+  const { lang, setLang, dir, fontRegular, fontBold, fontBlack } = useMobileLanguage();
   const [authMode, setAuthMode] = useState<'PASSWORD' | 'OTP'>('PASSWORD');
   const [phone, setPhone] = useState('0555123456');
   const [password, setPassword] = useState('password123');
@@ -256,6 +256,7 @@ export default function LoginScreen() {
                 color: '#334155',
                 marginBottom: 8,
                 textAlign: lang === 'ar' ? 'right' : 'left',
+                ...(fontBold ? { fontFamily: fontBold } : {}),
               }}
             >
               {copy.phoneLabel}
@@ -325,6 +326,7 @@ export default function LoginScreen() {
                     fontSize: 12,
                     fontWeight: '800',
                     color: authMode === 'PASSWORD' ? '#059669' : '#64748B',
+                    ...(fontBold ? { fontFamily: fontBold } : {}),
                   }}
                 >
                   {copy.passMode}
@@ -345,6 +347,7 @@ export default function LoginScreen() {
                     fontSize: 12,
                     fontWeight: '800',
                     color: authMode === 'OTP' ? '#059669' : '#64748B',
+                    ...(fontBold ? { fontFamily: fontBold } : {}),
                   }}
                 >
                   {copy.otpMode}
@@ -361,6 +364,7 @@ export default function LoginScreen() {
                     color: '#334155',
                     marginBottom: 8,
                     textAlign: lang === 'ar' ? 'right' : 'left',
+                    ...(fontBold ? { fontFamily: fontBold } : {}),
                   }}
                 >
                   {copy.passLabel}
@@ -443,7 +447,7 @@ export default function LoginScreen() {
               {loading ? (
                 <ActivityIndicator color="#FFFFFF" />
               ) : (
-                <Text style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '800' }}>
+                <Text style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '800', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
                   {copy.loginBtn}
                 </Text>
               )}
@@ -462,7 +466,7 @@ export default function LoginScreen() {
                 borderColor: '#A7F3D0',
               }}
             >
-              <Text style={{ color: '#065F46', fontSize: 13, fontWeight: '800' }}>
+              <Text style={{ color: '#065F46', fontSize: 13, fontWeight: '800', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
                 {copy.demoBtn}
               </Text>
             </TouchableOpacity>
@@ -470,13 +474,13 @@ export default function LoginScreen() {
 
           {/* Register Link & Law 18-07 Footer */}
           <View style={{ alignItems: 'center', marginTop: 20, marginBottom: 16 }}>
-            <Text style={{ fontSize: 13, color: '#64748B' }}>{copy.noAccount}</Text>
+            <Text style={{ fontSize: 13, color: '#64748B', ...(fontRegular ? { fontFamily: fontRegular } : {}) }}>{copy.noAccount}</Text>
             <TouchableOpacity onPress={() => router.push('/register')} style={{ marginTop: 6 }}>
-              <Text style={{ fontSize: 14, fontWeight: '900', color: '#059669' }}>
+              <Text style={{ fontSize: 14, fontWeight: '900', color: '#059669', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>
                 {copy.registerLink}
               </Text>
             </TouchableOpacity>
-            <Text style={{ fontSize: 11, color: '#94A3B8', marginTop: 14 }}>
+            <Text style={{ fontSize: 11, color: '#94A3B8', marginTop: 14, ...(fontRegular ? { fontFamily: fontRegular } : {}) }}>
               {copy.lawTag}
             </Text>
           </View>
