@@ -271,20 +271,20 @@ export default function DoctorsAppointmentScreen() {
 
         {/* Liste des Médecins */}
         <View className="space-y-3 mb-6">
-          {filteredDoctors.map((doc) => (
+          {filteredDoctors.map((doc, idx) => (
             <TouchableOpacity
-              key={doc.id}
+              key={`doc-${doc.id ?? 'x'}-${idx}`}
               activeOpacity={0.85}
               onPress={() => setBookingDoctor(doc)}
               className="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs flex-row justify-between items-center mb-3"
             >
               <View className="flex-row items-center gap-3 flex-1 pr-2">
-                <View className="w-12 h-12 rounded-2xl bg-sky-500 items-center justify-center">
+                <View className="w-12 h-12 rounded-2xl bg-emerald-600 items-center justify-center">
                   <Text className="text-white font-bold text-sm">{doc.avatar}</Text>
                 </View>
                 <View className="flex-1">
                   <Text className="text-xs font-black text-slate-900">{doc.name}</Text>
-                  <Text className="text-[11px] text-sky-600 font-bold mt-0.5">
+                  <Text className="text-[11px] text-emerald-700 font-bold mt-0.5">
                     {doc.specialty}
                   </Text>
                   <Text className="text-[10px] text-slate-400 mt-0.5">📍 {doc.location}</Text>
