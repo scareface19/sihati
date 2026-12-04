@@ -12,6 +12,60 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import axios from 'axios';
+import { useMobileLanguage, type MobileLang } from '../services/i18n';
+
+const PHARM_COPY: Record<
+  MobileLang,
+  {
+    title: string;
+    subtitle: string;
+    searchPlaceholder: string;
+    nightGuard: string;
+    allCommunes: string;
+    availableCount: string;
+    liveUpdate: string;
+    medsTitle: string;
+    callBtn: string;
+    reserveBtn: string;
+  }
+> = {
+  ar: {
+    title: 'رادار صيدليات الحراسة',
+    subtitle: 'ولاية سطيف • تتبع مباشر 24h/24h',
+    searchPlaceholder: 'ابحث عن صيدلية، حي، أو دواء (مثال: Doliprane)...',
+    nightGuard: 'حراسة ليلية 24h',
+    allCommunes: 'جميع البلديات',
+    availableCount: 'صيدليات معتمدة متاحة',
+    liveUpdate: 'تحديث لحظي',
+    medsTitle: 'الأدوية الحيوية المتوفرة الآن :',
+    callBtn: 'اتصال',
+    reserveBtn: 'حجز مسبق (2h)',
+  },
+  fr: {
+    title: 'Radar Pharmacies de Garde',
+    subtitle: 'Wilaya de Sétif • Suivi en direct 24h/24h',
+    searchPlaceholder: 'Rechercher pharmacie, quartier, médicament...',
+    nightGuard: 'Garde de nuit 24h',
+    allCommunes: 'Toutes',
+    availableCount: 'pharmacies agréées disponibles',
+    liveUpdate: 'Temps réel',
+    medsTitle: 'Médicaments disponibles maintenant :',
+    callBtn: 'Appeler',
+    reserveBtn: 'Réserver (2h)',
+  },
+  en: {
+    title: 'On-Duty Pharmacy Radar',
+    subtitle: 'Setif Wilaya • Live 24/7 Tracking',
+    searchPlaceholder: 'Search pharmacy, area, or medication...',
+    nightGuard: '24h Night Guard',
+    allCommunes: 'All Areas',
+    availableCount: 'licensed pharmacies available',
+    liveUpdate: 'Live Update',
+    medsTitle: 'Medications available now:',
+    callBtn: 'Call',
+    reserveBtn: 'Reserve (2h)',
+  },
+};
 
 // Données des pharmacies de garde de la Wilaya de Sétif
 const PHARMACIES = [
@@ -115,6 +169,8 @@ const PHARMACIES = [
 
 export default function PharmaciesRadarScreen() {
   const router = useRouter();
+  const { lang, dir, fontRegular, fontBold, fontBlack } = useMobileLanguage();
+  const pCopy = PHARM_COPY[lang];
   const [search, setSearch] = useState('');
   const [nightOnly, setNightOnly] = useState(false);
   const [selectedCommune, setSelectedCommune] = useState('ALL');
@@ -185,13 +241,17 @@ export default function PharmaciesRadarScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-slate-50">
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#F8FAFC', direction: dir }}>
       {/* Header */}
       <View className="px-4 py-3 bg-white border-b border-slate-200">
         <View className="flex-row items-center justify-between">
           <View>
-            <Text className="text-xl font-black text-slate-900">رادار صيدليات الحراسة</Text>
-            <Text className="text-xs text-emerald-700 font-bold">ولاية سطيف • تتبع مباشر 24h/24h</Text>
+            <Text style={fontBlack ? { fontFamily: fontBlack } : undefined} className="text-xl font-black text-slate-900">
+              {pCopy.title}
+            </Text>
+            <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-xs text-emerald-700 font-bold">
+              {pCopy.subtitle}
+            </Text>
           </View>
           <TouchableOpacity
             onPress={() => router.back()}
@@ -205,11 +265,12 @@ export default function PharmaciesRadarScreen() {
         <View className="mt-3 flex-row items-center bg-slate-100 px-3.5 py-2.5 rounded-2xl border border-slate-200">
           <Text className="text-base mr-2">🔍</Text>
           <TextInput
-            placeholder="ابحث عن صيدلية، حي، أو دواء (مثال: Doliprane)..."
+            placeholder={pCopy.searchPlaceholder}
             placeholderTextColor="#94a3b8"
             value={search}
             onChangeText={setSearch}
-            className="flex-1 text-xs text-slate-800 text-right"
+            className="flex-1 text-xs text-slate-800"
+            style={{ textAlign: lang === 'ar' ? 'right' : 'left' }}
           />
           {search ? (
             <TouchableOpacity onPress={() => setSearch('')}>
@@ -231,11 +292,12 @@ export default function PharmaciesRadarScreen() {
           >
             <Text className="text-xs">🌙</Text>
             <Text
+              style={fontBold ? { fontFamily: fontBold } : undefined}
               className={`text-xs font-bold ${
                 nightOnly ? 'text-white' : 'text-amber-900'
               }`}
             >
-              حراسة ليلية 24h
+              {pCopy.nightGuard}
             </Text>
           </TouchableOpacity>
 
@@ -252,19 +314,22 @@ export default function PharmaciesRadarScreen() {
                 }`}
               >
                 <Text
+                  style={fontBold ? { fontFamily: fontBold } : undefined}
                   className={`text-xs font-bold ${
                     selectedCommune === c ? 'text-white' : 'text-slate-700'
                   }`}
                 >
                   {c === 'ALL'
-                    ? 'جميع البلديات'
-                    : c === 'Sétif'
-                    ? 'سطيف'
-                    : c === 'El Eulma'
-                    ? 'العلمة'
-                    : c === 'Ain Arnat'
-                    ? 'عين أرنات'
-                    : 'عين ولمان'}
+                    ? pCopy.allCommunes
+                    : lang === 'ar'
+                    ? c === 'Sétif'
+                      ? 'سطيف'
+                      : c === 'El Eulma'
+                      ? 'العلمة'
+                      : c === 'Ain Arnat'
+                      ? 'عين أرنات'
+                      : 'عين ولمان'
+                    : c}
                 </Text>
               </TouchableOpacity>
             ))}
@@ -275,12 +340,14 @@ export default function PharmaciesRadarScreen() {
       {/* Pharmacies Cards List */}
       <ScrollView className="flex-1 px-4 py-3" showsVerticalScrollIndicator={false}>
         <View className="flex-row justify-between items-center mb-3">
-          <Text className="text-xs font-bold text-slate-500">
-            {filtered.length} صيدليات معتمدة متاحة
+          <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-xs font-bold text-slate-500">
+            {filtered.length} {pCopy.availableCount}
           </Text>
           <View className="flex-row items-center gap-1">
             <View className="w-2 h-2 rounded-full bg-emerald-500" />
-            <Text className="text-[10px] text-emerald-700 font-bold">تحديث لحظي</Text>
+            <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-[10px] text-emerald-700 font-bold">
+              {pCopy.liveUpdate}
+            </Text>
           </View>
         </View>
 
@@ -305,8 +372,12 @@ export default function PharmaciesRadarScreen() {
                     </View>
                   )}
                 </View>
-                <Text className="text-base font-black text-slate-900">{pharmacy.name}</Text>
-                <Text className="text-xs text-slate-500 font-semibold">{pharmacy.nameFr}</Text>
+                <Text style={fontBlack ? { fontFamily: fontBlack } : undefined} className="text-base font-black text-slate-900">
+                  {lang === 'ar' ? pharmacy.name : pharmacy.nameFr}
+                </Text>
+                <Text style={fontRegular ? { fontFamily: fontRegular } : undefined} className="text-xs text-slate-500 font-semibold">
+                  {lang === 'ar' ? pharmacy.nameFr : pharmacy.name}
+                </Text>
                 <Text className="text-[11px] text-emerald-700 font-bold mt-0.5">
                   {pharmacy.pharmacist}
                 </Text>
@@ -328,8 +399,8 @@ export default function PharmaciesRadarScreen() {
 
             {/* Available Meds Chips */}
             <View className="mb-3">
-              <Text className="text-[10px] text-slate-400 font-bold mb-1.5 uppercase">
-                الأدوية الحيوية المتوفرة الآن :
+              <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-[10px] text-slate-400 font-bold mb-1.5 uppercase">
+                {pCopy.medsTitle}
               </Text>
               <View className="flex-row flex-wrap gap-1.5">
                 {pharmacy.availableMeds.map((med, i) => (
@@ -347,8 +418,8 @@ export default function PharmaciesRadarScreen() {
                 className="flex-1 py-2.5 bg-slate-100 active:bg-slate-200 rounded-xl flex-row items-center justify-center gap-1.5 border border-slate-200"
               >
                 <Text className="text-sm">📞</Text>
-                <Text className="text-xs font-bold text-slate-800">
-                  اتصال: {pharmacy.phoneFormatted}
+                <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-xs font-bold text-slate-800">
+                  {pCopy.callBtn}: {pharmacy.phoneFormatted}
                 </Text>
               </TouchableOpacity>
 
@@ -357,7 +428,9 @@ export default function PharmaciesRadarScreen() {
                 className="flex-1 py-2.5 bg-emerald-600 active:bg-emerald-700 rounded-xl flex-row items-center justify-center gap-1.5 shadow-sm"
               >
                 <Text className="text-sm">🛍️</Text>
-                <Text className="text-xs font-bold text-white">حجز مسبق (2h)</Text>
+                <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-xs font-bold text-white">
+                  {pCopy.reserveBtn}
+                </Text>
               </TouchableOpacity>
             </View>
           </View>
