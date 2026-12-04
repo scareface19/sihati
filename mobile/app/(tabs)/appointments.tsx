@@ -210,8 +210,30 @@ export default function DoctorsAppointmentScreen() {
                       📅 {dt.toLocaleDateString('fr-FR')} à {dt.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
                     </Text>
                   </View>
-                  <View className="bg-white px-2.5 py-1 rounded-lg border border-sky-200">
-                    <Text className="text-[10px] font-bold text-sky-700">{appt.status || 'CONFIRMÉ'}</Text>
+                  <View
+                    className={`px-2.5 py-1 rounded-lg border ${
+                      appt.status === 'COMPLETED'
+                        ? 'bg-emerald-50 border-emerald-200'
+                        : appt.status === 'IN_PROGRESS'
+                          ? 'bg-amber-50 border-amber-200'
+                          : 'bg-rose-50 border-rose-200'
+                    }`}
+                  >
+                    <Text
+                      className={`text-[10px] font-bold ${
+                        appt.status === 'COMPLETED'
+                          ? 'text-emerald-700'
+                          : appt.status === 'IN_PROGRESS'
+                            ? 'text-amber-700'
+                            : 'text-rose-700'
+                      }`}
+                    >
+                      {appt.status === 'COMPLETED'
+                        ? '🟢 انتهى'
+                        : appt.status === 'IN_PROGRESS'
+                          ? '🟡 في الداخل'
+                          : '🔴 قيد الانتظار'}
+                    </Text>
                   </View>
                 </View>
               );

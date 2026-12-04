@@ -15,14 +15,27 @@ export class ConsentsController {
     private readonly doctorsService: DoctorsService,
   ) {}
 
-  @ApiOperation({ summary: 'Demander l’accès au dossier médical d’un patient (Médecin)' })
+  private async resolvePractitioner(user: any): Promise<{ doctorId: number | null; practitionerUserId: number }> {
+    let doctorId: number | null = null;
+    if (user?.role === 'DOCTOR') {
+      try {
+        const doctor = await this.doctorsService.getDoctorByUserId(user.id);
+        doctorId = doctor.id;
+      } catch {
+        doctorId = null;
+      }
+    }
+    return { doctorId, practitionerUserId: user?.id || 1 };
+  }
+
+  @ApiOperation({ summary: 'Demander l’accès au dossier médical d’un patient (Médecin, Labo, Pharmacie)' })
   @Post('request')
   async requestConsent(
     @CurrentUser() user: any,
     @Body() body: { patientId: number },
   ) {
-    const doctor = await this.doctorsService.getDoctorByUserId(user.id);
-    return this.consentsService.requestAccess(body.patientId, doctor.id);
+    const { doctorId, practitionerUserId } = await this.resolvePractitioner(user);
+    return this.consentsService.requestAccess(body.patientId, doctorId, practitionerUserId, user?.role);
   }
 
   @ApiOperation({ summary: 'Valider le code OTP fourni par le patient' })
@@ -31,8 +44,8 @@ export class ConsentsController {
     @CurrentUser() user: any,
     @Body() body: { patientId: number; otpCode: string },
   ) {
-    const doctor = await this.doctorsService.getDoctorByUserId(user.id);
-    return this.consentsService.verifyOtp(body.patientId, doctor.id, body.otpCode);
+    const { doctorId, practitionerUserId } = await this.resolvePractitioner(user);
+    return this.consentsService.verifyOtp(body.patientId, doctorId, practitionerUserId, body.otpCode);
   }
 
   @ApiOperation({ summary: 'Vérifier si l’accès est actuellement valide' })
@@ -41,10 +54,10 @@ export class ConsentsController {
     @CurrentUser() user: any,
     @Query('patientId') patientId: string,
   ) {
-    const doctor = await this.doctorsService.getDoctorByUserId(user.id);
+    const { practitionerUserId } = await this.resolvePractitioner(user);
     const hasAccess = await this.consentsService.hasActiveConsent(
       parseInt(patientId, 10),
-      doctor.id,
+      practitionerUserId,
     );
     return { hasAccess };
   }

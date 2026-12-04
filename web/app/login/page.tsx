@@ -17,6 +17,7 @@ import {
   Loader2,
   X,
   Smartphone,
+  Activity,
 } from 'lucide-react';
 
 function LoginFormContent() {
@@ -53,6 +54,7 @@ function LoginFormContent() {
     if (role === 'ADMIN') return '/admin';
     if (role === 'DOCTOR') return '/dashboard';
     if (role === 'PHARMACY') return '/pharmacies';
+    if (role === 'LABORATORY') return '/patients';
     return '/mobile';
   };
 
@@ -206,7 +208,7 @@ function LoginFormContent() {
             </span>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
             {/* 1. DOCTOR */}
             <button
               onClick={() => handleQuickDemoLogin('dr.ali@sihati.dz', 'DOCTOR')}
@@ -261,7 +263,25 @@ function LoginFormContent() {
               <span className="text-[10px] text-purple-700 font-semibold truncate max-w-full">Admin National</span>
             </button>
 
-            {/* 4. COMPAGNON MOBILE PATIENT */}
+            {/* 4. LABORATORY */}
+            <button
+              onClick={() => handleQuickDemoLogin('labo@sihati.dz', 'LABORATORY')}
+              type="button"
+              disabled={!!activeRoleLoading}
+              className="h-24 w-full p-2.5 rounded-2xl border text-center flex flex-col items-center justify-center gap-1.5 transition-all bg-indigo-50/50 hover:bg-indigo-100/70 border-indigo-200 hover:border-indigo-300 hover:shadow-md disabled:opacity-60 group"
+            >
+              {activeRoleLoading === 'LABORATORY' ? (
+                <Loader2 className="w-5 h-5 text-indigo-600 animate-spin" />
+              ) : (
+                <div className="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center group-hover:scale-110 transition">
+                  <Activity className="w-4 h-4" />
+                </div>
+              )}
+              <span className="text-xs font-bold text-slate-900 leading-tight">مخبر / أشعة</span>
+              <span className="text-[10px] text-indigo-700 font-semibold truncate max-w-full">Labo El Baraka</span>
+            </button>
+
+            {/* 5. COMPAGNON MOBILE PATIENT */}
             <Link
               href="/mobile"
               className="h-24 w-full p-2.5 rounded-2xl border text-center flex flex-col items-center justify-center gap-1.5 transition-all bg-sky-50/70 hover:bg-sky-100/80 border-sky-200 hover:border-sky-300 hover:shadow-md group"

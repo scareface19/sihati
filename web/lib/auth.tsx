@@ -5,7 +5,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import { AlertTriangle } from 'lucide-react';
 import api from './api';
 
-export type UserRole = 'PATIENT' | 'DOCTOR' | 'ADMIN' | 'PHARMACY';
+export type UserRole = 'PATIENT' | 'DOCTOR' | 'ADMIN' | 'PHARMACY' | 'LABORATORY';
 
 export interface AuthUser {
   id: number;

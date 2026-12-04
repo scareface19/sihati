@@ -63,9 +63,9 @@ const INITIAL_STUDENTS: StudentPatient[] = [
     id: 1,
     fullName: 'Mohamed Amine BENALI',
     fullNameAr: 'محمد أمين بن علي',
-    matricule: 'ETUD-2024-SETIF-0841',
+    matricule: 'EHR-2026-SETIF-0841',
     chifaNumber: '1996 0519 2800 4512',
-    faculty: 'Faculté de Médecine - Université Sétif 1',
+    faculty: 'Dossier Médical National (CNAS)',
     age: 28,
     dateOfBirth: '14/05/1996',
     gender: 'M',
@@ -73,7 +73,7 @@ const INITIAL_STUDENTS: StudentPatient[] = [
     wilaya: 'Sétif (19)',
     commune: 'Sétif',
     phone: '0555 12 34 56',
-    email: 'mohamed.benali@univ-setif.dz',
+    email: 'mohamed.benali@reayati.dz',
     chronicDiseases: ['HTA essentielle (Hypertension)'],
     allergies: ['Pénicilline (Critique)', 'Arachides'],
     lastVisit: '2026-11-20',
@@ -83,9 +83,9 @@ const INITIAL_STUDENTS: StudentPatient[] = [
     id: 2,
     fullName: 'Amina MANSOURI',
     fullNameAr: 'أمينة منصوري',
-    matricule: 'ETUD-2024-SETIF-1044',
+    matricule: 'EHR-2026-SETIF-1044',
     chifaNumber: '2001 1904 1200 8941',
-    faculty: 'Faculté des Sciences - Informatique',
+    faculty: 'Dossier Médical National (CNAS)',
     age: 23,
     dateOfBirth: '19/04/2001',
     gender: 'F',
@@ -93,7 +93,7 @@ const INITIAL_STUDENTS: StudentPatient[] = [
     wilaya: 'Sétif (19)',
     commune: 'El Eulma',
     phone: '0661 88 44 22',
-    email: 'amina.mansouri@univ-setif.dz',
+    email: 'amina.mansouri@reayati.dz',
     chronicDiseases: ['Asthme bronchique d’effort'],
     allergies: ['Poussières / Acariens', 'Aspirine'],
     lastVisit: '2026-11-18',
@@ -103,9 +103,9 @@ const INITIAL_STUDENTS: StudentPatient[] = [
     id: 3,
     fullName: 'Yacine ZERROUKI',
     fullNameAr: 'ياسين زروقي',
-    matricule: 'ETUD-2023-ALGER-2290',
+    matricule: 'EHR-2025-ALGER-2290',
     chifaNumber: '1999 1608 3400 6612',
-    faculty: 'Faculté de Pharmacie - Alger',
+    faculty: 'Dossier Médical National (CNAS)',
     age: 25,
     dateOfBirth: '08/08/1999',
     gender: 'M',
@@ -113,7 +113,7 @@ const INITIAL_STUDENTS: StudentPatient[] = [
     wilaya: 'Alger (16)',
     commune: 'Bab El Oued',
     phone: '0770 12 99 88',
-    email: 'yacine.zerrouki@univ-alger.dz',
+    email: 'yacine.zerrouki@reayati.dz',
     chronicDiseases: [],
     allergies: ['Sulfamides'],
     lastVisit: '2026-11-15',
@@ -123,9 +123,9 @@ const INITIAL_STUDENTS: StudentPatient[] = [
     id: 4,
     fullName: 'Sara BOUKHALFA',
     fullNameAr: 'سارة بوخالفة',
-    matricule: 'ETUD-2024-CONST-3112',
+    matricule: 'EHR-2026-CONST-3112',
     chifaNumber: '2002 2503 7800 1190',
-    faculty: 'Faculté de Génie des Procédés',
+    faculty: 'Dossier Médical National (CNAS)',
     age: 22,
     dateOfBirth: '03/03/2002',
     gender: 'F',
@@ -133,7 +133,7 @@ const INITIAL_STUDENTS: StudentPatient[] = [
     wilaya: 'Constantine (25)',
     commune: 'El Khroub',
     phone: '0560 34 56 78',
-    email: 'sara.boukhalfa@univ-constantine.dz',
+    email: 'sara.boukhalfa@reayati.dz',
     chronicDiseases: ['Diabète Type 1 sous insuline'],
     allergies: ['Lactose'],
     lastVisit: '2026-11-21',
@@ -143,9 +143,9 @@ const INITIAL_STUDENTS: StudentPatient[] = [
     id: 5,
     fullName: 'Walid CHERIFI',
     fullNameAr: 'وليد شريفي',
-    matricule: 'ETUD-2023-SETIF-4412',
+    matricule: 'EHR-2025-SETIF-4412',
     chifaNumber: '2000 1912 6500 7823',
-    faculty: 'Faculté des Sciences Économiques',
+    faculty: 'Dossier Médical National (CNAS)',
     age: 24,
     dateOfBirth: '12/12/2000',
     gender: 'M',
@@ -153,7 +153,7 @@ const INITIAL_STUDENTS: StudentPatient[] = [
     wilaya: 'Sétif (19)',
     commune: 'Ain Oulmene',
     phone: '0671 22 33 44',
-    email: 'walid.cherifi@univ-setif.dz',
+    email: 'walid.cherifi@reayati.dz',
     chronicDiseases: [],
     allergies: [],
     lastVisit: '2026-10-30',
@@ -163,9 +163,9 @@ const INITIAL_STUDENTS: StudentPatient[] = [
     id: 6,
     fullName: 'Nour El Houda BELKACEM',
     fullNameAr: 'نور الهدى بلقاسم',
-    matricule: 'ETUD-2024-BATNA-5589',
+    matricule: 'EHR-2026-BATNA-5589',
     chifaNumber: '2003 0507 9000 3341',
-    faculty: 'Institut de Santé & Soins Infirmiers',
+    faculty: 'Dossier Médical National (CNAS)',
     age: 21,
     dateOfBirth: '07/07/2003',
     gender: 'F',
@@ -173,7 +173,7 @@ const INITIAL_STUDENTS: StudentPatient[] = [
     wilaya: 'Batna (05)',
     commune: 'Batna',
     phone: '0552 44 66 88',
-    email: 'nour.belkacem@univ-batna.dz',
+    email: 'nour.belkacem@reayati.dz',
     chronicDiseases: ['Anémie ferriprive'],
     allergies: ['Iode'],
     lastVisit: '2026-11-19',
@@ -183,9 +183,9 @@ const INITIAL_STUDENTS: StudentPatient[] = [
     id: 7,
     fullName: 'Karim MEZIANE',
     fullNameAr: 'كريم مزيان',
-    matricule: 'ETUD-2023-ORAN-7701',
+    matricule: 'EHR-2025-ORAN-7701',
     chifaNumber: '1998 3105 1100 9087',
-    faculty: 'Faculté d’Architecture & Urbanisme',
+    faculty: 'Dossier Médical National (CNAS)',
     age: 26,
     dateOfBirth: '05/05/1998',
     gender: 'M',
@@ -193,7 +193,7 @@ const INITIAL_STUDENTS: StudentPatient[] = [
     wilaya: 'Oran (31)',
     commune: 'Es Senia',
     phone: '0772 89 01 23',
-    email: 'karim.meziane@univ-oran.dz',
+    email: 'karim.meziane@reayati.dz',
     chronicDiseases: ['Migraine ophtalmique'],
     allergies: ['AINS (Anti-inflammatoires)'],
     lastVisit: '2026-11-10',
@@ -203,9 +203,9 @@ const INITIAL_STUDENTS: StudentPatient[] = [
     id: 8,
     fullName: 'Ines HADDAD',
     fullNameAr: 'إيناس حداد',
-    matricule: 'ETUD-2024-SETIF-9011',
+    matricule: 'EHR-2026-SETIF-9011',
     chifaNumber: '2002 1909 4300 1289',
-    faculty: 'Faculté des Sciences de la Nature',
+    faculty: 'Dossier Médical National (CNAS)',
     age: 22,
     dateOfBirth: '19/09/2002',
     gender: 'F',
@@ -213,7 +213,7 @@ const INITIAL_STUDENTS: StudentPatient[] = [
     wilaya: 'Sétif (19)',
     commune: 'Bougaa',
     phone: '0663 11 22 33',
-    email: 'ines.haddad@univ-setif.dz',
+    email: 'ines.haddad@reayati.dz',
     chronicDiseases: ['Hypothyroïdie (Lévothyrox)'],
     allergies: [],
     lastVisit: '2026-11-14',
@@ -223,7 +223,7 @@ const INITIAL_STUDENTS: StudentPatient[] = [
 
 export default function PatientsListPage() {
   return (
-    <AuthGuard allowedRoles={['DOCTOR', 'ADMIN', 'PATIENT', 'PHARMACY']}>
+    <AuthGuard allowedRoles={['DOCTOR', 'ADMIN', 'PATIENT', 'PHARMACY', 'LABORATORY']}>
       <PatientsListContent />
     </AuthGuard>
   );
@@ -245,7 +245,7 @@ function PatientsListContent() {
   const [newStudent, setNewStudent] = useState({
     fullName: '',
     fullNameAr: '',
-    faculty: 'Faculté de Médecine - Université Sétif 1',
+    faculty: 'Dossier Médical National (CNAS)',
     age: 20,
     dateOfBirth: '2004-01-01',
     gender: 'M' as 'M' | 'F',
@@ -271,9 +271,9 @@ function PatientsListContent() {
               id: p.id,
               fullName: fn,
               fullNameAr: fn,
-              matricule: `ETUD-2024-${p.wilaya || 'SETIF'}-${String(p.id).padStart(4, '0')}`,
+              matricule: `EHR-2026-${p.wilaya || 'SETIF'}-${String(p.id).padStart(4, '0')}`,
               chifaNumber: `199${p.id} 0519 2800 ${4500 + p.id}`,
-              faculty: 'Pôle Médical Universitaire',
+              faculty: 'Dossier Médical National',
               age: p.dateOfBirth ? Math.max(18, new Date().getFullYear() - new Date(p.dateOfBirth).getFullYear()) : 24,
               dateOfBirth: p.dateOfBirth || '2000-01-01',
               gender: (p.gender === 'F' ? 'F' : 'M') as 'M' | 'F',
@@ -351,7 +351,7 @@ function PatientsListContent() {
     return { total, chronicCount, allergiesCount, setifCount };
   }, [students]);
 
-  // Ajouter un nouvel étudiant
+  // Ajouter un nouvel patient
   const handleAddStudent = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newStudent.fullName) return;
@@ -361,7 +361,7 @@ function PatientsListContent() {
       id: newId,
       fullName: newStudent.fullName,
       fullNameAr: newStudent.fullNameAr || newStudent.fullName,
-      matricule: `ETUD-2024-SETIF-${String(newId).padStart(4, '0')}`,
+      matricule: `EHR-2026-SETIF-${String(newId).padStart(4, '0')}`,
       chifaNumber: `2004 1901 0000 ${String(1000 + newId)}`,
       faculty: newStudent.faculty,
       age: Number(newStudent.age) || 20,
@@ -371,7 +371,7 @@ function PatientsListContent() {
       wilaya: newStudent.wilaya,
       commune: newStudent.commune,
       phone: newStudent.phone || '0550 00 00 00',
-      email: `${newStudent.fullName.toLowerCase().replace(/\s+/g, '.')}@univ-setif.dz`,
+      email: `${newStudent.fullName.toLowerCase().replace(/\s+/g, '.')}@reayati.dz`,
       chronicDiseases: newStudent.chronicDiseases ? [newStudent.chronicDiseases] : [],
       allergies: newStudent.allergies ? [newStudent.allergies] : [],
       lastVisit: new Date().toISOString().split('T')[0],
@@ -383,7 +383,7 @@ function PatientsListContent() {
     setNewStudent({
       fullName: '',
       fullNameAr: '',
-      faculty: 'Faculté de Médecine - Université Sétif 1',
+      faculty: 'Dossier Médical National (CNAS)',
       age: 20,
       dateOfBirth: '2004-01-01',
       gender: 'M',
@@ -410,16 +410,16 @@ function PatientsListContent() {
                 <span>{isRTL ? 'المركز الطبي الجامعي • صحّتي' : 'Centre Médical Universitaire • Sihati'}</span>
               </span>
               <span className="px-2.5 py-0.5 bg-blue-100 text-blue-800 text-[11px] font-bold rounded-full">
-                {isRTL ? `${stats.total} طالب ومريض مسجل` : `${stats.total} étudiants & patients`}
+                {isRTL ? `${stats.total} مريض ومريض مسجل` : `${stats.total} patients & patients`}
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-              {isRTL ? 'سجل ودليل الطلبة والمرضى (Dossiers Médicaux)' : 'Répertoire & Dossiers des Étudiants et Patients'}
+              {isRTL ? 'سجل ودليل المرضى والمرضى (Dossiers Médicaux)' : 'Répertoire & Dossiers des Patients et Patients'}
             </h1>
             <p className="text-sm text-slate-500 max-w-3xl">
               {isRTL
-                ? 'استعراض القائمة الشاملة لجميع الطلبة والمرضى المسجلين، مع إمكانية البحث الفوري، الفرز حسب الحالة الصحية، والوصول المباشر إلى الملف الطبي الشامل 360° لكل طالب.'
-                : 'Consultez la liste complète des étudiants et patients enregistrés. Recherche instantanée par matricule ou carte Chifa, suivi des affections chroniques et ouverture directe du dossier médical 360°.'}
+                ? 'استعراض القائمة الشاملة لجميع المرضى والمرضى المسجلين، مع إمكانية البحث الفوري، الفرز حسب الحالة الصحية، والوصول المباشر إلى الملف الطبي الشامل 360° لكل مريض.'
+                : 'Consultez la liste complète des patients et citoyens enregistrés. Recherche instantanée par matricule ou carte Chifa, suivi des affections chroniques et ouverture directe du dossier médical 360°.'}
             </p>
           </div>
 
@@ -429,7 +429,7 @@ function PatientsListContent() {
               className="flex-1 sm:flex-none px-4 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl shadow-sm shadow-emerald-200 transition flex items-center justify-center gap-2 text-sm"
             >
               <UserPlus className="w-4 h-4" />
-              <span>{isRTL ? 'تسجيل طالب / مريض جديد' : 'Nouveau Dossier Étudiant'}</span>
+              <span>{isRTL ? 'تسجيل مريض / مواطن جديد' : 'Nouveau Dossier Patient'}</span>
             </button>
             <button
               onClick={() => window.print()}
@@ -450,7 +450,7 @@ function PatientsListContent() {
               <Users className="w-6 h-6" />
             </div>
             <div>
-              <p className="text-xs text-slate-500 font-bold uppercase tracking-wider">{isRTL ? 'إجمالي الطلبة' : 'Total Étudiants'}</p>
+              <p className="text-xs text-slate-500 font-bold uppercase tracking-wider">{isRTL ? 'إجمالي المرضى' : 'Total Patients'}</p>
               <p className="text-2xl font-black text-slate-900">{stats.total}</p>
             </div>
           </div>
@@ -501,7 +501,7 @@ function PatientsListContent() {
                 placeholder={
                   isRTL
                     ? 'ابحث بالاسم، رقم التسجيل، بطاقة الشفاء، الولاية، التخصص...'
-                    : 'Rechercher par nom, matricule étudiant, carte Chifa, wilaya, faculté...'
+                    : 'Rechercher par nom, matricule patient, carte Chifa, wilaya, faculté...'
                 }
                 className="w-full ps-11 pe-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition"
               />
@@ -550,7 +550,7 @@ function PatientsListContent() {
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
               }`}
             >
-              {isRTL ? 'جميع الطلبة' : 'Tous les Étudiants'} ({students.length})
+              {isRTL ? 'جميع المرضى' : 'Tous les Patients'} ({students.length})
             </button>
             <button
               onClick={() => setSelectedFilter('CHRONIC')}
@@ -605,7 +605,7 @@ function PatientsListContent() {
           <div className="bg-white rounded-3xl p-12 text-center border border-slate-200">
             <Users className="w-12 h-12 text-slate-300 mx-auto mb-3" />
             <h3 className="text-lg font-bold text-slate-800">
-              {isRTL ? 'لم يتم العثور على أي طالب أو مريض' : 'Aucun étudiant trouvé'}
+              {isRTL ? 'لم يتم العثور على أي مريض أو مريض' : 'Aucun patient trouvé'}
             </h3>
             <p className="text-sm text-slate-500 mt-1">
               {isRTL ? 'جرب تغيير عبارة البحث أو إزالة المرشحات.' : 'Essayez de modifier votre recherche ou vos filtres.'}
@@ -629,7 +629,7 @@ function PatientsListContent() {
               <table className="w-full text-start text-xs">
                 <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase tracking-wider text-[11px]">
                   <tr>
-                    <th className="py-4 px-5 text-start">{isRTL ? 'الطالب / المريض' : 'Étudiant / Patient'}</th>
+                    <th className="py-4 px-5 text-start">{isRTL ? 'المريض / المريض' : 'Patient / Citoyen'}</th>
                     <th className="py-4 px-4 text-start">{isRTL ? 'رقم التسجيل & الشفاء' : 'Matricule & Chifa'}</th>
                     <th className="py-4 px-4 text-start">{isRTL ? 'الكلية / الجامعة' : 'Faculté / Établissement'}</th>
                     <th className="py-4 px-3 text-center">{isRTL ? 'الزمرة' : 'Groupe'}</th>
@@ -785,7 +785,7 @@ function PatientsListContent() {
                   {/* Badges Matricule & Faculté */}
                   <div className="space-y-1.5 pt-1">
                     <div className="flex items-center justify-between text-[11px] bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-100">
-                      <span className="text-slate-500 font-bold">{isRTL ? 'رقم التسجيل:' : 'Matricule:'}</span>
+                      <span className="text-slate-500 font-bold">{isRTL ? 'رقم الملف:' : 'N° Dossier:'}</span>
                       <span className="font-mono font-bold text-slate-800">{student.matricule}</span>
                     </div>
 
@@ -859,7 +859,7 @@ function PatientsListContent() {
                 </div>
                 <div>
                   <h3 className="font-extrabold text-slate-900 text-lg">
-                    {isRTL ? 'إضافة طالب / مريض جديد' : 'Enregistrer un Étudiant / Patient'}
+                    {isRTL ? 'إضافة مريض جديد' : 'Enregistrer un Patient'}
                   </h3>
                   <p className="text-xs text-slate-400">
                     {isRTL ? 'تسجيل فوري للملف الصحي الجامعي' : 'Création immédiate du dossier médical partagé'}
@@ -950,13 +950,13 @@ function PatientsListContent() {
 
               <div>
                 <label className="block font-bold text-slate-700 mb-1">
-                  {isRTL ? 'الكلية / المعهد الجامعي:' : 'Faculté / Institut Universitaire'}
+                  {isRTL ? 'الرقم الوطني (NIN):' : 'Numéro d’Identification Nationale (NIN)'}
                 </label>
                 <input
                   type="text"
                   value={newStudent.faculty}
                   onChange={(e) => setNewStudent({ ...newStudent, faculty: e.target.value })}
-                  placeholder="Ex: Faculté de Médecine - Université Sétif 1"
+                  placeholder="Ex: Dossier Médical National (CNAS)"
                   className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none"
                 />
               </div>

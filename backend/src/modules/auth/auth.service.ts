@@ -1,6 +1,7 @@
 import {
   Injectable,
   ConflictException,
+  BadRequestException,
   UnauthorizedException,
   NotFoundException,
 } from '@nestjs/common';
@@ -33,10 +34,26 @@ export class AuthService {
       throw new ConflictException('Ce numéro de téléphone ou cet email est déjà utilisé');
     }
 
+    const isPatient = (dto.role || UserRole.PATIENT) === UserRole.PATIENT;
+    const cleanNin = dto.nin ? dto.nin.replace(/\s+/g, '').trim() : '';
+
+    if (isPatient) {
+      if (!cleanNin || cleanNin.length < 10 || cleanNin.length > 18) {
+        throw new BadRequestException(
+          "Le Numéro d'Identification Nationale (NIN, 10 à 18 chiffres) est obligatoire pour créer votre dossier médical unique."
+        );
+      }
+      const existingNin = await this.patientRepo.findOne({ where: { nin: cleanNin } });
+      if (existingNin) {
+        throw new ConflictException(
+          "Un dossier médical national existe déjà pour ce NIN. Chaque citoyen ne peut posséder qu'un seul compte et un seul dossier."
+        );
+      }
+    }
+
     const salt = await bcrypt.genSalt(10);
     const passwordHash = await bcrypt.hash(dto.password, salt);
 
-    const isPatient = (dto.role || UserRole.PATIENT) === UserRole.PATIENT;
     const user = this.userRepo.create({
       phone: dto.phone,
       email: dto.email || null,
@@ -52,6 +69,7 @@ export class AuthService {
       const emergencyToken = 'sihati-' + Math.random().toString(36).substring(2, 10) + '-' + Date.now();
       const patient = this.patientRepo.create({
         userId: user.id,
+        nin: cleanNin || null,
         wilaya: dto.wilaya || 'Sétif',
         commune: dto.commune || 'Sétif Centre',
         dateOfBirth: dto.dateOfBirth || null,
@@ -120,6 +138,17 @@ export class AuthService {
       targetPhone = '0770123456';
       targetFirstName = 'يوسف';
       targetLastName = 'بلمعزة';
+    } else if (
+      cleanLower === 'lab' ||
+      cleanLower === 'labo' ||
+      cleanLower === 'laboratoire' ||
+      cleanLower.includes('labo@')
+    ) {
+      targetEmail = 'labo@sihati.dz';
+      targetRole = UserRole.LABORATORY;
+      targetPhone = '0555998877';
+      targetFirstName = 'مخبر';
+      targetLastName = 'البركة للتحاليل';
     } else if (
       cleanLower === 'patient' ||
       cleanLower === 'citoyen' ||

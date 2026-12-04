@@ -95,6 +95,19 @@ export class SeedService implements OnApplicationBootstrap {
         await this.medRepo.save(chunk);
       }
       this.logger.log(`${entities.length} médicaments insérés dans MySQL.`);
+    } else {
+      const fallbackMeds = [
+        { registrationNumber: 'DZ-2025-001', code: 'MIP-001', dci: 'Paracétamol', brandName: 'DOLIPRANE', form: 'Comprimé', dosage: '1000 mg', packaging: 'B/8' },
+        { registrationNumber: 'DZ-2025-002', code: 'MIP-002', dci: 'Valsartan', brandName: 'TAREG', form: 'Comprimé pelliculé', dosage: '80 mg', packaging: 'B/28' },
+        { registrationNumber: 'DZ-2025-003', code: 'MIP-003', dci: 'Amoxicilline + Acide Clavulanique', brandName: 'AUGMENTIN', form: 'Comprimé', dosage: '1 g', packaging: 'B/14' },
+        { registrationNumber: 'DZ-2025-004', code: 'MIP-004', dci: 'Acide Acétylsalicylique', brandName: 'KARDEGIC', form: 'Sachet', dosage: '75 mg', packaging: 'B/30' },
+        { registrationNumber: 'DZ-2025-005', code: 'MIP-005', dci: 'Metformine', brandName: 'GLUCOPHAGE', form: 'Comprimé', dosage: '850 mg', packaging: 'B/30' },
+        { registrationNumber: 'DZ-2025-006', code: 'MIP-006', dci: 'Oméprazole', brandName: 'MOPRAL', form: 'Gélule', dosage: '20 mg', packaging: 'B/14' },
+        { registrationNumber: 'DZ-2025-007', code: 'MIP-007', dci: 'Salbutamol', brandName: 'VENTOLINE', form: 'Aérosol', dosage: '100 µg', packaging: 'Fl/200d' },
+        { registrationNumber: 'DZ-2025-008', code: 'MIP-008', dci: 'Cholécalciférol', brandName: 'VITAMINE D3', form: 'Ampoule buvable', dosage: '200 000 UI', packaging: 'B/1' },
+      ];
+      await this.medRepo.save(fallbackMeds.map((m) => this.medRepo.create({ ...m, isAuthorized: true })));
+      this.logger.log(`${fallbackMeds.length} médicaments officiels par défaut insérés.`);
     }
   }
 

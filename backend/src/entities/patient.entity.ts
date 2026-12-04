@@ -21,6 +21,9 @@ export class Patient {
   @Column({ name: 'user_id', unique: true })
   userId: number;
 
+  @Column({ name: 'nin', length: 18, unique: true, nullable: true })
+  nin: string;
+
   @OneToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'user_id' })
   user: User;

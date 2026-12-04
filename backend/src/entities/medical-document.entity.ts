@@ -39,19 +39,25 @@ export class MedicalDocument {
   })
   documentType: DocumentType;
 
-  @Column({ name: 'file_url', length: 255 })
+  @Column({ name: 'file_url', type: 'text' })
   fileUrl: string;
 
   @Column({ name: 'file_size', default: 0 })
   fileSize: number;
 
-  @Column({ name: 'mime_type', length: 50, default: 'application/pdf' })
+  @Column({ name: 'mime_type', length: 80, default: 'application/pdf' })
   mimeType: string;
+
+  @Column({ name: 'test_date', length: 30, nullable: true })
+  testDate: string;
+
+  @Column({ name: 'extracted_data', type: 'text', nullable: true })
+  extractedData: string;
 
   @Column({
     name: 'uploaded_by',
     type: 'simple-enum',
-    enum: ['PATIENT', 'DOCTOR', 'LAB'],
+    enum: ['PATIENT', 'DOCTOR', 'LAB', 'PHARMACY'],
     default: 'PATIENT',
   })
   uploadedBy: string;

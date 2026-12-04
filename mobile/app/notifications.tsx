@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import axios from 'axios';
+import { apiRequest } from '../services/api';
 
 interface NotificationItem {
   id: number;
@@ -76,17 +76,12 @@ export default function NotificationsScreen() {
 
   const fetchLiveNotifications = async () => {
     try {
-      const res = await axios.get('http://10.0.2.2:3001/notifications?role=PATIENT');
-      if (Array.isArray(res.data) && res.data.length > 0) {
-        setNotifications(res.data);
+      const data = await apiRequest({ method: 'GET', url: '/notifications?role=PATIENT' });
+      if (Array.isArray(data) && data.length > 0) {
+        setNotifications(data);
       }
-    } catch (e) {
-      try {
-        const res = await axios.get('http://localhost:3001/notifications?role=PATIENT');
-        if (Array.isArray(res.data) && res.data.length > 0) {
-          setNotifications(res.data);
-        }
-      } catch (err) {}
+    } catch {
+      // Keep fallback notifications
     }
   };
 
@@ -121,6 +116,8 @@ export default function NotificationsScreen() {
 
   const getIcon = (type: string) => {
     switch (type) {
+      case 'CONSENT_OTP':
+        return '🔐';
       case 'ORDER_STATUS_CHANGED':
       case 'ORDER_CREATED':
         return '💊';

@@ -116,6 +116,7 @@ export default function MobilePatientCompanionPage() {
   // Registration Form State
   const [regFirstName, setRegFirstName] = useState('');
   const [regLastName, setRegLastName] = useState('');
+  const [regNin, setRegNin] = useState('');
   const [regPhone, setRegPhone] = useState('');
   const [regWilaya, setRegWilaya] = useState('Sétif (19)');
   const [regBloodGroup, setRegBloodGroup] = useState('O+');
@@ -196,8 +197,9 @@ export default function MobilePatientCompanionPage() {
 
   const handleRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!regFirstName.trim() || !regLastName.trim() || !regPhone.trim()) {
-      triggerToast('Veuillez remplir tous les champs obligatoires.');
+    const cleanNin = regNin.replace(/\s+/g, '').trim();
+    if (!regFirstName.trim() || !regLastName.trim() || !cleanNin || !regPhone.trim()) {
+      triggerToast('Veuillez remplir nom, prénom, NIN (10-18 chiffres) et téléphone.');
       return;
     }
     setAuthLoading(true);
@@ -205,6 +207,7 @@ export default function MobilePatientCompanionPage() {
       const payload = {
         firstName: regFirstName.trim(),
         lastName: regLastName.trim(),
+        nin: cleanNin,
         phone: regPhone.trim(),
         wilaya: regWilaya.replace(/\s*\(.*\)/, '').trim(),
         bloodGroup: regBloodGroup,
@@ -301,7 +304,8 @@ export default function MobilePatientCompanionPage() {
               </div>
 
               <div>
-                <h1 className="text-2xl font-black text-slate-900 tracking-tight">SIHATI • صحتي</h1>
+                <img src="/images/reayati-logo.png" alt="Reayati" className="w-20 h-20 rounded-2xl mx-auto mb-3 shadow-sm border border-emerald-100 object-cover" />
+                <h1 className="text-2xl font-black text-slate-900 tracking-tight">REAYATI • رعايتي</h1>
                 <p className="text-xs text-slate-500 mt-1 max-w-[280px] mx-auto leading-relaxed">
                   Portail Mobile Citoyen & Dossier Médical Numérique National
                 </p>
@@ -430,6 +434,18 @@ export default function MobilePatientCompanionPage() {
                     className="w-full px-3 py-2 text-xs font-semibold border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-sky-500"
                   />
                 </div>
+              </div>
+              <div>
+                <label className="block text-[10px] font-bold text-sky-700 uppercase mb-1">NIN / رقم التعريف الوطني *</label>
+                <input
+                  type="text"
+                  required
+                  maxLength={18}
+                  value={regNin}
+                  onChange={(e) => setRegNin(e.target.value)}
+                  placeholder="199819001234567890"
+                  className="w-full px-3 py-2 text-xs font-mono font-bold border border-sky-200 rounded-xl bg-sky-50/50 outline-none focus:ring-2 focus:ring-sky-500"
+                />
               </div>
 
               <div>
@@ -580,7 +596,7 @@ export default function MobilePatientCompanionPage() {
               </div>
 
               <div>
-                <h1 className="text-2xl font-black text-slate-900 tracking-tight">SIHATI</h1>
+                <h1 className="text-2xl font-black text-slate-900 tracking-tight">REAYATI • رعايتي</h1>
                 <p className="text-xs text-slate-500 mt-2 max-w-[260px] mx-auto leading-relaxed">
                   Votre compagnon médical numérique algérien. Simple. Sécurisé. Toujours avec vous.
                 </p>
@@ -1715,7 +1731,7 @@ export default function MobilePatientCompanionPage() {
 
       {/* Footer link to switch back */}
       <div className="mt-4 text-center text-xs text-slate-400">
-        SIHATI Mobile Companion • Prototype conforme aux maquettes
+        REAYATI Mobile Companion • رعايتي • Prototype conforme aux maquettes
       </div>
     </div>
   );

@@ -27,14 +27,15 @@ export default function RegisterPage() {
   const router = useRouter();
   const { dir, language } = useLanguage();
 
-  // Mode: Professionnels Médecin, Pharmacien, ou Patient
-  const [role, setRole] = useState<'PATIENT' | 'DOCTOR' | 'PHARMACY'>('DOCTOR');
+  // Mode: Professionnels Médecin, Pharmacien, Laboratoire, ou Patient
+  const [role, setRole] = useState<'PATIENT' | 'DOCTOR' | 'PHARMACY' | 'LABORATORY'>('DOCTOR');
   const [step, setStep] = useState<1 | 2 | 3>(1);
 
   // Form State
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
+    nin: '',
     phone: '',
     email: '',
     password: '',
@@ -85,6 +86,17 @@ export default function RegisterPage() {
     if (!formData.firstName || !formData.lastName) {
       setError(language === 'ar' ? 'يرجى كتابة الاسم واللقب' : 'Veuillez saisir votre nom et prénom');
       return false;
+    }
+    if (role === 'PATIENT') {
+      const cleanNin = formData.nin.replace(/\s+/g, '').trim();
+      if (!cleanNin || cleanNin.length < 10 || cleanNin.length > 18) {
+        setError(
+          language === 'ar'
+            ? 'يرجى إدخال رقم التعريف الوطني (NIN) الصحيح (10 إلى 18 رقماً) لضمان وحدة الملف الطبي'
+            : "Veuillez saisir un Numéro d'Identification Nationale (NIN, 10 à 18 chiffres) valide pour garantir l'unicité du dossier"
+        );
+        return false;
+      }
     }
     if (!formData.phone || formData.phone.length < 9) {
       setError(language === 'ar' ? 'يرجى إدخال رقم هاتف محمول صحيح (05/06/07)' : 'Veuillez saisir un numéro de mobile algérien valide');
@@ -143,6 +155,7 @@ export default function RegisterPage() {
       };
 
       if (role === 'PATIENT') {
+        payload.nin = formData.nin.replace(/\s+/g, '').trim();
         payload.dateOfBirth = formData.dateOfBirth;
         payload.gender = formData.gender;
         payload.bloodGroup = formData.bloodGroup;
@@ -406,11 +419,11 @@ export default function RegisterPage() {
                     <label className="block text-xs font-bold text-slate-700 mb-2">
                       {language === 'ar' ? 'نوع الحساب المراد إنشاؤه :' : 'Type de compte à créer :'}
                     </label>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                       <button
                         type="button"
                         onClick={() => setRole('PATIENT')}
-                        className={`p-3.5 rounded-2xl border text-xs font-bold transition flex flex-col sm:flex-row items-center justify-center gap-2 text-center ${
+                        className={`p-3 rounded-2xl border text-xs font-bold transition flex flex-col items-center justify-center gap-1.5 text-center ${
                           role === 'PATIENT'
                             ? 'bg-emerald-600 text-white border-emerald-600 shadow-md ring-2 ring-emerald-200'
                             : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
@@ -419,31 +432,41 @@ export default function RegisterPage() {
                         <User className="w-4 h-4" />
                         <span>{language === 'ar' ? 'مواطن / مريض' : 'Citoyen / Patient'}</span>
                       </button>
-
                       <button
                         type="button"
                         onClick={() => setRole('DOCTOR')}
-                        className={`p-3.5 rounded-2xl border text-xs font-bold transition flex flex-col sm:flex-row items-center justify-center gap-2 text-center ${
+                        className={`p-3 rounded-2xl border text-xs font-bold transition flex flex-col items-center justify-center gap-1.5 text-center ${
                           role === 'DOCTOR'
                             ? 'bg-emerald-600 text-white border-emerald-600 shadow-md ring-2 ring-emerald-200'
                             : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                         }`}
                       >
                         <Stethoscope className="w-4 h-4" />
-                        <span>{language === 'ar' ? 'طبيب ممارس' : 'Médecin Praticien'}</span>
+                        <span>{language === 'ar' ? 'طبيب ممارس' : 'Médecin'}</span>
                       </button>
-
                       <button
                         type="button"
                         onClick={() => setRole('PHARMACY')}
-                        className={`p-3.5 rounded-2xl border text-xs font-bold transition flex flex-col sm:flex-row items-center justify-center gap-2 text-center ${
+                        className={`p-3 rounded-2xl border text-xs font-bold transition flex flex-col items-center justify-center gap-1.5 text-center ${
                           role === 'PHARMACY'
                             ? 'bg-emerald-600 text-white border-emerald-600 shadow-md ring-2 ring-emerald-200'
                             : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                         }`}
                       >
                         <Pill className="w-4 h-4" />
-                        <span>{language === 'ar' ? 'صيدلي معتمد' : 'Pharmacien Officine'}</span>
+                        <span>{language === 'ar' ? 'صيدلية معتمدة' : 'Pharmacie'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setRole('LABORATORY')}
+                        className={`p-3 rounded-2xl border text-xs font-bold transition flex flex-col items-center justify-center gap-1.5 text-center ${
+                          role === 'LABORATORY'
+                            ? 'bg-indigo-600 text-white border-indigo-600 shadow-md ring-2 ring-indigo-200'
+                            : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                        }`}
+                      >
+                        <Activity className="w-4 h-4" />
+                        <span>{language === 'ar' ? 'مخبر / أشعة' : 'Labo / Imagerie'}</span>
                       </button>
                     </div>
                   </div>
@@ -480,6 +503,31 @@ export default function RegisterPage() {
                       />
                     </div>
                   </div>
+
+                  {role === 'PATIENT' && (
+                    <div className="p-4 bg-sky-50/70 border border-sky-200 rounded-2xl">
+                      <label className="block text-xs font-bold text-sky-900 mb-1">
+                        {language === 'ar'
+                          ? 'رقم التعريف الوطني (NIN) - إجباري لوحدة الملف *'
+                          : "Numéro d'Identification Nationale (NIN) - Unicité du Dossier *"}
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        maxLength={18}
+                        value={formData.nin}
+                        onChange={(e) => setFormData({ ...formData, nin: e.target.value })}
+                        placeholder="199819001234567890"
+                        className="w-full px-4 py-2.5 rounded-xl border border-sky-300 bg-white text-xs font-mono font-bold focus:ring-2 focus:ring-sky-500 focus:outline-none"
+                        dir="ltr"
+                      />
+                      <span className="text-[10px] text-sky-700 mt-1 block">
+                        {language === 'ar'
+                          ? 'يضمن هذا الرقم عدم تكرار الحساب وربط كافة الاستشارات، الأدوية والتحاليل بملف طبي واحد.'
+                          : "Garantit un compte unique par citoyen et centralise toutes vos consultations, ordonnances et analyses."}
+                      </span>
+                    </div>
+                  )}
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>

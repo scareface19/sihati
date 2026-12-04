@@ -9,6 +9,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  Image,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { apiRequest, setAuthToken, setCurrentSession } from '../services/api';
@@ -74,28 +75,26 @@ export default function LoginScreen() {
       style={{ flex: 1, backgroundColor: '#F8FAFC' }}
     >
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 24 }}>
-        {/* Logo SIHATI */}
-        <View style={{ alignItems: 'center', marginBottom: 28 }}>
-          <View
+        {/* Logo REAYATI */}
+        <View style={{ alignItems: 'center', marginBottom: 24 }}>
+          <Image
+            source={require('../assets/reayati-logo.png')}
             style={{
-              width: 80,
-              height: 80,
-              borderRadius: 40,
-              backgroundColor: '#F0F9FF',
-              borderWidth: 2,
-              borderColor: '#BAE6FD',
-              alignItems: 'center',
-              justifyContent: 'center',
-              marginBottom: 16,
+              width: 124,
+              height: 124,
+              borderRadius: 28,
+              marginBottom: 14,
+              borderWidth: 1,
+              borderColor: '#E2E8F0',
             }}
-          >
-            <Text style={{ fontSize: 36, color: '#0284C7', fontWeight: '900' }}>+</Text>
-          </View>
+            resizeMode="cover"
+          />
           <Text style={{ fontSize: 28, fontWeight: '900', color: '#0F172A', letterSpacing: -0.5, fontFamily: 'Cairo_900Black' }}>
-            SIHATI • صحّتي
+            REAYATI • رعايتي
           </Text>
           <Text style={{ fontSize: 13, color: '#64748B', textAlign: 'center', marginTop: 6, maxWidth: 280, fontFamily: 'Cairo_600SemiBold' }}>
-            فضاء المواطن والملف الطبي الرقمي الوطني
+            رعاية طبية متميزة لأجلك • تطبيق المريض
+          </Text>
           </Text>
         </View>
 

@@ -795,13 +795,33 @@ function AdminPortalLight() {
   const fetchMedications = async (q: string) => {
     setMedLoading(true);
     try {
-      const res = await api.get(`/medications/search?q=${encodeURIComponent(q)}&limit=100`);
+      const res = await api.get(`/medications/search?q=${encodeURIComponent(q)}&limit=100&includeAll=true`);
       setMedications(res.data);
       setMedPage(1);
     } catch (e) {
       console.error('Erreur chargement médicaments:', e);
     } finally {
       setMedLoading(false);
+    }
+  };
+
+  const handleToggleMedAuth = async (id: number) => {
+    try {
+      const res = await api.patch(`/medications/${id}/toggle-authorization`);
+      setMedications((prev) =>
+        prev.map((m) => (m.id === id ? { ...m, isAuthorized: res.data.isAuthorized } : m)),
+      );
+      showToast(
+        res.data.isAuthorized
+          ? language === 'ar'
+            ? 'تم اعتماد الدواء للأطباء بنجاح'
+            : 'Médicament autorisé pour les médecins'
+          : language === 'ar'
+            ? 'تم تعليق الدواء مؤقتاً'
+            : 'Médicament suspendu de la liste autorisée',
+      );
+    } catch {
+      showToast('Erreur lors de la validation');
     }
   };
 
@@ -1704,6 +1724,7 @@ function AdminPortalLight() {
                       <th className="py-3 px-4">{t.colForm}</th>
                       <th className="py-3 px-4">{t.colDosage}</th>
                       <th className="py-3 px-4">{t.colCond}</th>
+                      <th className="py-3 px-4">{language === 'ar' ? 'الحالة للأطباء' : 'Autorisation'}</th>
                       <th className="py-3 px-4 text-right">{t.colActions}</th>
                     </tr>
                   </thead>
@@ -1723,6 +1744,24 @@ function AdminPortalLight() {
                           <td className="py-3 px-4 text-slate-600">{m.form}</td>
                           <td className="py-3 px-4 font-mono text-slate-800">{m.dosage}</td>
                           <td className="py-3 px-4 font-mono text-slate-500">{m.packaging}</td>
+                          <td className="py-3 px-4">
+                            <button
+                              onClick={() => handleToggleMedAuth(m.id)}
+                              className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${
+                                m.isAuthorized !== false
+                                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                                  : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'
+                              }`}
+                            >
+                              {m.isAuthorized !== false
+                                ? language === 'ar'
+                                  ? '✓ معتمد'
+                                  : '✓ Autorisé'
+                                : language === 'ar'
+                                  ? '✕ معلق'
+                                  : '✕ Suspendu'}
+                            </button>
+                          </td>
                           <td className="py-3 px-4 text-right">
                             <div className="inline-flex items-center gap-1.5">
                               <button

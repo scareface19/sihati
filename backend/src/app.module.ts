@@ -40,6 +40,7 @@ import { TraceabilityModule } from './modules/traceability/traceability.module';
 import { LicenseModule } from './modules/license/license.module';
 import { SettingsModule } from './modules/settings/settings.module';
 import { SeedModule } from './modules/seed/seed.module';
+import { AiModule } from './modules/ai/ai.module';
 
 @Module({
   controllers: [AppController],
@@ -144,6 +145,7 @@ import { SeedModule } from './modules/seed/seed.module';
     LicenseModule,
     SettingsModule,
     SeedModule,
+    AiModule,
   ],
 })
 export class AppModule {}

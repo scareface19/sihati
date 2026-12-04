@@ -6,9 +6,9 @@ import Navbar from '@/components/Navbar';
 import TrialBanner from '@/components/TrialBanner';
 
 export const metadata: Metadata = {
-  title: 'صحّتي | SIHATI - المنصة الرقمية الصحية الوطنية',
+  title: 'رعايتي | REAYATI - المنصة الرقمية الصحية الوطنية',
   description:
-    'منصة صحية رقمية موحدة تربط بين الأطباء والمرضى، تدمج الملف الطبي الموحد، زر الطوارئ، والنظام الوطني للأدوية 2025.',
+    'رعاية طبية متميزة لأجلك • طبية | صحة | عافية - المنصة الرقمية الموحدة للجهات الصحية.',
 };
 
 export default function RootLayout({
@@ -37,7 +37,7 @@ export default function RootLayout({
             <footer className="bg-white border-t border-slate-200 text-slate-500 text-xs py-8 mt-12">
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
                 <p>
-                  © 2026 <strong>مشروع ستارتاب صحّتي (SIHATI)</strong> • République Algérienne Démocratique et Populaire • Wilaya de Sétif.
+                  © 2026 <strong>منصة رعايتي (REAYATI)</strong> • رعاية طبية متميزة لأجلك • هيئة الإشراف العلمي: أ. حراق ناصير • أ. قدور صابرينة
                 </p>
                 <div className="flex items-center gap-6 text-[11px]">
                   <span className="text-emerald-700 font-bold">✓ 560 Médicaments 2025</span>

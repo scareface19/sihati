@@ -30,7 +30,9 @@ export default function HomeScreen() {
     location: 'Hydra, Alger',
     day: 'MER 27',
     time: '10:00 AM',
+    status: 'CONFIRMED',
   });
+  const [adherenceGrid, setAdherenceGrid] = useState<boolean[]>([true, true, true, false, true, true]);
 
   const loadDashboard = useCallback(async () => {
     const token = getAuthToken();
@@ -61,6 +63,7 @@ export default function HomeScreen() {
           location: upcoming.doctor?.wilaya || 'Sétif',
           day: dt.toLocaleDateString('fr-FR', { weekday: 'short', day: '2-digit' }).toUpperCase(),
           time: dt.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
+          status: upcoming.status || 'CONFIRMED',
         });
       }
     } catch {
@@ -145,6 +148,30 @@ export default function HomeScreen() {
           </View>
         </View>
 
+        {/* Boutons d'Action Urgence SOS + البطاقة الصحية 3D (مثل بطاقة الطالب في بروغرس) */}
+        <View className="flex-row gap-2.5 mb-4">
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() => router.push('/chifa-card')}
+            className="flex-1 bg-slate-900 rounded-2xl p-3.5 flex-row items-center justify-center gap-2 shadow-xs"
+          >
+            <Text className="text-lg">💳</Text>
+            <Text style={{ fontFamily: 'Cairo_700Bold' }} className="text-white text-xs font-bold">
+              بطاقة الطوارئ 3D
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() => router.push('/emergency-sos')}
+            className="flex-1 bg-rose-600 rounded-2xl p-3.5 flex-row items-center justify-center gap-2 shadow-xs"
+          >
+            <Text className="text-lg">🚨</Text>
+            <Text style={{ fontFamily: 'Cairo_700Bold' }} className="text-white text-xs font-bold">
+              طوارئ SOS
+            </Text>
+          </TouchableOpacity>
+        </View>
+
         {/* Radar des Pharmacies de Garde (صيدليات الحراسة) */}
         <TouchableOpacity
           activeOpacity={0.85}
@@ -210,7 +237,35 @@ export default function HomeScreen() {
             <View className="flex-1 pr-2">
               <Text className="text-xs font-black text-slate-900">{nextAppt.doctorName}</Text>
               <Text className="text-[11px] text-sky-600 font-bold mt-0.5">{nextAppt.specialty}</Text>
-              <Text className="text-[10px] text-slate-400 mt-1">📍 {nextAppt.location}</Text>
+              <View className="flex-row items-center gap-2 mt-1">
+                <Text className="text-[10px] text-slate-400">📍 {nextAppt.location}</Text>
+                <View
+                  className={`px-2 py-0.5 rounded-full ${
+                    nextAppt.status === 'COMPLETED'
+                      ? 'bg-emerald-100'
+                      : nextAppt.status === 'IN_PROGRESS'
+                        ? 'bg-amber-100'
+                        : 'bg-rose-100'
+                  }`}
+                >
+                  <Text
+                    style={{ fontFamily: 'Cairo_700Bold' }}
+                    className={`text-[9px] font-bold ${
+                      nextAppt.status === 'COMPLETED'
+                        ? 'text-emerald-700'
+                        : nextAppt.status === 'IN_PROGRESS'
+                          ? 'text-amber-700'
+                          : 'text-rose-700'
+                    }`}
+                  >
+                    {nextAppt.status === 'COMPLETED'
+                      ? '🟢 انتهى'
+                      : nextAppt.status === 'IN_PROGRESS'
+                        ? '🟡 في الداخل عند الطبيب'
+                        : '🔴 قيد الانتظار'}
+                  </Text>
+                </View>
+              </View>
             </View>
             <View className="bg-sky-50 border border-sky-100 rounded-xl px-3 py-2 items-center">
               <Text className="text-xs font-black text-sky-800 uppercase">{nextAppt.day}</Text>
@@ -249,6 +304,52 @@ export default function HomeScreen() {
               </Text>
             </View>
           </TouchableOpacity>
+        </View>
+        {/* ربط ذكي لصحتك (Assistant IA Santé - Screen 10) */}
+        <View className="bg-indigo-50 border border-indigo-200 rounded-2xl p-3.5 mb-4">
+          <View className="flex-row items-center justify-between mb-1.5">
+            <Text style={{ fontFamily: 'Cairo_900Black' }} className="text-xs font-black text-indigo-900">
+              🧬 ربط ذكي لصحتك (IA)
+            </Text>
+            <View className="bg-white px-2 py-0.5 rounded-md border border-indigo-200">
+              <Text className="text-[9px] font-bold text-indigo-700">قانون 18-07</Text>
+            </View>
+          </View>
+          <Text style={{ fontFamily: 'Cairo_600SemiBold' }} className="text-[11px] text-indigo-800 leading-relaxed">
+            ضغط الدم مستقر (12/8) ونسبة الالتزام بالدواء {Math.round((adherenceGrid.filter(Boolean).length / adherenceGrid.length) * 100)}%. ننصحك بشرب 1.5 لتر ماء وتجنب الأدوية المحتوية على البنسلين.
+          </Text>
+        </View>
+
+        {/* جدول الالتزام بالأدوية (صباح / مساء) + نسبة الالتزام */}
+        <View className="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs mb-24">
+          <View className="flex-row justify-between items-center mb-2">
+            <Text style={{ fontFamily: 'Cairo_700Bold' }} className="text-xs font-bold text-slate-900">
+              💊 جدول الالتزام: Antibiotique (صباح / مساء)
+            </Text>
+            <View className="bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+              <Text style={{ fontFamily: 'Cairo_900Black' }} className="text-[10px] font-black text-emerald-700">
+                الالتزام {Math.round((adherenceGrid.filter(Boolean).length / adherenceGrid.length) * 100)}%
+              </Text>
+            </View>
+          </View>
+          <View className="flex-row justify-between gap-1.5">
+            {adherenceGrid.map((done, idx) => (
+              <TouchableOpacity
+                key={idx}
+                onPress={() =>
+                  setAdherenceGrid((prev) => prev.map((v, i) => (i === idx ? !v : v)))
+                }
+                className={`flex-1 py-2 rounded-xl items-center border ${
+                  done ? 'bg-emerald-50 border-emerald-300' : 'bg-rose-50 border-rose-300'
+                }`}
+              >
+                <Text className="text-[10px] font-bold text-slate-500">{idx + 1}</Text>
+                <Text className={`text-xs font-black mt-0.5 ${done ? 'text-emerald-700' : 'text-rose-600'}`}>
+                  {done ? '✓' : '✗'}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
         </View>
       </ScrollView>
 

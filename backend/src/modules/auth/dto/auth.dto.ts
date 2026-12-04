@@ -29,6 +29,10 @@ export class RegisterDto {
   // Patient optional fields
   @IsString()
   @IsOptional()
+  nin?: string;
+
+  @IsString()
+  @IsOptional()
   dateOfBirth?: string;
 
   @IsString()

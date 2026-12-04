@@ -29,12 +29,15 @@ export class AccessConsent {
   @JoinColumn({ name: 'patient_id' })
   patient: Patient;
 
-  @Column({ name: 'doctor_id' })
+  @Column({ name: 'doctor_id', nullable: true })
   doctorId: number;
 
-  @ManyToOne(() => Doctor, { onDelete: 'CASCADE' })
+  @ManyToOne(() => Doctor, { nullable: true, onDelete: 'CASCADE' })
   @JoinColumn({ name: 'doctor_id' })
   doctor: Doctor;
+
+  @Column({ name: 'practitioner_user_id', nullable: true })
+  practitionerUserId: number;
 
   @Index()
   @Column({ name: 'otp_code', length: 6, nullable: true })

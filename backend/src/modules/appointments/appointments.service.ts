@@ -50,4 +50,30 @@ export class AppointmentsService {
     if (notes) appt.notes = notes;
     return this.appointmentRepo.save(appt);
   }
+
+  async shiftDoctorQueue(doctorId: number, minutes = 30) {
+    const all = await this.appointmentRepo.find({
+      where: { doctorId },
+      relations: ['patient', 'patient.user'],
+    });
+    const waiting = all.filter(
+      (a) => a.status === AppointmentStatus.PENDING || a.status === AppointmentStatus.CONFIRMED,
+    );
+
+    const deltaMs = minutes * 60 * 1000;
+    for (const appt of waiting) {
+      const current = new Date(appt.appointmentDate).getTime();
+      appt.appointmentDate = new Date(current + deltaMs);
+      appt.notes = appt.notes
+        ? `${appt.notes} | +${minutes} min`
+        : `Décalé de +${minutes} min par le médecin`;
+      await this.appointmentRepo.save(appt);
+    }
+
+    return {
+      shiftedCount: waiting.length,
+      minutes,
+      message: `${waiting.length} rendez-vous décalé(s) de +${minutes} minutes.`,
+    };
+  }
 }

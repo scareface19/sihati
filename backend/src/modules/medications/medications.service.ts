@@ -10,19 +10,27 @@ export class MedicationsService {
     private readonly medicationRepo: Repository<Medication>,
   ) {}
 
-  // Recherche par Nom de Marque ou DCI
-  async search(query: string, limit: number = 25): Promise<Medication[]> {
-    if (!query || query.trim().length === 0) {
-      return this.medicationRepo.find({ take: limit, order: { brandName: 'ASC' } });
+  // Recherche par Nom de Marque ou DCI (uniquement les médicaments autorisés par l'Admin par défaut)
+  async search(query: string, limit: number = 25, includeAll: boolean = false): Promise<Medication[]> {
+    const qb = this.medicationRepo.createQueryBuilder('m');
+
+    if (!includeAll) {
+      qb.andWhere('m.isAuthorized = :auth', { auth: true });
     }
 
-    const cleanQ = `%${query.trim()}%`;
-    return this.medicationRepo
-      .createQueryBuilder('m')
-      .where('m.brandName LIKE :q OR m.dci LIKE :q OR m.code LIKE :q', { q: cleanQ })
-      .orderBy('m.brandName', 'ASC')
-      .take(limit)
-      .getMany();
+    if (query && query.trim().length > 0) {
+      const cleanQ = `%${query.trim()}%`;
+      qb.andWhere('(m.brandName LIKE :q OR m.dci LIKE :q OR m.code LIKE :q)', { q: cleanQ });
+    }
+
+    return qb.orderBy('m.brandName', 'ASC').take(limit).getMany();
+  }
+
+  // Valider / Suspendre l'autorisation d'un médicament (Admin)
+  async toggleAuthorization(id: number): Promise<Medication> {
+    const med = await this.findOne(id);
+    med.isAuthorized = !med.isAuthorized;
+    return this.medicationRepo.save(med);
   }
 
   // Obtenir par ID

@@ -34,6 +34,9 @@ export class Medication {
   @Column({ length: 100 })
   packaging: string;
 
+  @Column({ name: 'is_authorized', default: true })
+  isAuthorized: boolean;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 }

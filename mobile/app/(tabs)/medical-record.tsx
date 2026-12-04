@@ -14,6 +14,24 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { apiRequest, getAuthToken, getCurrentSession } from '../../services/api';
 
+const SPECIALTIES_15 = [
+  { key: 'général', name: 'الطب العام', nameFr: 'Médecine Générale', icon: '🩺', bg: 'bg-teal-50' },
+  { key: 'cardio', name: 'أمراض القلب', nameFr: 'Cardiologie', icon: '❤️', bg: 'bg-rose-50', route: '/dossier-cardiologie' },
+  { key: 'endocr', name: 'السكري والغدد الصماء', nameFr: 'Endocrinologie', icon: '🩸', bg: 'bg-red-50' },
+  { key: 'pneumo', name: 'الأمراض الصدرية', nameFr: 'Pneumologie', icon: '🫁', bg: 'bg-sky-50' },
+  { key: 'néphro', name: 'أمراض الكلى', nameFr: 'Néphrologie', icon: '💧', bg: 'bg-cyan-50' },
+  { key: 'gastro', name: 'الجهاز الهضمي', nameFr: 'Gastro-entérologie', icon: '🧬', bg: 'bg-amber-50' },
+  { key: 'dermato', name: 'الأمراض الجلدية', nameFr: 'Dermatologie', icon: '🧴', bg: 'bg-orange-50' },
+  { key: 'pédia', name: 'طب الأطفال', nameFr: 'Pédiatrie', icon: '👶', bg: 'bg-pink-50' },
+  { key: 'gynéco', name: 'النساء والتوليد', nameFr: 'Gynécologie', icon: '🤰', bg: 'bg-fuchsia-50' },
+  { key: 'neuro', name: 'طب الأعصاب', nameFr: 'Neurologie', icon: '🧠', bg: 'bg-purple-50' },
+  { key: 'ortho', name: 'العظام والمفاصل', nameFr: 'Orthopédie', icon: '🦴', bg: 'bg-stone-100' },
+  { key: 'ophtalmo', name: 'طب العيون', nameFr: 'Ophtalmologie', icon: '👁️', bg: 'bg-yellow-50' },
+  { key: 'orl', name: 'الأنف والأذن والحنجرة', nameFr: 'ORL', icon: '👂', bg: 'bg-lime-50' },
+  { key: 'dent', name: 'طب الأسنان', nameFr: 'Dentisterie', icon: '🦷', bg: 'bg-indigo-50' },
+  { key: 'onco', name: 'الأورام', nameFr: 'Oncologie', icon: '🎗️', bg: 'bg-violet-50' },
+];
+
 const DOC_TYPES = [
   { key: 'LAB_RESULT', label: 'Analyse Labo 🔬' },
   { key: 'XRAY', label: 'Radiographie 🫁' },
@@ -29,6 +47,7 @@ export default function MedicalRecordScreen() {
   const [records, setRecords] = useState<any[]>([]);
   const [documents, setDocuments] = useState<any[]>([]);
   const [refreshing, setRefreshing] = useState(false);
+  const [viewMode, setViewMode] = useState<'HISTORY' | 'SPECIALTIES'>('HISTORY');
 
   // Upload Document Modal
   const [showUploadModal, setShowUploadModal] = useState(false);
@@ -146,125 +165,147 @@ export default function MedicalRecordScreen() {
           </View>
         </View>
 
-        {/* Section Dossiers Médicaux / المجلدات الطبية */}
+        {/* Sélecteur Simple : Historique Clinique vs 15 Spécialités */}
+        <View className="flex-row bg-slate-200/70 p-1 rounded-2xl mb-4">
+          <TouchableOpacity
+            onPress={() => setViewMode('HISTORY')}
+            className={`flex-1 py-2.5 rounded-xl items-center ${viewMode === 'HISTORY' ? 'bg-white shadow-xs' : ''}`}
+          >
+            <Text style={{ fontFamily: 'Cairo_700Bold' }} className={`text-xs font-bold ${viewMode === 'HISTORY' ? 'text-sky-700' : 'text-slate-600'}`}>
+              📋 السجل السريري ({records.length || 2})
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => setViewMode('SPECIALTIES')}
+            className={`flex-1 py-2.5 rounded-xl items-center ${viewMode === 'SPECIALTIES' ? 'bg-white shadow-xs' : ''}`}
+          >
+            <Text style={{ fontFamily: 'Cairo_700Bold' }} className={`text-xs font-bold ${viewMode === 'SPECIALTIES' ? 'text-sky-700' : 'text-slate-600'}`}>
+              📁 التخصصات (15)
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        {viewMode === 'HISTORY' ? (
+          /* HISTORIQUE CLINIQUE CHRONOLOGIQUE SIMPLE */
+          <View className="mb-5 space-y-3">
+            <Text style={{ fontFamily: 'Cairo_900Black' }} className="text-xs font-black text-slate-900 uppercase tracking-wider mb-1">
+              السجل السريري الموحد / Historique Clinique
+            </Text>
+            {(records.length > 0
+              ? records
+              : [
+                  {
+                    id: 'demo-1',
+                    specialty: 'طب القلب • Cardiologie',
+                    diagnosis: 'متابعة ضغط الدم الشرياني (HTA)',
+                    clinicalNotes: 'الضغط مستقر 124/78. تخطيط القلب سليم.',
+                    treatmentPlan: 'Valsartan 80mg 1x/j',
+                    createdAt: new Date().toISOString(),
+                    doctor: { user: { firstName: 'محمد', lastName: 'علي' } },
+                  },
+                  {
+                    id: 'demo-2',
+                    specialty: 'طب عام • Médecine Générale',
+                    diagnosis: 'فحص دوري وتحاليل دم شاملة',
+                    clinicalNotes: 'النتائج طبيعية، استمرار على الفيتامين D.',
+                    treatmentPlan: 'Vitamine D3',
+                    createdAt: new Date(Date.now() - 86400000 * 15).toISOString(),
+                    doctor: { user: { firstName: 'سارة', lastName: 'أحمد' } },
+                  },
+                ]
+            ).map((rec: any) => {
+              const docName = rec.doctor?.user
+                ? `د. ${rec.doctor.user.firstName} ${rec.doctor.user.lastName}`
+                : 'طبيب مختص';
+              const dt = rec.createdAt ? new Date(rec.createdAt).toLocaleDateString('fr-FR') : '';
+              return (
+                <View key={rec.id} className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs mb-2.5">
+                  <View className="flex-row justify-between items-center mb-1.5">
+                    <View className="bg-sky-50 px-2.5 py-0.5 rounded-lg border border-sky-200">
+                      <Text style={{ fontFamily: 'Cairo_700Bold' }} className="text-[10px] font-bold text-sky-700">
+                        {rec.specialty}
+                      </Text>
+                    </View>
+                    <Text className="text-[10px] text-slate-400 font-semibold">{dt}</Text>
+                  </View>
+                  <Text style={{ fontFamily: 'Cairo_900Black' }} className="text-xs font-black text-slate-900 mt-1">
+                    {rec.diagnosis}
+                  </Text>
+                  <Text style={{ fontFamily: 'Cairo_600SemiBold' }} className="text-[11px] text-emerald-700 font-semibold mt-0.5">
+                    👨‍⚕️ {docName}
+                  </Text>
+                  {rec.clinicalNotes && (
+                    <Text className="text-[11px] text-slate-600 mt-2 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                      {rec.clinicalNotes}
+                    </Text>
+                  )}
+                  {rec.treatmentPlan && (
+                    <Text className="text-[11px] font-bold text-indigo-700 mt-1.5">
+                      💊 العلاج: {rec.treatmentPlan}
+                    </Text>
+                  )}
+                </View>
+              );
+            })}
+          </View>
+        ) : (
+        /* Section Dossiers Médicaux / المجلدات الطبية (15 تخصصاً) */
         <View className="mb-4">
-          <Text className="text-xs font-black text-slate-900 uppercase tracking-wider mb-3">
-            Dossiers Médicaux / المجلدات الطبية
-          </Text>
-
-          {/* Grille 2 Colonnes */}
-          <View className="flex-row flex-wrap justify-between gap-y-3">
-            {/* 1. Cardiologie */}
+          <View className="flex-row justify-between items-center mb-3">
+            <Text style={{ fontFamily: 'Cairo_900Black' }} className="text-xs font-black text-slate-900 uppercase tracking-wider">
+              المجلدات الطبية (15 تخصصاً)
+            </Text>
             <TouchableOpacity
-              activeOpacity={0.8}
-              onPress={() => router.push('/dossier-cardiologie')}
-              className="w-[48%] bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs items-center"
+              onPress={() => router.push('/(tabs)/medications')}
+              className="bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-xl"
             >
-              <View className="w-11 h-11 rounded-2xl bg-rose-50 items-center justify-center mb-2">
-                <Text className="text-xl">❤️</Text>
-              </View>
-              <Text className="text-xs font-bold text-slate-900">Cardiologie</Text>
-              <Text className="text-[10px] text-slate-400">أمراض القلب</Text>
-              <View className="bg-slate-100 px-2 py-0.5 rounded-full mt-2">
-                <Text className="text-[10px] font-bold text-slate-600">
-                  {Math.max(3, countBySpecialty('cardio'))} documents
-                </Text>
-              </View>
-            </TouchableOpacity>
-
-            {/* 2. Endocrinologie */}
-            <TouchableOpacity
-              activeOpacity={0.8}
-              onPress={() => Alert.alert('Endocrinologie', '1 document archivé (Dernier bilan HBA1c).')}
-              className="w-[48%] bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs items-center"
-            >
-              <View className="w-11 h-11 rounded-2xl bg-red-50 items-center justify-center mb-2">
-                <Text className="text-xl">🩸</Text>
-              </View>
-              <Text className="text-xs font-bold text-slate-900">Endocrinologie</Text>
-              <Text className="text-[10px] text-slate-400">الغدد والسكري</Text>
-              <View className="bg-slate-100 px-2 py-0.5 rounded-full mt-2">
-                <Text className="text-[10px] font-bold text-slate-600">
-                  {Math.max(1, countBySpecialty('endocr'))} document
-                </Text>
-              </View>
-            </TouchableOpacity>
-
-            {/* 3. Pneumologie */}
-            <TouchableOpacity
-              activeOpacity={0.8}
-              onPress={() => Alert.alert('Pneumologie', '1 document archivé (Radio Thoracique).')}
-              className="w-[48%] bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs items-center"
-            >
-              <View className="w-11 h-11 rounded-2xl bg-sky-50 items-center justify-center mb-2">
-                <Text className="text-xl">🫁</Text>
-              </View>
-              <Text className="text-xs font-bold text-slate-900">Pneumologie</Text>
-              <Text className="text-[10px] text-slate-400">الأمراض الصدرية</Text>
-              <View className="bg-slate-100 px-2 py-0.5 rounded-full mt-2">
-                <Text className="text-[10px] font-bold text-slate-600">
-                  {Math.max(1, countBySpecialty('pneumo'))} document
-                </Text>
-              </View>
-            </TouchableOpacity>
-
-            {/* 4. Médecine Générale */}
-            <TouchableOpacity
-              activeOpacity={0.8}
-              onPress={() => {
-                const general = records.filter((r) => (r.specialty || '').toLowerCase().includes('général'));
-                Alert.alert(
-                  'Médecine Générale',
-                  general.length > 0
-                    ? `${general.length} consultation(s) enregistrée(s).\nDernier diagnostic : ${general[0].diagnosis}`
-                    : 'Consultations générales archivées dans votre dossier.'
-                );
-              }}
-              className="w-[48%] bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs items-center"
-            >
-              <View className="w-11 h-11 rounded-2xl bg-teal-50 items-center justify-center mb-2">
-                <Text className="text-xl">🩺</Text>
-              </View>
-              <Text className="text-xs font-bold text-slate-900">Médecine Générale</Text>
-              <Text className="text-[10px] text-slate-400">طب عام</Text>
-              <View className="bg-slate-100 px-2 py-0.5 rounded-full mt-2">
-                <Text className="text-[10px] font-bold text-slate-600">
-                  {countBySpecialty('général')} document(s)
-                </Text>
-              </View>
-            </TouchableOpacity>
-
-            {/* 5. Ophtalmologie */}
-            <TouchableOpacity
-              activeOpacity={0.8}
-              onPress={() => Alert.alert('Ophtalmologie', 'Aucun document ophtalmologique pour le moment.')}
-              className="w-[48%] bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs items-center"
-            >
-              <View className="w-11 h-11 rounded-2xl bg-amber-50 items-center justify-center mb-2">
-                <Text className="text-xl">👁️</Text>
-              </View>
-              <Text className="text-xs font-bold text-slate-900">Ophtalmologie</Text>
-              <Text className="text-[10px] text-slate-400">طب العيون</Text>
-              <Text className="text-[10px] text-slate-400 mt-2">0 documents</Text>
-            </TouchableOpacity>
-
-            {/* 6. Laboratoire / Analyses */}
-            <TouchableOpacity
-              activeOpacity={0.8}
-              onPress={() => setShowUploadModal(true)}
-              className="w-[48%] bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs items-center"
-            >
-              <View className="w-11 h-11 rounded-2xl bg-indigo-50 items-center justify-center mb-2">
-                <Text className="text-xl">🔬</Text>
-              </View>
-              <Text className="text-xs font-bold text-slate-900">Laboratoire / Analyses</Text>
-              <Text className="text-[10px] text-slate-400">التحاليل الطبية</Text>
-              <View className="bg-indigo-50 px-2 py-0.5 rounded-full mt-2">
-                <Text className="text-[10px] font-bold text-indigo-700">{documents.length} fichier(s)</Text>
-              </View>
+              <Text style={{ fontFamily: 'Cairo_700Bold' }} className="text-[10px] font-bold text-emerald-700">
+                💊 العلاج الذاتي
+              </Text>
             </TouchableOpacity>
           </View>
+
+          {/* Grille 2 Colonnes (15 Spécialités) */}
+          <View className="flex-row flex-wrap justify-between gap-y-3">
+            {SPECIALTIES_15.map((spec) => {
+              const count = countBySpecialty(spec.key);
+              return (
+                <TouchableOpacity
+                  key={spec.key}
+                  activeOpacity={0.8}
+                  onPress={() => {
+                    if (spec.route) {
+                      router.push(spec.route as any);
+                    } else {
+                      const specRecords = records.filter((r) =>
+                        (r.specialty || '').toLowerCase().includes(spec.key.toLowerCase()),
+                      );
+                      Alert.alert(
+                        `${spec.name} (${spec.nameFr})`,
+                        specRecords.length > 0
+                          ? `${specRecords.length} استشارة مسجلة.\nآخر تشخيص: ${specRecords[0].diagnosis}\n💊 الأدوية المشتراة: مسجلة مع تاريخ الشراء.`
+                          : `قسم ${spec.name} محمي ومخصص لتقارير الطبيب المختص، الوصفات، والأدوية المشتراة مع تاريخ الشراء.`,
+                      );
+                    }
+                  }}
+                  className="w-[48%] bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs items-center"
+                >
+                  <View className={`w-11 h-11 rounded-2xl ${spec.bg} items-center justify-center mb-2`}>
+                    <Text className="text-xl">{spec.icon}</Text>
+                  </View>
+                  <Text style={{ fontFamily: 'Cairo_700Bold' }} className="text-xs font-bold text-slate-900 text-center">
+                    {spec.name}
+                  </Text>
+                  <Text className="text-[10px] text-slate-400 text-center">{spec.nameFr}</Text>
+                  <View className="bg-slate-100 px-2 py-0.5 rounded-full mt-2">
+                    <Text className="text-[10px] font-bold text-slate-600">{count} ملف</Text>
+                  </View>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
         </View>
+        )}
 
         {/* Documents récents téléversés (Backend) */}
         {documents.length > 0 && (

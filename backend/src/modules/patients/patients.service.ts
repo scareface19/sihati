@@ -50,6 +50,20 @@ export class PatientsService {
     return patients.filter((p) => p.user && p.user.isActive !== false);
   }
 
+  async searchPatients(query: string) {
+    const q = (query || '').trim().toLowerCase();
+    const all = await this.getAllPatients();
+    if (!q) return all;
+    return all.filter((p) => {
+      const fullName = `${p.user?.firstName || ''} ${p.user?.lastName || ''}`.toLowerCase();
+      return (
+        (p.nin || '').toLowerCase().includes(q) ||
+        (p.user?.phone || '').toLowerCase().includes(q) ||
+        fullName.includes(q)
+      );
+    });
+  }
+
   async getPatientById(patientId: number) {
     const patient = await this.patientRepo.findOne({
       where: { id: patientId },
@@ -64,6 +78,21 @@ export class PatientsService {
     if (!patient) throw new NotFoundException('Patient introuvable');
 
     Object.assign(patient, data);
+    return this.patientRepo.save(patient);
+  }
+
+  async updatePatientById(patientId: number, data: Partial<Patient>) {
+    const patient = await this.patientRepo.findOne({ where: { id: patientId } });
+    if (!patient) throw new NotFoundException('Patient introuvable');
+
+    const allowed: Partial<Patient> = {};
+    if (data.weightKg !== undefined) allowed.weightKg = data.weightKg;
+    if (data.heightCm !== undefined) allowed.heightCm = data.heightCm;
+    if (data.bloodGroup !== undefined) allowed.bloodGroup = data.bloodGroup;
+    if (data.allergies !== undefined) allowed.allergies = data.allergies;
+    if (data.chronicDiseases !== undefined) allowed.chronicDiseases = data.chronicDiseases;
+
+    Object.assign(patient, allowed);
     return this.patientRepo.save(patient);
   }
 
@@ -161,14 +190,24 @@ export class PatientsService {
     });
   }
 
-  // Ajouter / Téléverser une analyse ou radio
+  // Ajouter / Téléverser une analyse ou radio (Patient, Labo, Pharmacie, Médecin)
   async addDocument(patientId: number, data: {
     title: string;
     documentType?: DocumentType;
     fileUrl?: string;
     fileSize?: number;
     mimeType?: string;
+    uploadedBy?: string;
+    testDate?: string;
+    extractedData?: any;
   }) {
+    const serialized =
+      typeof data.extractedData === 'string'
+        ? data.extractedData
+        : data.extractedData
+          ? JSON.stringify(data.extractedData)
+          : null;
+
     const doc = this.docRepo.create({
       patientId,
       title: data.title || 'Document Médical Téléversé',
@@ -176,7 +215,9 @@ export class PatientsService {
       fileUrl: data.fileUrl || '/uploads/analyses/bilan-standard.pdf',
       fileSize: data.fileSize || 1024 * 350,
       mimeType: data.mimeType || 'application/pdf',
-      uploadedBy: 'PATIENT',
+      uploadedBy: data.uploadedBy || 'PATIENT',
+      testDate: data.testDate || new Date().toISOString().slice(0, 10),
+      extractedData: serialized,
     });
     return this.docRepo.save(doc);
   }

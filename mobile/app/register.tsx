@@ -20,6 +20,7 @@ export default function RegisterScreen() {
   const router = useRouter();
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
+  const [nin, setNin] = useState('');
   const [phone, setPhone] = useState('');
   const [wilaya, setWilaya] = useState('Sétif');
   const [bloodGroup, setBloodGroup] = useState('O+');
@@ -27,8 +28,13 @@ export default function RegisterScreen() {
   const [loading, setLoading] = useState(false);
 
   const handleRegister = async () => {
-    if (!firstName.trim() || !lastName.trim() || !phone.trim() || !password.trim()) {
-      Alert.alert('Champs requis', 'Veuillez remplir votre nom, prénom, numéro de téléphone et mot de passe.');
+    const cleanNin = nin.replace(/\s+/g, '').trim();
+    if (!firstName.trim() || !lastName.trim() || !cleanNin || !phone.trim() || !password.trim()) {
+      Alert.alert('Champs requis', 'Veuillez remplir votre nom, prénom, NIN (Numéro d\'Identification Nationale), téléphone et mot de passe.');
+      return;
+    }
+    if (cleanNin.length < 10 || cleanNin.length > 18) {
+      Alert.alert('NIN invalide', 'Le NIN doit contenir entre 10 et 18 chiffres pour garantir l\'unicité de votre dossier national.');
       return;
     }
 
@@ -37,6 +43,7 @@ export default function RegisterScreen() {
       const payload = {
         firstName: firstName.trim(),
         lastName: lastName.trim(),
+        nin: cleanNin,
         phone: phone.trim(),
         wilaya: wilaya.replace(/\s*\(.*\)/, '').trim(),
         bloodGroup,
@@ -110,6 +117,19 @@ export default function RegisterScreen() {
             onChangeText={setLastName}
             placeholder="Ex: Belkacem"
             style={{ borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10, fontSize: 14, fontWeight: '600', marginBottom: 14 }}
+          />
+
+          {/* NIN (Numéro d'Identification Nationale) */}
+          <Text style={{ fontSize: 11, fontWeight: '800', color: '#0369A1', textTransform: 'uppercase', marginBottom: 6, fontFamily: 'Cairo_700Bold' }}>
+            رقم التعريف الوطني (NIN) / Numéro d'Identification Nationale
+          </Text>
+          <TextInput
+            value={nin}
+            onChangeText={setNin}
+            placeholder="Ex: 199819001234567890"
+            keyboardType="number-pad"
+            maxLength={18}
+            style={{ borderWidth: 1, borderColor: '#7DD3FC', backgroundColor: '#F0F9FF', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10, fontSize: 14, fontWeight: '700', marginBottom: 14 }}
           />
 
           {/* Téléphone */}

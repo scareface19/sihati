@@ -27,6 +27,12 @@ export class PatientsController {
     return this.patientsService.getAllPatients();
   }
 
+  @ApiOperation({ summary: 'Rechercher un dossier patient unique par NIN, téléphone ou nom' })
+  @Get('search')
+  searchPatients(@Query('q') query: string) {
+    return this.patientsService.searchPatients(query);
+  }
+
   @ApiOperation({ summary: 'Obtenir mon profil médical complet' })
   @Get('me')
   getMyProfile(@CurrentUser() user: any) {
@@ -97,6 +103,38 @@ export class PatientsController {
     return this.patientsService.addDocument(profile.id, data);
   }
 
+  @ApiOperation({ summary: 'Consulter tout l’historique médical d’un patient (Dossier Unique multi-médecins)' })
+  @Get(':id/records')
+  getPatientRecords(
+    @Param('id', ParseIntPipe) patientId: number,
+    @Query('specialty') specialty?: string,
+  ) {
+    return this.patientsService.getRecords(patientId, specialty);
+  }
+
+  @ApiOperation({ summary: 'Consulter les analyses et documents d’un patient (Médecin, Labo, Pharmacie)' })
+  @Get(':id/documents')
+  getPatientDocuments(@Param('id', ParseIntPipe) patientId: number) {
+    return this.patientsService.getDocuments(patientId);
+  }
+
+  @ApiOperation({ summary: 'Déposer une analyse, radio ou document dans le dossier du patient (Labo, Pharmacie, Médecin)' })
+  @Post(':id/documents')
+  uploadDocumentForPatient(
+    @CurrentUser() user: any,
+    @Param('id', ParseIntPipe) patientId: number,
+    @Body() data: any,
+  ) {
+    const roleMap: Record<string, string> = {
+      LABORATORY: 'LAB',
+      PHARMACY: 'PHARMACY',
+      DOCTOR: 'DOCTOR',
+      PATIENT: 'PATIENT',
+    };
+    const uploadedBy = data.uploadedBy || roleMap[user?.role] || 'DOCTOR';
+    return this.patientsService.addDocument(patientId, { ...data, uploadedBy });
+  }
+
   @ApiOperation({ summary: 'Ajouter une consultation médicale au dossier du patient (Médecin)' })
   @Post(':id/records')
   async addRecordForPatient(
@@ -111,5 +149,14 @@ export class PatientsController {
   @Get(':id')
   getPatientById(@Param('id', ParseIntPipe) id: number) {
     return this.patientsService.getPatientById(id);
+  }
+
+  @ApiOperation({ summary: 'Mettre à jour constantes, allergies et maladies chroniques d’un patient (Médecin)' })
+  @Put(':id')
+  updatePatientById(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() data: any,
+  ) {
+    return this.patientsService.updatePatientById(id, data);
   }
 }

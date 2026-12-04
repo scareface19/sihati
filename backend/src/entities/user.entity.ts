@@ -12,6 +12,7 @@ export enum UserRole {
   DOCTOR = 'DOCTOR',
   ADMIN = 'ADMIN',
   PHARMACY = 'PHARMACY',
+  LABORATORY = 'LABORATORY',
 }
 
 @Entity('users')

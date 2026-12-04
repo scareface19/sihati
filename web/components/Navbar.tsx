@@ -32,26 +32,28 @@ export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
 
   return (
-    <header className="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm" dir={dir}>
-      <div className="max-w-[1550px] mx-auto px-4 sm:px-6 lg:px-8 h-18 py-3 flex items-center justify-between gap-4">
-        {/* Logo & Tagline */}
-        <Link href="/" className="flex items-center gap-3 group">
-          <div className="w-11 h-11 bg-emerald-600 rounded-2xl flex items-center justify-center text-white font-black shadow-md shadow-emerald-200 group-hover:scale-105 transition">
-            <Plus className="w-6 h-6 stroke-[3]" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-2xl font-black text-slate-900 tracking-tight">{t.brand.name}</span>
-              <span className="text-xs text-emerald-700 font-bold uppercase tracking-wider">{t.brand.enName}</span>
+    <header className="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-50 shadow-xs" dir={dir}>
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        {/* Logo */}
+        <Link href="/" className="flex items-center gap-3 group shrink-0">
+          <img
+            src="/images/reayati-logo.png"
+            alt="رعايتي • Reayati"
+            className="w-12 h-12 rounded-xl object-cover shadow-sm border border-emerald-100 group-hover:scale-105 transition"
+          />
+          <div className="whitespace-nowrap">
+            <div className="flex items-center gap-1.5">
+              <span className="text-xl font-black text-slate-900 tracking-tight">{t.brand.name}</span>
+              <span className="text-[11px] text-emerald-700 font-bold uppercase tracking-wider">{t.brand.enName}</span>
             </div>
-            <p className="text-[10px] text-slate-400 font-medium hidden sm:block">{t.brand.tagline}</p>
+            <p className="text-[10px] text-slate-400 font-medium hidden 2xl:block">{t.brand.tagline}</p>
           </div>
         </Link>
 
         {/* ========================================================= */}
         {/* NAVIGATION DYNAMIQUE SELON L'ÉTAT D'AUTHENTIFICATION     */}
         {/* ========================================================= */}
-        <nav className="hidden lg:flex items-center gap-5 text-xs font-bold text-slate-700">
+        <nav className="hidden lg:flex items-center gap-3.5 text-xs font-bold text-slate-700 whitespace-nowrap">
           {isAuthenticated && user ? (
             /* MENU APRÈS AUTHENTIFICATION (SELON LE RÔLE) */
             <>
@@ -105,22 +107,38 @@ export default function Navbar() {
                 <>
                   <Link
                     href="/pharmacies"
-                    className="text-emerald-700 font-extrabold bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200 transition flex items-center gap-1.5"
+                    className="text-emerald-700 font-extrabold bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200 transition flex items-center gap-1.5 whitespace-nowrap"
                   >
                     <Pill className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>{dir === 'rtl' ? 'رادار صيدليتي والمخزون' : 'Mon Officine & Stocks'}</span>
+                    <span>{dir === 'rtl' ? 'صيدليتي والمخزون' : 'Mon Officine & Stocks'}</span>
                   </Link>
-                  <Link href="/prescriptions/new" className="hover:text-emerald-700 transition flex items-center gap-1.5">
+                  <Link href="/prescriptions/new" className="hover:text-emerald-700 transition flex items-center gap-1.5 whitespace-nowrap">
                     <FileText className="w-3.5 h-3.5 text-slate-500" />
                     <span>{dir === 'rtl' ? 'صرف الوصفات' : 'Délivrance Ordonnances'}</span>
                   </Link>
-                  <Link href="/emergency/sihati-sos-token-2024-784512" className="hover:text-emerald-700 transition flex items-center gap-1.5">
-                    <AlertTriangle className="w-3.5 h-3.5 text-red-500" />
-                    <span>{dir === 'rtl' ? 'مسح طوارئ SOS' : 'Scanner SOS'}</span>
+                  <Link href="/patients" className="hover:text-emerald-700 transition flex items-center gap-1.5 whitespace-nowrap">
+                    <User className="w-3.5 h-3.5 text-slate-500" />
+                    <span>{dir === 'rtl' ? 'سجل المرضى' : 'Dossiers Patients'}</span>
                   </Link>
-                  <Link href="/traceability" className="hover:text-emerald-700 transition flex items-center gap-1.5">
+                  <Link href="/traceability" className="hover:text-emerald-700 transition flex items-center gap-1.5 whitespace-nowrap">
                     <ShieldCheck className="w-3.5 h-3.5 text-cyan-600" />
-                    <span>{dir === 'rtl' ? 'سلسلة التبريد وتتبع الدفعة' : 'Traçabilité & Froid'}</span>
+                    <span>{dir === 'rtl' ? 'تتبع الأدوية' : 'Traçabilité'}</span>
+                  </Link>
+                </>
+              )}
+
+              {user.role === 'LABORATORY' && (
+                <>
+                  <Link
+                    href="/patients"
+                    className="text-indigo-700 font-extrabold bg-indigo-50 px-3 py-1.5 rounded-xl border border-indigo-200 transition flex items-center gap-1.5 whitespace-nowrap"
+                  >
+                    <Activity className="w-3.5 h-3.5 text-indigo-600" />
+                    <span>{dir === 'rtl' ? 'سجل المرضى (إيداع التحاليل)' : 'Dossiers Patients (Labo)'}</span>
+                  </Link>
+                  <Link href="/patients/1" className="hover:text-indigo-700 transition flex items-center gap-1.5 whitespace-nowrap">
+                    <FileText className="w-3.5 h-3.5 text-slate-500" />
+                    <span>{dir === 'rtl' ? 'إيداع تحليل / أشعة' : 'Déposer Analyse / Radio'}</span>
                   </Link>
                 </>
               )}
@@ -151,50 +169,33 @@ export default function Navbar() {
               )}
             </>
           ) : (
-            /* MENU PUBLIC AVANT AUTHENTIFICATION (PLATEFORME PROFESSIONNELLE VITRINE) */
+            /* MENU PUBLIC AVANT AUTHENTIFICATION (ÉPURÉ — MANIFESTATION PRO) */
             <>
-              <Link href="/" className="hover:text-emerald-700 transition">
+              <Link href="/" className="hover:text-emerald-700 transition px-2 py-1">
                 {t.nav.home}
               </Link>
               <Link
                 href="/pharmacies-radar"
-                className="text-emerald-700 font-bold hover:text-emerald-800 transition flex items-center gap-1.5 bg-emerald-50 px-2.5 py-1 rounded-xl border border-emerald-200"
+                className="text-emerald-700 font-bold hover:text-emerald-800 transition flex items-center gap-1.5 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200"
               >
                 <Pill className="w-3.5 h-3.5 text-emerald-600" />
-                <span>{t.nav.pharmacies}</span>
+                <span>{dir === 'rtl' ? 'رادار الصيدليات' : 'Pharmacies'}</span>
               </Link>
-              <Link
-                href="/traceability"
-                className="text-cyan-800 font-bold hover:text-cyan-900 transition flex items-center gap-1.5 bg-cyan-50 px-2.5 py-1 rounded-xl border border-cyan-200"
-              >
-                <ShieldCheck className="w-3.5 h-3.5 text-cyan-600" />
-                <span>{dir === 'rtl' ? 'تتبع وأصالة الأدوية' : 'Traçabilité des Médicaments'}</span>
-              </Link>
-              <Link href="/#services" className="hover:text-emerald-700 transition">
-                {t.nav.services}
-              </Link>
-              <Link href="/#about" className="hover:text-emerald-700 transition">
-                {t.nav.about}
-              </Link>
-              <Link href="/emergency-card" className="hover:text-emerald-700 transition flex items-center gap-1.5">
-                <CreditCard className="w-3.5 h-3.5 text-emerald-600" />
-                <span>{t.nav.emergencyCard}</span>
-              </Link>
-              <Link href="/#contact" className="hover:text-emerald-700 transition">
-                {t.nav.contact}
+              <Link href="/#about" className="hover:text-emerald-700 transition px-2 py-1">
+                {dir === 'rtl' ? 'عن رعايتي' : 'À propos'}
               </Link>
             </>
           )}
         </nav>
 
-        {/* Language Switcher + Notification Center + User Profile + Action Buttons */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        {/* Language Switcher + Notification Center (auth only) + User Profile + Action Buttons */}
+        <div className="flex items-center gap-2 shrink-0 whitespace-nowrap">
           <LanguageSwitcher />
-          <NotificationCenter />
 
           {isAuthenticated && user ? (
-            /* Utilisateur connecté : badge rôle + bouton déconnexion */
+            /* Utilisateur connecté : cloche notifications + badge rôle + bouton déconnexion */
             <div className="flex items-center gap-2">
+              <NotificationCenter />
               <span className="text-xs font-bold text-slate-800 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200 hidden md:inline-flex items-center gap-1.5">
                 {user.role === 'DOCTOR' ? (
                   <Stethoscope className="w-3.5 h-3.5 text-emerald-600" />
@@ -212,6 +213,8 @@ export default function Navbar() {
                     ? 'Admin: '
                     : user.role === 'PHARMACY'
                     ? 'Officine: '
+                    : user.role === 'LABORATORY'
+                    ? 'Labo: '
                     : ''}
                   {user.firstName}
                 </span>
@@ -230,21 +233,21 @@ export default function Navbar() {
             <div className="flex items-center gap-1.5 sm:gap-2">
               <Link
                 href="/mobile"
-                className="hidden md:flex items-center gap-1.5 px-3 py-2 bg-sky-50 text-sky-700 hover:bg-sky-100 rounded-xl text-xs font-bold transition border border-sky-200"
+                className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 bg-sky-50 text-sky-700 hover:bg-sky-100 rounded-xl text-xs font-bold transition border border-sky-200 whitespace-nowrap"
               >
                 <Smartphone className="w-3.5 h-3.5 text-sky-600" />
-                <span>{dir === 'rtl' ? 'تطبيق المريض 📱' : 'App Mobile 📱'}</span>
+                <span>{dir === 'rtl' ? 'تطبيق المريض' : 'App Mobile'}</span>
               </Link>
               <Link
                 href="/login"
-                className="px-3.5 py-2 text-slate-700 hover:text-emerald-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold transition flex items-center gap-1.5"
+                className="px-3 py-1.5 text-slate-700 hover:text-emerald-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap"
               >
                 <LogIn className="w-3.5 h-3.5 text-slate-500" />
                 <span>{t.nav.login}</span>
               </Link>
               <Link
                 href="/register"
-                className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition shadow-sm flex items-center gap-1.5"
+                className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition shadow-xs flex items-center gap-1.5 whitespace-nowrap"
               >
                 <Sparkles className="w-3.5 h-3.5 text-emerald-100" />
                 <span>{t.nav.register}</span>

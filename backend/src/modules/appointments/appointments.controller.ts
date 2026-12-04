@@ -56,7 +56,17 @@ export class AppointmentsController {
     return this.appointmentsService.getDoctorAppointments(doctor.id);
   }
 
-  @ApiOperation({ summary: 'Changer le statut d’un rendez-vous (CONFIRMED, CANCELLED, COMPLETED)' })
+  @ApiOperation({ summary: 'Décaler automatiquement tous les RDV en attente de +30 min (Médecin)' })
+  @Post('shift-delay')
+  async shiftQueue(
+    @CurrentUser() user: any,
+    @Body() body: { minutes?: number },
+  ) {
+    const doctor = await this.doctorsService.getDoctorByUserId(user.id);
+    return this.appointmentsService.shiftDoctorQueue(doctor.id, body?.minutes || 30);
+  }
+
+  @ApiOperation({ summary: 'Changer le statut d’un rendez-vous (CONFIRMED, IN_PROGRESS, COMPLETED, CANCELLED)' })
   @Put(':id/status')
   updateStatus(
     @Param('id', ParseIntPipe) id: number,
