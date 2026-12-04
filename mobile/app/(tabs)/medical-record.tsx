@@ -32,11 +32,11 @@ import {
 import { API_URL, apiRequest, getAuthToken, getCurrentSession, setCurrentSession, uploadDocumentFile } from '../../services/api';
 import { useMobileLanguage, type MobileLang } from '../../services/i18n';
 
+const RECORD_DOC_TYPES = ['REPORT', 'OTHER'];
+
 const DOC_TYPES: { key: string; ar: string; fr: string; en: string }[] = [
-  { key: 'LAB_RESULT', ar: 'تحليل مخبري', fr: 'Analyse Labo', en: 'Lab Result' },
-  { key: 'XRAY', ar: 'أشعة سينية', fr: 'Radiographie', en: 'X-Ray' },
-  { key: 'SCANNER', ar: 'سكانير / رنين', fr: 'Scanner / IRM', en: 'CT / MRI' },
-  { key: 'REPORT', ar: 'تقرير طبي', fr: 'Compte-rendu', en: 'Report' },
+  { key: 'REPORT', ar: 'تقرير طبي', fr: 'Compte-rendu médical', en: 'Medical Report' },
+  { key: 'OTHER', ar: 'وثيقة طبية أخرى', fr: 'Autre document', en: 'Other Document' },
 ];
 
 const COPY: Record<
@@ -88,15 +88,15 @@ const COPY: Record<
     none: 'لا توجد',
     tabConsults: 'الاستشارات',
     tabRx: 'الوصفات',
-    tabLabs: 'التحاليل',
+    tabLabs: 'الوثائق',
     tabSpecs: 'التخصصات',
     emptyConsults: 'لا توجد استشارات طبية مسجلة بعد.',
     emptyRx: 'لا توجد وصفات طبية مسجلة بعد.',
-    emptyLabs: 'لا توجد تحاليل أو أشعة مودعة بعد.',
-    addDocBtn: 'إضافة تحليل أو أشعة',
+    emptyLabs: 'لا توجد تقارير أو وثائق طبية مودعة بعد.',
+    addDocBtn: 'إضافة تقرير أو وثيقة طبية',
     modalTitle: 'إيداع وثيقة طبية في الملف',
-    docTitleLabel: 'عنوان التحليل أو الأشعة',
-    docTitlePlaceholder: 'مثال: تحليل دم شامل NFS أو أشعة صدر',
+    docTitleLabel: 'عنوان التقرير أو الوثيقة',
+    docTitlePlaceholder: 'مثال: تقرير استشفاء أو شهادة طبية',
     docTypeLabel: 'نوع الوثيقة',
     docNotesLabel: 'ملاحظات أو خلاصة النتيجة',
     docNotesPlaceholder: 'مثال: النتيجة طبيعية، الهيموغلوبين 14.2',
@@ -121,15 +121,15 @@ const COPY: Record<
     none: 'Aucune',
     tabConsults: 'Consultations',
     tabRx: 'Ordonnances',
-    tabLabs: 'Analyses',
+    tabLabs: 'Documents',
     tabSpecs: 'Spécialités',
     emptyConsults: 'Aucune consultation médicale enregistrée.',
     emptyRx: 'Aucune ordonnance électronique enregistrée.',
-    emptyLabs: 'Aucune analyse ou radiographie déposée.',
-    addDocBtn: 'Ajouter Analyse / Radio',
+    emptyLabs: 'Aucun compte-rendu ou document médical déposé.',
+    addDocBtn: 'Ajouter un document médical',
     modalTitle: 'Déposer un document médical',
-    docTitleLabel: "Titre de l'analyse ou radio",
-    docTitlePlaceholder: 'Ex: Bilan NFS ou Radio thoracique',
+    docTitleLabel: 'Titre du document médical',
+    docTitlePlaceholder: 'Ex: Compte-rendu opératoire ou certificat médical',
     docTypeLabel: 'Type de document',
     docNotesLabel: 'Notes / Résumé',
     docNotesPlaceholder: 'Ex: Résultat normal, CRP 4 mg/L',
@@ -154,15 +154,15 @@ const COPY: Record<
     none: 'None',
     tabConsults: 'Consults',
     tabRx: 'Rx',
-    tabLabs: 'Labs',
+    tabLabs: 'Documents',
     tabSpecs: 'Specialties',
     emptyConsults: 'No medical consultations recorded yet.',
     emptyRx: 'No electronic prescriptions recorded yet.',
-    emptyLabs: 'No lab results or imaging uploaded yet.',
-    addDocBtn: 'Upload Lab / X-Ray',
+    emptyLabs: 'No medical reports or documents uploaded yet.',
+    addDocBtn: 'Upload Medical Document',
     modalTitle: 'Upload Medical Document',
-    docTitleLabel: 'Document / Lab Title',
-    docTitlePlaceholder: 'e.g. Complete Blood Count (CBC)',
+    docTitleLabel: 'Document Title',
+    docTitlePlaceholder: 'e.g. Discharge summary or medical certificate',
     docTypeLabel: 'Document Type',
     docNotesLabel: 'Summary / Notes',
     docNotesPlaceholder: 'e.g. Normal range',
@@ -193,7 +193,7 @@ export default function MedicalRecordScreen() {
 
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [docTitle, setDocTitle] = useState('');
-  const [docType, setDocType] = useState('LAB_RESULT');
+  const [docType, setDocType] = useState('REPORT');
   const [docNotes, setDocNotes] = useState('');
   const [pickedFile, setPickedFile] = useState<{ uri: string; name: string; mimeType?: string; size?: number } | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -218,7 +218,8 @@ export default function MedicalRecordScreen() {
       }
       setRecords(Array.isArray(rData) ? rData : []);
       setPrescriptions(Array.isArray(rxData) ? rxData : []);
-      setDocuments(Array.isArray(dData) ? dData : []);
+      const allDocs = Array.isArray(dData) ? dData : [];
+      setDocuments(allDocs.filter((d: any) => RECORD_DOC_TYPES.includes(d.documentType)));
     } catch {
       // ignore
     } finally {

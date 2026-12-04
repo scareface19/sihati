@@ -28,12 +28,13 @@ import {
 import { API_URL, apiRequest, getAuthToken, uploadDocumentFile } from '../../services/api';
 import { useMobileLanguage, type MobileLang } from '../../services/i18n';
 
+const LAB_DOC_TYPES = ['LAB_RESULT', 'XRAY', 'SCANNER'];
+
 const DOC_TYPES = [
   { key: 'ALL', ar: 'الكل', fr: 'Tout', en: 'All' },
   { key: 'LAB_RESULT', ar: 'تحاليل مخبرية', fr: 'Analyses Labo', en: 'Lab Results' },
   { key: 'XRAY', ar: 'أشعة سينية', fr: 'Radios', en: 'X-Rays' },
   { key: 'SCANNER', ar: 'سكانير / IRM', fr: 'Scanner / IRM', en: 'CT / MRI' },
-  { key: 'REPORT', ar: 'تقارير', fr: 'Comptes-rendus', en: 'Reports' },
 ];
 
 const COPY: Record<
@@ -145,7 +146,8 @@ export default function LaboratoryScreen() {
     }
     try {
       const res = await apiRequest({ method: 'GET', url: '/patients/me/documents' });
-      setDocuments(Array.isArray(res) ? res : []);
+      const list = Array.isArray(res) ? res : [];
+      setDocuments(list.filter((d: any) => LAB_DOC_TYPES.includes(d.documentType)));
     } catch {
       setDocuments([]);
     } finally {
