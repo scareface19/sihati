@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState } from 'react';
 import Link from 'next/link';
@@ -261,7 +261,11 @@ export default function MobilePatientCompanionPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 flex flex-col items-center justify-center p-0 sm:p-4 md:p-6 font-sans">
+    <div
+      dir="rtl"
+      style={{ fontFamily: "'Cairo', 'Noto Sans Arabic', sans-serif" }}
+      className="min-h-screen bg-slate-100 flex flex-col items-center justify-center p-0 sm:p-4 md:p-6 font-sans"
+    >
       {/* Toast Notification */}
       {uploadToast && (
         <div className="fixed top-4 z-50 bg-emerald-600 text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-2 text-xs font-bold animate-bounce">
@@ -322,7 +326,7 @@ export default function MobilePatientCompanionPage() {
           <div className="flex-1 flex flex-col justify-center px-6 py-6 text-center animate-fadeIn overflow-y-auto">
             <div className="my-auto space-y-5">
               {/* Logo Cyan */}
-              <div className="w-16 h-16 mx-auto rounded-full bg-sky-50 border border-sky-100 flex items-center justify-center text-sky-500 shadow-sm">
+              <div className="w-16 h-16 mx-auto rounded-full bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-500 shadow-sm">
                 <Plus className="w-8 h-8 stroke-[2.5]" />
               </div>
 
@@ -339,7 +343,7 @@ export default function MobilePatientCompanionPage() {
                   <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">
                     NUMÉRO DE TÉLÉPHONE / رقم الهاتف
                   </label>
-                  <div className="flex items-center bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs focus-within:ring-2 focus-within:ring-sky-500">
+                  <div className="flex items-center bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs focus-within:ring-2 focus-within:ring-emerald-500">
                     <span className="px-3 py-2.5 text-xs font-bold text-slate-700 bg-slate-50 border-r border-slate-200">
                       +213 ▾
                     </span>
@@ -363,7 +367,7 @@ export default function MobilePatientCompanionPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full px-3 py-2.5 text-xs font-semibold text-slate-800 bg-white border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-sky-500"
+                    className="w-full px-3 py-2.5 text-xs font-semibold text-slate-800 bg-white border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500"
                   />
                 </div>
 
@@ -371,7 +375,7 @@ export default function MobilePatientCompanionPage() {
                   <button
                     type="submit"
                     disabled={authLoading}
-                    className="w-full py-3 bg-sky-500 hover:bg-sky-600 text-white font-bold rounded-xl text-xs transition shadow-md shadow-sky-100 flex items-center justify-center gap-2"
+                    className="w-full py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl text-xs transition shadow-md shadow-emerald-100 flex items-center justify-center gap-2"
                   >
                     {authLoading ? 'Connexion en cours...' : 'Se Connecter'}
                   </button>
@@ -390,7 +394,7 @@ export default function MobilePatientCompanionPage() {
                       setAuthStep('MAIN');
                       triggerToast('Session Démo active (Patient Certifié)');
                     }}
-                    className="w-full py-2.5 bg-sky-50 hover:bg-sky-100 text-sky-700 font-bold rounded-xl text-xs transition"
+                    className="w-full py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold rounded-xl text-xs transition"
                   >
                     ⚡ Accès Immédiat Mode Démo (1 clic)
                   </button>
@@ -403,7 +407,7 @@ export default function MobilePatientCompanionPage() {
                 <button
                   type="button"
                   onClick={() => setAuthStep('AUTH_REGISTER')}
-                  className="mt-1 text-xs font-black text-sky-600 hover:text-sky-700 underline"
+                  className="mt-1 text-xs font-black text-emerald-600 hover:text-emerald-700 underline"
                 >
                   Créer mon Dossier Médical (Inscription) →
                 </button>
@@ -423,7 +427,7 @@ export default function MobilePatientCompanionPage() {
           <div className="flex-1 flex flex-col justify-start px-6 py-6 text-start animate-fadeIn overflow-y-auto">
             <button
               onClick={() => setAuthStep('AUTH_PHONE')}
-              className="text-xs font-bold text-sky-600 hover:text-sky-700 mb-4 inline-flex items-center gap-1"
+              className="text-xs font-bold text-emerald-600 hover:text-emerald-700 mb-4 inline-flex items-center gap-1"
             >
               ← Retour à la connexion
             </button>
@@ -443,7 +447,7 @@ export default function MobilePatientCompanionPage() {
                     value={regFirstName}
                     onChange={(e) => setRegFirstName(e.target.value)}
                     placeholder="Ex: Karim"
-                    className="w-full px-3 py-2 text-xs font-semibold border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-sky-500"
+                    className="w-full px-3 py-2 text-xs font-semibold border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-emerald-500"
                   />
                 </div>
                 <div>
@@ -454,12 +458,12 @@ export default function MobilePatientCompanionPage() {
                     value={regLastName}
                     onChange={(e) => setRegLastName(e.target.value)}
                     placeholder="Ex: Belkacem"
-                    className="w-full px-3 py-2 text-xs font-semibold border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-sky-500"
+                    className="w-full px-3 py-2 text-xs font-semibold border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-emerald-500"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-sky-700 uppercase mb-1">NIN / رقم التعريف الوطني *</label>
+                <label className="block text-[10px] font-bold text-emerald-700 uppercase mb-1">NIN / رقم التعريف الوطني *</label>
                 <input
                   type="text"
                   required
@@ -467,7 +471,7 @@ export default function MobilePatientCompanionPage() {
                   value={regNin}
                   onChange={(e) => setRegNin(e.target.value)}
                   placeholder="199819001234567890"
-                  className="w-full px-3 py-2 text-xs font-mono font-bold border border-sky-200 rounded-xl bg-sky-50/50 outline-none focus:ring-2 focus:ring-sky-500"
+                  className="w-full px-3 py-2 text-xs font-mono font-bold border border-emerald-200 rounded-xl bg-emerald-50/50 outline-none focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
 
@@ -479,7 +483,7 @@ export default function MobilePatientCompanionPage() {
                   value={regPhone}
                   onChange={(e) => setRegPhone(e.target.value)}
                   placeholder="0555 12 34 56"
-                  className="w-full px-3 py-2 text-xs font-semibold border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-sky-500"
+                  className="w-full px-3 py-2 text-xs font-semibold border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
 
@@ -489,7 +493,7 @@ export default function MobilePatientCompanionPage() {
                   <select
                     value={regWilaya}
                     onChange={(e) => setRegWilaya(e.target.value)}
-                    className="w-full px-2.5 py-2 text-xs font-semibold border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-sky-500"
+                    className="w-full px-2.5 py-2 text-xs font-semibold border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-emerald-500"
                   >
                     <option value="Sétif (19)">Sétif (19)</option>
                     <option value="Alger (16)">Alger (16)</option>
@@ -522,7 +526,7 @@ export default function MobilePatientCompanionPage() {
                   value={regPassword}
                   onChange={(e) => setRegPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full px-3 py-2 text-xs font-semibold border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-sky-500"
+                  className="w-full px-3 py-2 text-xs font-semibold border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
 
@@ -533,7 +537,7 @@ export default function MobilePatientCompanionPage() {
               <button
                 type="submit"
                 disabled={authLoading}
-                className="w-full py-3 bg-sky-500 hover:bg-sky-600 text-white font-bold rounded-xl text-xs transition shadow-md shadow-sky-100 mt-2"
+                className="w-full py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl text-xs transition shadow-md shadow-emerald-100 mt-2"
               >
                 {authLoading ? 'Enregistrement...' : 'Enregistrer mon Dossier Médical'}
               </button>
@@ -579,7 +583,7 @@ export default function MobilePatientCompanionPage() {
                   type="button"
                   onClick={checkValidationStatus}
                   disabled={authLoading}
-                  className="w-full py-3 bg-sky-500 hover:bg-sky-600 text-white font-bold rounded-xl text-xs transition shadow-md shadow-sky-100"
+                  className="w-full py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl text-xs transition shadow-md shadow-emerald-100"
                 >
                   {authLoading ? 'Vérification...' : '🔄 Vérifier si mon compte a été validé'}
                 </button>
@@ -614,7 +618,7 @@ export default function MobilePatientCompanionPage() {
           <div className="flex-1 flex flex-col justify-center px-6 py-8 text-center animate-fadeIn">
             <div className="my-auto space-y-6">
               {/* Logo Cyan */}
-              <div className="w-20 h-20 mx-auto rounded-full bg-sky-50 border border-sky-100 flex items-center justify-center text-sky-500 shadow-sm">
+              <div className="w-20 h-20 mx-auto rounded-full bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-500 shadow-sm">
                 <Plus className="w-10 h-10 stroke-[2.5]" />
               </div>
 
@@ -635,7 +639,7 @@ export default function MobilePatientCompanionPage() {
                     {otpDigits.map((digit, idx) => (
                       <div
                         key={idx}
-                        className="w-11 h-13 border-2 border-slate-200 bg-white rounded-xl flex items-center justify-center text-lg font-black text-sky-600 shadow-xs"
+                        className="w-11 h-13 border-2 border-slate-200 bg-white rounded-xl flex items-center justify-center text-lg font-black text-emerald-600 shadow-xs"
                       >
                         {digit}
                       </div>
@@ -644,13 +648,13 @@ export default function MobilePatientCompanionPage() {
                 </div>
 
                 <p className="text-[11px] text-slate-500">
-                  Entrez le code <span className="font-bold text-sky-600">123456</span> pour tester la démonstration.
+                  Entrez le code <span className="font-bold text-emerald-600">123456</span> pour tester la démonstration.
                 </p>
 
                 <div className="space-y-2 pt-2">
                   <button
                     type="submit"
-                    className="w-full py-3.5 bg-sky-500 hover:bg-sky-600 text-white font-bold rounded-xl text-sm transition shadow-md shadow-sky-100"
+                    className="w-full py-3.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl text-sm transition shadow-md shadow-emerald-100"
                   >
                     Vérifier et Se Connecter
                   </button>
@@ -658,7 +662,7 @@ export default function MobilePatientCompanionPage() {
                   <button
                     type="button"
                     onClick={() => setAuthStep('AUTH_PHONE')}
-                    className="w-full py-3 bg-sky-50 hover:bg-sky-100 text-sky-700 font-bold rounded-xl text-xs transition"
+                    className="w-full py-3 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold rounded-xl text-xs transition"
                   >
                     Retour
                   </button>
@@ -680,26 +684,53 @@ export default function MobilePatientCompanionPage() {
               {/* =================================================================== */}
               {currentTab === 'accueil' && (
                 <div className="space-y-4 animate-fadeIn">
-                  {/* Header Patient */}
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-11 h-11 rounded-full bg-sky-100 text-sky-700 font-black flex items-center justify-center text-sm shadow-xs border border-sky-200">
-                        {((activeUser?.firstName?.[0] || 'A') + (activeUser?.lastName?.[0] || 'B')).toUpperCase()}
+                  {/* Header Institutional Emerald (identique à l'application mobile) */}
+                  <div className="-mx-5 -mt-4 bg-[#064E3B] text-white px-5 pt-4 pb-5 rounded-b-3xl shadow-md">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="flex items-center gap-2.5">
+                        <img
+                          src="/images/reayati-logo.png"
+                          alt="Reayati"
+                          className="w-10 h-10 rounded-xl border border-emerald-400/40 object-cover bg-white"
+                        />
+                        <div>
+                          <h2 className="text-sm font-black tracking-tight">رعايتي Reayati</h2>
+                          <p className="text-[10px] text-emerald-200 font-semibold">
+                            الملف الطبي الرقمي • قانون 18-07
+                          </p>
+                        </div>
                       </div>
-                      <div>
-                        <p className="text-[11px] text-slate-400 font-medium">Saha, Bienvenue / مرحبا</p>
-                        <h2 className="text-base font-black text-slate-900 leading-tight">
-                          {activeUser?.firstName || 'Ahmed'} {activeUser?.lastName || 'Benali'}
-                        </h2>
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() => triggerToast('تنبيه طوارئ الحماية المدنية (14) جاهز')}
+                          className="px-2.5 py-1 rounded-full bg-rose-600 text-white text-[10px] font-black flex items-center gap-1 shadow"
+                        >
+                          <span>14</span>
+                          <AlertCircle className="w-3 h-3" />
+                        </button>
+                        <button
+                          onClick={() => triggerToast('لا توجد إشعارات جديدة.')}
+                          className="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center text-white relative"
+                        >
+                          <Bell className="w-4 h-4" />
+                          <span className="w-2 h-2 rounded-full bg-rose-500 absolute top-1.5 right-1.5 ring-2 ring-[#064E3B]"></span>
+                        </button>
                       </div>
                     </div>
-                    <button
-                      onClick={() => triggerToast('Aucune nouvelle notification.')}
-                      className="w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-600 shadow-xs relative"
-                    >
-                      <Bell className="w-4 h-4" />
-                      <span className="w-2 h-2 rounded-full bg-rose-500 absolute top-2 right-2 ring-2 ring-white"></span>
-                    </button>
+
+                    <div className="bg-white/10 border border-white/15 rounded-2xl p-3.5 flex items-center justify-between">
+                      <div>
+                        <p className="text-[11px] text-emerald-200 font-semibold">مرحباً بك</p>
+                        <h3 className="text-base font-black text-white leading-tight">
+                          {activeUser?.firstName || 'محمد أمين'} {activeUser?.lastName || 'بن علي'}
+                        </h3>
+                        <p className="text-[10px] text-emerald-200 mt-0.5">NIN: — • Sétif</p>
+                      </div>
+                      <div className="bg-white rounded-2xl px-3 py-2 text-center shadow">
+                        <span className="block text-[9px] font-bold text-slate-500">الفصيلة</span>
+                        <span className="text-sm font-black text-rose-600">O+</span>
+                      </div>
+                    </div>
                   </div>
 
                   {/* Rappel Important Banner (Rose / Rouge doux) */}
@@ -729,8 +760,8 @@ export default function MobilePatientCompanionPage() {
 
                     {/* Glycémie à jeun */}
                     <div className="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs">
-                      <div className="flex items-center gap-1.5 text-sky-500 text-[11px] font-bold">
-                        <Droplet className="w-3.5 h-3.5 fill-sky-500" />
+                      <div className="flex items-center gap-1.5 text-emerald-500 text-[11px] font-bold">
+                        <Droplet className="w-3.5 h-3.5 fill-emerald-500" />
                         <span>Glycémie à jeun</span>
                       </div>
                       <div className="text-xl font-black text-slate-900 mt-1">0.98 <span className="text-xs font-bold text-slate-400">g/L</span></div>
@@ -774,15 +805,15 @@ export default function MobilePatientCompanionPage() {
                     <div className="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs flex items-center justify-between">
                       <div>
                         <h4 className="text-xs font-black text-slate-900">Dr. Lyes Benmoussa</h4>
-                        <p className="text-[11px] text-sky-600 font-bold mt-0.5">Cardiologue / طبيب أمراض القلب</p>
+                        <p className="text-[11px] text-emerald-600 font-bold mt-0.5">Cardiologue / طبيب أمراض القلب</p>
                         <p className="text-[10px] text-slate-400 flex items-center gap-1 mt-1">
                           <MapPin className="w-3 h-3 text-slate-400" />
                           Hydra, Alger
                         </p>
                       </div>
-                      <div className="bg-sky-50 border border-sky-100 rounded-xl px-3 py-2 text-center text-sky-800">
+                      <div className="bg-emerald-50 border border-emerald-100 rounded-xl px-3 py-2 text-center text-emerald-800">
                         <span className="block text-xs font-black uppercase">MER 27</span>
-                        <span className="block text-[10px] font-bold text-sky-600">10:00 AM</span>
+                        <span className="block text-[10px] font-bold text-emerald-600">10:00 AM</span>
                       </div>
                     </div>
                   </div>
@@ -866,7 +897,7 @@ export default function MobilePatientCompanionPage() {
                             <div className="w-10 h-10 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mb-2">
                               <Heart className="w-5 h-5 fill-rose-600" />
                             </div>
-                            <h4 className="text-xs font-bold text-slate-900 group-hover:text-sky-600 transition">
+                            <h4 className="text-xs font-bold text-slate-900 group-hover:text-emerald-600 transition">
                               Cardiologie
                             </h4>
                             <p className="text-[10px] text-slate-400">أمراض القلب</p>
@@ -883,7 +914,7 @@ export default function MobilePatientCompanionPage() {
                             <div className="w-10 h-10 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center mb-2">
                               <Droplet className="w-5 h-5 fill-red-600" />
                             </div>
-                            <h4 className="text-xs font-bold text-slate-900 group-hover:text-sky-600 transition">
+                            <h4 className="text-xs font-bold text-slate-900 group-hover:text-emerald-600 transition">
                               Endocrinologie
                             </h4>
                             <p className="text-[10px] text-slate-400">الغدد والسكري</p>
@@ -897,10 +928,10 @@ export default function MobilePatientCompanionPage() {
                             onClick={() => triggerToast('Dossier Pneumologie (1 document archivé)')}
                             className="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs text-center flex flex-col items-center hover:shadow-md transition active:scale-95 group"
                           >
-                            <div className="w-10 h-10 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center mb-2">
+                            <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-2">
                               <Activity className="w-5 h-5" />
                             </div>
-                            <h4 className="text-xs font-bold text-slate-900 group-hover:text-sky-600 transition">
+                            <h4 className="text-xs font-bold text-slate-900 group-hover:text-emerald-600 transition">
                               Pneumologie
                             </h4>
                             <p className="text-[10px] text-slate-400">الأمراض الصدرية</p>
@@ -917,7 +948,7 @@ export default function MobilePatientCompanionPage() {
                             <div className="w-10 h-10 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center mb-2">
                               <Stethoscope className="w-5 h-5" />
                             </div>
-                            <h4 className="text-xs font-bold text-slate-900 group-hover:text-sky-600 transition">
+                            <h4 className="text-xs font-bold text-slate-900 group-hover:text-emerald-600 transition">
                               Médecine Générale
                             </h4>
                             <p className="text-[10px] text-slate-400">طب عام</p>
@@ -932,7 +963,7 @@ export default function MobilePatientCompanionPage() {
                             <div className="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-2">
                               <Eye className="w-5 h-5" />
                             </div>
-                            <h4 className="text-xs font-bold text-slate-900 group-hover:text-sky-600 transition">
+                            <h4 className="text-xs font-bold text-slate-900 group-hover:text-emerald-600 transition">
                               Ophtalmologie
                             </h4>
                             <p className="text-[10px] text-slate-400">طب العيون</p>
@@ -947,7 +978,7 @@ export default function MobilePatientCompanionPage() {
                             <div className="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-2">
                               <FileText className="w-5 h-5" />
                             </div>
-                            <h4 className="text-xs font-bold text-slate-900 group-hover:text-sky-600 transition">
+                            <h4 className="text-xs font-bold text-slate-900 group-hover:text-emerald-600 transition">
                               Laboratoire / Analyses
                             </h4>
                             <p className="text-[10px] text-slate-400">التحاليل الطبية</p>
@@ -959,9 +990,9 @@ export default function MobilePatientCompanionPage() {
                       {/* Zone Ajouter un Document Médical (Scanner ordonnance, etc.) */}
                       <div
                         onClick={() => setShowUploadModal(true)}
-                        className="border-2 border-dashed border-slate-300 rounded-2xl p-4 text-center cursor-pointer hover:border-sky-500 hover:bg-sky-50/50 transition space-y-1"
+                        className="border-2 border-dashed border-slate-300 rounded-2xl p-4 text-center cursor-pointer hover:border-emerald-500 hover:bg-emerald-50/50 transition space-y-1"
                       >
-                        <UploadCloud className="w-6 h-6 text-sky-500 mx-auto" />
+                        <UploadCloud className="w-6 h-6 text-emerald-500 mx-auto" />
                         <h4 className="text-xs font-bold text-slate-800">Ajouter un document médical</h4>
                         <p className="text-[10px] text-slate-400">Scanner ordonnance, analyse, radio (PDF, Image)</p>
                       </div>
@@ -983,16 +1014,16 @@ export default function MobilePatientCompanionPage() {
                       </div>
 
                       {/* Timeline des 3 documents */}
-                      <div className="space-y-3 relative before:absolute before:left-3 before:top-3 before:bottom-3 before:w-0.5 before:bg-sky-200 pl-6">
+                      <div className="space-y-3 relative before:absolute before:left-3 before:top-3 before:bottom-3 before:w-0.5 before:bg-emerald-200 pl-6">
                         {/* 1. Consultation Cardiologie (Cliquer ouvre Page 7 Modal) */}
                         <div
                           onClick={() => setSelectedConsultation(true)}
-                          className="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs relative cursor-pointer hover:border-sky-400 transition"
+                          className="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs relative cursor-pointer hover:border-emerald-400 transition"
                         >
-                          <span className="w-2.5 h-2.5 rounded-full bg-sky-500 absolute -left-[19px] top-4 ring-4 ring-sky-100"></span>
+                          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 absolute -left-[19px] top-4 ring-4 ring-emerald-100"></span>
                           <div className="flex items-center justify-between">
                             <span className="text-[10px] font-bold text-slate-400">12 Janvier 2026</span>
-                            <span className="text-[10px] font-bold text-sky-600 bg-sky-50 px-2 py-0.5 rounded-md">
+                            <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md">
                               Consultation
                             </span>
                           </div>
@@ -1025,12 +1056,12 @@ export default function MobilePatientCompanionPage() {
                         {/* 3. Ordonnance Médicale */}
                         <div
                           onClick={() => triggerToast('Ordonnance : Co-Aprovel 150mg 1cp/j pendant 3 mois.')}
-                          className="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs relative cursor-pointer hover:border-sky-400 transition"
+                          className="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs relative cursor-pointer hover:border-emerald-400 transition"
                         >
-                          <span className="w-2.5 h-2.5 rounded-full bg-sky-500 absolute -left-[19px] top-4 ring-4 ring-sky-100"></span>
+                          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 absolute -left-[19px] top-4 ring-4 ring-emerald-100"></span>
                           <div className="flex items-center justify-between">
                             <span className="text-[10px] font-bold text-slate-400">10 Mars 2026</span>
-                            <span className="text-[10px] font-bold text-sky-600 bg-sky-50 px-2 py-0.5 rounded-md">
+                            <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md">
                               Ordonnance
                             </span>
                           </div>
@@ -1064,7 +1095,7 @@ export default function MobilePatientCompanionPage() {
                       value={doctorSearch}
                       onChange={(e) => setDoctorSearch(e.target.value)}
                       placeholder="Rechercher nom, cabinet..."
-                      className="w-full pl-9 pr-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs outline-none focus:ring-2 focus:ring-sky-500"
+                      className="w-full pl-9 pr-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs outline-none focus:ring-2 focus:ring-emerald-500"
                     />
                   </div>
 
@@ -1073,7 +1104,7 @@ export default function MobilePatientCompanionPage() {
                     <button
                       onClick={() => setSelectedSpecialty('ALL')}
                       className={`px-3 py-1.5 rounded-xl font-bold transition whitespace-nowrap ${
-                        selectedSpecialty === 'ALL' ? 'bg-sky-500 text-white' : 'bg-white text-slate-600 border border-slate-200'
+                        selectedSpecialty === 'ALL' ? 'bg-emerald-500 text-white' : 'bg-white text-slate-600 border border-slate-200'
                       }`}
                     >
                       Tous / الكل
@@ -1081,7 +1112,7 @@ export default function MobilePatientCompanionPage() {
                     <button
                       onClick={() => setSelectedSpecialty('Cardiologue')}
                       className={`px-3 py-1.5 rounded-xl font-bold transition whitespace-nowrap ${
-                        selectedSpecialty === 'Cardiologue' ? 'bg-sky-500 text-white' : 'bg-white text-slate-600 border border-slate-200'
+                        selectedSpecialty === 'Cardiologue' ? 'bg-emerald-500 text-white' : 'bg-white text-slate-600 border border-slate-200'
                       }`}
                     >
                       Cardiologue
@@ -1089,7 +1120,7 @@ export default function MobilePatientCompanionPage() {
                     <button
                       onClick={() => setSelectedSpecialty('Endocrinologue')}
                       className={`px-3 py-1.5 rounded-xl font-bold transition whitespace-nowrap ${
-                        selectedSpecialty === 'Endocrinologue' ? 'bg-sky-500 text-white' : 'bg-white text-slate-600 border border-slate-200'
+                        selectedSpecialty === 'Endocrinologue' ? 'bg-emerald-500 text-white' : 'bg-white text-slate-600 border border-slate-200'
                       }`}
                     >
                       Endocrinologue
@@ -1097,7 +1128,7 @@ export default function MobilePatientCompanionPage() {
                     <button
                       onClick={() => setSelectedSpecialty('Généraliste')}
                       className={`px-3 py-1.5 rounded-xl font-bold transition whitespace-nowrap ${
-                        selectedSpecialty === 'Généraliste' ? 'bg-sky-500 text-white' : 'bg-white text-slate-600 border border-slate-200'
+                        selectedSpecialty === 'Généraliste' ? 'bg-emerald-500 text-white' : 'bg-white text-slate-600 border border-slate-200'
                       }`}
                     >
                       Généraliste
@@ -1137,15 +1168,15 @@ export default function MobilePatientCompanionPage() {
                             avatar: 'LB',
                           });
                         }}
-                        className="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs flex items-center justify-between cursor-pointer hover:border-sky-400 transition"
+                        className="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs flex items-center justify-between cursor-pointer hover:border-emerald-400 transition"
                       >
                         <div className="flex items-center gap-3">
-                          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-sky-500 to-teal-400 text-white font-bold flex items-center justify-center text-sm shadow-xs">
+                          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 text-white font-bold flex items-center justify-center text-sm shadow-xs">
                             LB
                           </div>
                           <div>
                             <h4 className="text-xs font-black text-slate-900">Dr. Lyes Benmoussa</h4>
-                            <p className="text-[11px] text-sky-600 font-bold">Cardiologue / طبيب أمراض القلب</p>
+                            <p className="text-[11px] text-emerald-600 font-bold">Cardiologue / طبيب أمراض القلب</p>
                             <p className="text-[10px] text-slate-400 flex items-center gap-1 mt-0.5">
                               <MapPin className="w-3 h-3 text-slate-400" />
                               Hydra, Alger
@@ -1172,7 +1203,7 @@ export default function MobilePatientCompanionPage() {
                             avatar: 'AB',
                           });
                         }}
-                        className="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs flex items-center justify-between cursor-pointer hover:border-sky-400 transition"
+                        className="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs flex items-center justify-between cursor-pointer hover:border-emerald-400 transition"
                       >
                         <div className="flex items-center gap-3">
                           <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-purple-500 to-pink-400 text-white font-bold flex items-center justify-center text-sm shadow-xs">
@@ -1283,7 +1314,7 @@ export default function MobilePatientCompanionPage() {
                                 </span>
                               )}
                               {p.chifa && (
-                                <span className="bg-sky-50 text-sky-700 text-[9px] font-bold px-1.5 py-0.5 rounded-md border border-sky-200">
+                                <span className="bg-emerald-50 text-emerald-700 text-[9px] font-bold px-1.5 py-0.5 rounded-md border border-emerald-200">
                                   Chifa
                                 </span>
                               )}
@@ -1347,7 +1378,7 @@ export default function MobilePatientCompanionPage() {
               {currentTab === 'profil' && (
                 <div className="space-y-4 animate-fadeIn">
                   <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs text-center space-y-2">
-                    <div className="w-16 h-16 rounded-full bg-sky-100 text-sky-700 font-black text-xl flex items-center justify-center mx-auto border-2 border-sky-200">
+                    <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 font-black text-xl flex items-center justify-center mx-auto border-2 border-emerald-200">
                       {((activeUser?.firstName?.[0] || 'A') + (activeUser?.lastName?.[0] || 'B')).toUpperCase()}
                     </div>
                     <div>
@@ -1417,7 +1448,7 @@ export default function MobilePatientCompanionPage() {
                   setDossierFolder(null);
                 }}
                 className={`flex flex-col items-center gap-0.5 transition ${
-                  currentTab === 'accueil' ? 'text-sky-500' : 'text-slate-400 hover:text-slate-600'
+                  currentTab === 'accueil' ? 'text-emerald-500' : 'text-slate-400 hover:text-slate-600'
                 }`}
               >
                 <Home className="w-5 h-5 stroke-[2.2]" />
@@ -1428,7 +1459,7 @@ export default function MobilePatientCompanionPage() {
               <button
                 onClick={() => setCurrentTab('dossier')}
                 className={`flex flex-col items-center gap-0.5 transition ${
-                  currentTab === 'dossier' ? 'text-sky-500' : 'text-slate-400 hover:text-slate-600'
+                  currentTab === 'dossier' ? 'text-emerald-500' : 'text-slate-400 hover:text-slate-600'
                 }`}
               >
                 <Folder className="w-5 h-5 stroke-[2.2]" />
@@ -1456,7 +1487,7 @@ export default function MobilePatientCompanionPage() {
                   setDossierFolder(null);
                 }}
                 className={`flex flex-col items-center gap-0.5 transition ${
-                  currentTab === 'medecins' ? 'text-sky-500' : 'text-slate-400 hover:text-slate-600'
+                  currentTab === 'medecins' ? 'text-emerald-500' : 'text-slate-400 hover:text-slate-600'
                 }`}
               >
                 <Search className="w-5 h-5 stroke-[2.2]" />
@@ -1470,7 +1501,7 @@ export default function MobilePatientCompanionPage() {
                   setDossierFolder(null);
                 }}
                 className={`flex flex-col items-center gap-0.5 transition ${
-                  currentTab === 'profil' ? 'text-sky-500' : 'text-slate-400 hover:text-slate-600'
+                  currentTab === 'profil' ? 'text-emerald-500' : 'text-slate-400 hover:text-slate-600'
                 }`}
               >
                 <User className="w-5 h-5 stroke-[2.2]" />
@@ -1499,7 +1530,7 @@ export default function MobilePatientCompanionPage() {
                   <div className="p-5 overflow-y-auto space-y-3 font-mono text-[11px] text-slate-800 leading-relaxed bg-slate-50/50">
                     <div className="border-b border-slate-200 pb-2">
                       <p className="font-black text-slate-900">CABINET DE CARDIOLOGIE</p>
-                      <p className="font-bold text-sky-700">Dr. Lyes Benmoussa</p>
+                      <p className="font-bold text-emerald-700">Dr. Lyes Benmoussa</p>
                       <p className="text-[10px] text-slate-500">Adresse: Hydra, Alger / Tél: 021 60 10 20</p>
                     </div>
 
@@ -1517,7 +1548,7 @@ export default function MobilePatientCompanionPage() {
                     </div>
 
                     <div className="pt-2 border-t border-slate-200 text-slate-900 font-bold">
-                      <p className="text-sky-800">CONCLUSION :</p>
+                      <p className="text-emerald-800">CONCLUSION :</p>
                       <p className="font-normal text-slate-700">
                         Hypertension bien contrôlée. Continuer le traitement actuel (Co-Aprovel 150mg). Prochain contrôle dans 3 mois.
                       </p>
@@ -1531,7 +1562,7 @@ export default function MobilePatientCompanionPage() {
                         setSelectedConsultation(false);
                         triggerToast('Téléchargement du rapport PDF en cours...');
                       }}
-                      className="flex-1 py-2.5 bg-sky-500 hover:bg-sky-600 text-white font-bold rounded-xl text-xs transition flex items-center justify-center gap-1.5"
+                      className="flex-1 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl text-xs transition flex items-center justify-center gap-1.5"
                     >
                       <Download className="w-3.5 h-3.5" />
                       <span>Télécharger PDF</span>
@@ -1559,12 +1590,12 @@ export default function MobilePatientCompanionPage() {
                   {/* Header Doctor */}
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-sky-500 to-teal-400 text-white font-bold flex items-center justify-center text-sm shadow-xs">
+                      <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 text-white font-bold flex items-center justify-center text-sm shadow-xs">
                         {bookingDoctor.avatar}
                       </div>
                       <div>
                         <h4 className="text-xs font-black text-slate-900">{bookingDoctor.name}</h4>
-                        <p className="text-[11px] text-sky-600 font-bold">{bookingDoctor.specialty}</p>
+                        <p className="text-[11px] text-emerald-600 font-bold">{bookingDoctor.specialty}</p>
                         <p className="text-xs font-black text-emerald-600 mt-0.5">{bookingDoctor.fee}</p>
                       </div>
                     </div>
@@ -1598,7 +1629,7 @@ export default function MobilePatientCompanionPage() {
                             onClick={() => setSelectedDay(key)}
                             className={`py-2 rounded-xl text-center border transition ${
                               isSelected
-                                ? 'bg-sky-500 text-white border-sky-500 shadow-sm'
+                                ? 'bg-emerald-500 text-white border-emerald-500 shadow-sm'
                                 : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                             }`}
                           >
@@ -1680,7 +1711,7 @@ export default function MobilePatientCompanionPage() {
                       setBookingDoctor(null);
                       triggerToast(`Rendez-vous confirmé avec ${docName} pour le ${selectedDay} à ${selectedTime} !`);
                     }}
-                    className="w-full py-3.5 bg-sky-500 hover:bg-sky-600 text-white font-bold rounded-xl text-xs transition shadow-md shadow-sky-100 mt-2"
+                    className="w-full py-3.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl text-xs transition shadow-md shadow-emerald-100 mt-2"
                   >
                     Demander le Rendez-vous
                   </button>
@@ -1692,7 +1723,7 @@ export default function MobilePatientCompanionPage() {
             {showUploadModal && (
               <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-fadeIn">
                 <div className="bg-white rounded-3xl w-full p-5 space-y-4 shadow-2xl text-center">
-                  <div className="w-12 h-12 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center mx-auto">
+                  <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
                     <UploadCloud className="w-6 h-6" />
                   </div>
                   <div>
@@ -1715,7 +1746,7 @@ export default function MobilePatientCompanionPage() {
                         setShowUploadModal(false);
                         triggerToast('Appareil photo activé : Document enregistré dans votre dossier Cloud.');
                       }}
-                      className="w-full py-3 bg-sky-500 text-white font-bold rounded-xl text-xs"
+                      className="w-full py-3 bg-emerald-500 text-white font-bold rounded-xl text-xs"
                     >
                       Prendre une photo (Scan rapide)
                     </button>
