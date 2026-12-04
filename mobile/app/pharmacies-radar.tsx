@@ -9,11 +9,12 @@ import {
   Modal,
   Alert,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import axios from 'axios';
-import { Search, Moon, MapPin, Clock, Phone, ShoppingBag, X } from 'lucide-react-native';
+import { Search, Moon, MapPin, Clock, Phone, ShoppingBag, X, ChevronDown } from 'lucide-react-native';
 import { useMobileLanguage, type MobileLang } from '../services/i18n';
+import { WILAYAS_69 } from '../constants/wilayas';
 
 const PHARM_COPY: Record<
   MobileLang,
@@ -170,11 +171,14 @@ const PHARMACIES = [
 
 export default function PharmaciesRadarScreen() {
   const router = useRouter();
-  const { lang, dir, fontRegular, fontBold, fontBlack } = useMobileLanguage();
+  const insets = useSafeAreaInsets();
+  const { lang, dir, isRTL, fontRegular, fontBold, fontBlack } = useMobileLanguage();
   const pCopy = PHARM_COPY[lang];
   const [search, setSearch] = useState('');
   const [nightOnly, setNightOnly] = useState(false);
   const [selectedCommune, setSelectedCommune] = useState('ALL');
+  const [showAreaModal, setShowAreaModal] = useState(false);
+  const [areaSearch, setAreaSearch] = useState('');
 
   // Modal Réservation Click & Reserve 2h
   const [orderModalVisible, setOrderModalVisible] = useState(false);
@@ -241,110 +245,201 @@ export default function PharmaciesRadarScreen() {
     );
   };
 
+  const areaOptions = [
+    { key: 'ALL', labelAr: 'جميع البلديات والولايات', labelFr: 'Toutes les communes / wilayas' },
+    { key: 'Sétif', labelAr: 'سطيف المركز', labelFr: 'Sétif Centre' },
+    { key: 'El Eulma', labelAr: 'العلمة', labelFr: 'El Eulma' },
+    { key: 'Ain Arnat', labelAr: 'عين أرنات', labelFr: 'Aïn Arnat' },
+    { key: 'Ain Oulmene', labelAr: 'عين ولمان', labelFr: 'Aïn Oulmène' },
+    ...WILAYAS_69.map((w) => ({
+      key: w.nameFr,
+      labelAr: `${w.code} • ${w.nameAr}`,
+      labelFr: `${w.code} • ${w.nameFr}`,
+    })),
+  ].filter((item, index, arr) => arr.findIndex((x) => x.key === item.key) === index);
+
+  const filteredAreas = areaOptions.filter((a) => {
+    const q = areaSearch.trim().toLowerCase();
+    if (!q) return true;
+    return a.labelFr.toLowerCase().includes(q) || a.labelAr.includes(q);
+  });
+
+  const selectedAreaLabel =
+    areaOptions.find((a) => a.key === selectedCommune)?.[lang === 'ar' ? 'labelAr' : 'labelFr'] ||
+    pCopy.allCommunes;
+
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#F8FAFC', direction: dir }}>
-      {/* Header */}
-      <View className="px-4 py-3 bg-white border-b border-slate-200">
-        <View className="flex-row items-center justify-between">
-          <View>
-            <Text style={fontBlack ? { fontFamily: fontBlack } : undefined} className="text-xl font-black text-slate-900">
+    <View style={{ flex: 1, backgroundColor: '#F8FAFC', direction: dir }}>
+      {/* Clean Institutional Header */}
+      <View
+        style={{
+          backgroundColor: '#064E3B',
+          paddingHorizontal: 16,
+          paddingTop: Math.max(insets.top, 20) + 10,
+          paddingBottom: 16,
+          borderBottomLeftRadius: 24,
+          borderBottomRightRadius: 24,
+        }}
+      >
+        <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontSize: 19, fontWeight: '900', color: '#FFFFFF', textAlign: isRTL ? 'right' : 'left', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>
               {pCopy.title}
             </Text>
-            <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-xs text-emerald-700 font-bold">
+            <Text style={{ fontSize: 11, fontWeight: '700', color: '#A7F3D0', marginTop: 2, textAlign: isRTL ? 'right' : 'left', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
               {pCopy.subtitle}
             </Text>
           </View>
           <TouchableOpacity
             onPress={() => router.back()}
-            className="w-9 h-9 rounded-xl bg-slate-100 items-center justify-center"
+            style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' }}
           >
-            <X color="#334155" size={18} />
+            <X color="#FFFFFF" size={18} />
           </TouchableOpacity>
         </View>
 
         {/* Search Input */}
-        <View className="mt-3 flex-row items-center bg-slate-100 px-3.5 py-2.5 rounded-2xl border border-slate-200 gap-2">
+        <View
+          style={{
+            flexDirection: isRTL ? 'row-reverse' : 'row',
+            alignItems: 'center',
+            backgroundColor: '#FFFFFF',
+            paddingHorizontal: 12,
+            paddingVertical: 10,
+            borderRadius: 14,
+            gap: 8,
+          }}
+        >
           <Search color="#64748B" size={16} />
           <TextInput
             placeholder={pCopy.searchPlaceholder}
-            placeholderTextColor="#94a3b8"
+            placeholderTextColor="#94A3B8"
             value={search}
             onChangeText={setSearch}
-            className="flex-1 text-xs text-slate-800"
-            style={{ textAlign: lang === 'ar' ? 'right' : 'left' }}
+            style={{
+              flex: 1,
+              fontSize: 12,
+              color: '#0F172A',
+              textAlign: isRTL ? 'right' : 'left',
+              writingDirection: dir,
+            }}
           />
           {search ? (
             <TouchableOpacity onPress={() => setSearch('')}>
-              <Text className="text-slate-400 text-xs font-bold">✕</Text>
+              <X color="#94A3B8" size={15} />
             </TouchableOpacity>
           ) : null}
         </View>
 
-        {/* Filters */}
-        <View className="flex-row items-center justify-between mt-3 gap-2">
-          {/* Night guard toggle */}
+        {/* Filters Row (Non-overlapping 2-button layout) */}
+        <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', alignItems: 'center', gap: 10, marginTop: 10 }}>
           <TouchableOpacity
             onPress={() => setNightOnly(!nightOnly)}
-            className={`py-2 px-3 rounded-xl border flex-row items-center gap-1.5 ${
-              nightOnly
-                ? 'bg-amber-500 border-amber-600'
-                : 'bg-amber-50 border-amber-200'
-            }`}
+            style={{
+              paddingVertical: 9,
+              paddingHorizontal: 12,
+              borderRadius: 12,
+              flexDirection: isRTL ? 'row-reverse' : 'row',
+              alignItems: 'center',
+              gap: 6,
+              backgroundColor: nightOnly ? '#F59E0B' : 'rgba(255,255,255,0.14)',
+              borderWidth: 1,
+              borderColor: nightOnly ? '#D97706' : 'rgba(255,255,255,0.2)',
+            }}
           >
-            <Moon color={nightOnly ? '#FFFFFF' : '#78350F'} size={14} />
-            <Text
-              style={fontBold ? { fontFamily: fontBold } : undefined}
-              className={`text-xs font-bold ${
-                nightOnly ? 'text-white' : 'text-amber-900'
-              }`}
-            >
+            <Moon color={nightOnly ? '#FFFFFF' : '#FDE68A'} size={14} />
+            <Text style={{ fontSize: 11, fontWeight: '800', color: '#FFFFFF', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
               {pCopy.nightGuard}
             </Text>
           </TouchableOpacity>
 
-          {/* Commune Pills */}
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-1">
-            {['ALL', 'Sétif', 'El Eulma', 'Ain Arnat', 'Ain Oulmene'].map((c) => (
-              <TouchableOpacity
-                key={c}
-                onPress={() => setSelectedCommune(c)}
-                className={`py-2 px-3 rounded-xl mr-1.5 border ${
-                  selectedCommune === c
-                    ? 'bg-slate-900 border-slate-900'
-                    : 'bg-white border-slate-200'
-                }`}
-              >
-                <Text
-                  style={fontBold ? { fontFamily: fontBold } : undefined}
-                  className={`text-xs font-bold ${
-                    selectedCommune === c ? 'text-white' : 'text-slate-700'
-                  }`}
-                >
-                  {c === 'ALL'
-                    ? pCopy.allCommunes
-                    : lang === 'ar'
-                    ? c === 'Sétif'
-                      ? 'سطيف'
-                      : c === 'El Eulma'
-                      ? 'العلمة'
-                      : c === 'Ain Arnat'
-                      ? 'عين أرنات'
-                      : 'عين ولمان'
-                    : c}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
+          <TouchableOpacity
+            onPress={() => setShowAreaModal(true)}
+            style={{
+              flex: 1,
+              paddingVertical: 9,
+              paddingHorizontal: 12,
+              borderRadius: 12,
+              backgroundColor: '#FFFFFF',
+              flexDirection: isRTL ? 'row-reverse' : 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 6,
+            }}
+          >
+            <Text
+              numberOfLines={1}
+              style={{ flex: 1, fontSize: 11, fontWeight: '800', color: '#064E3B', textAlign: isRTL ? 'right' : 'left', ...(fontBold ? { fontFamily: fontBold } : {}) }}
+            >
+              {selectedAreaLabel}
+            </Text>
+            <ChevronDown color="#059669" size={15} />
+          </TouchableOpacity>
         </View>
       </View>
 
+      {/* Area / 69 Wilayas Picker Modal */}
+      <Modal visible={showAreaModal} animationType="slide" transparent onRequestClose={() => setShowAreaModal(false)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' }}>
+          <View style={{ backgroundColor: '#FFFFFF', borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '78%', padding: 18, direction: dir }}>
+            <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+              <Text style={{ fontSize: 15, fontWeight: '900', color: '#0F172A', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>
+                {lang === 'ar' ? 'اختر البلدية أو الولاية (69 ولاية)' : 'Choisir Commune / Wilaya (69)'}
+              </Text>
+              <TouchableOpacity onPress={() => setShowAreaModal(false)} style={{ padding: 4 }}>
+                <X color="#64748B" size={18} />
+              </TouchableOpacity>
+            </View>
+            <TextInput
+              value={areaSearch}
+              onChangeText={setAreaSearch}
+              placeholder={lang === 'ar' ? 'ابحث...' : 'Rechercher...'}
+              style={{
+                borderWidth: 1,
+                borderColor: '#CBD5E1',
+                borderRadius: 12,
+                paddingHorizontal: 12,
+                paddingVertical: 10,
+                fontSize: 12,
+                marginBottom: 10,
+                textAlign: isRTL ? 'right' : 'left',
+              }}
+            />
+            <ScrollView showsVerticalScrollIndicator={false}>
+              {filteredAreas.map((area) => (
+                <TouchableOpacity
+                  key={area.key}
+                  onPress={() => {
+                    setSelectedCommune(area.key);
+                    setShowAreaModal(false);
+                    setAreaSearch('');
+                  }}
+                  style={{
+                    paddingVertical: 12,
+                    paddingHorizontal: 12,
+                    borderBottomWidth: 1,
+                    borderBottomColor: '#F1F5F9',
+                    backgroundColor: selectedCommune === area.key ? '#ECFDF5' : '#FFFFFF',
+                    borderRadius: 8,
+                  }}
+                >
+                  <Text style={{ fontSize: 13, fontWeight: '700', color: '#0F172A', textAlign: isRTL ? 'right' : 'left', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+                    {lang === 'ar' ? area.labelAr : area.labelFr}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
+
       {/* Pharmacies Cards List */}
-      <ScrollView className="flex-1 px-4 py-3" showsVerticalScrollIndicator={false}>
-        <View className="flex-row justify-between items-center mb-3">
+      <ScrollView className="flex-1 px-4 py-3" contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
+        <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
           <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-xs font-bold text-slate-500">
             {filtered.length} {pCopy.availableCount}
           </Text>
-          <View className="flex-row items-center gap-1">
+          <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', alignItems: 'center', gap: 4 }}>
             <View className="w-2 h-2 rounded-full bg-emerald-500" />
             <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-[10px] text-emerald-700 font-bold">
               {pCopy.liveUpdate}
@@ -500,6 +595,6 @@ export default function PharmaciesRadarScreen() {
           </View>
         </Modal>
       )}
-    </SafeAreaView>
+    </View>
   );
 }
