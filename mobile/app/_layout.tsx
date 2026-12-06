@@ -145,6 +145,12 @@ function RootNavigator() {
             headerShown: false,
           }}
         />
+        <Stack.Screen
+          name="ai-assistant"
+          options={{
+            headerShown: false,
+          }}
+        />
       </Stack>
     </View>
   );

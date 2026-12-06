@@ -24,6 +24,7 @@ import {
   Upload,
   Paperclip,
   ExternalLink,
+  Sparkles,
 } from 'lucide-react-native';
 import { API_URL, apiRequest, getAuthToken, uploadDocumentFile } from '../../services/api';
 import { useMobileLanguage, type MobileLang } from '../../services/i18n';
@@ -405,17 +406,42 @@ export default function LaboratoryScreen() {
                     <Calendar color="#94A3B8" size={12} />
                     <Text style={{ fontSize: 10, color: '#64748B' }}>{dt}</Text>
                   </View>
-                  {doc.fileUrl ? (
+                  <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', alignItems: 'center', gap: 6 }}>
                     <TouchableOpacity
-                      onPress={() => Linking.openURL(`${API_URL}${doc.fileUrl}`)}
-                      style={{ flexDirection: isRTL ? 'row-reverse' : 'row', alignItems: 'center', gap: 4, backgroundColor: '#F0F9FF', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, borderWidth: 1, borderColor: '#BAE6FD' }}
+                      onPress={async () => {
+                        try {
+                          const res = await apiRequest({
+                            method: 'POST',
+                            url: '/ai/explain-document',
+                            data: { title: doc.title, documentType: doc.documentType, notes: doc.notes },
+                          });
+                          Alert.alert(
+                            lang === 'ar' ? 'تحليل رعايتي AI' : 'Analyse REAYATI AI',
+                            lang === 'ar' ? res.explanationAr : lang === 'en' ? res.explanationEn : res.explanationFr,
+                          );
+                        } catch {
+                          Alert.alert('Info', copy.errMsg);
+                        }
+                      }}
+                      style={{ flexDirection: isRTL ? 'row-reverse' : 'row', alignItems: 'center', gap: 4, backgroundColor: '#ECFDF5', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, borderWidth: 1, borderColor: '#A7F3D0' }}
                     >
-                      <ExternalLink color="#0369A1" size={11} />
-                      <Text style={{ fontSize: 10, fontWeight: '800', color: '#0369A1', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
-                        {lang === 'ar' ? 'فتح الملف' : lang === 'en' ? 'Open File' : 'Ouvrir'}
+                      <Sparkles color="#059669" size={11} />
+                      <Text style={{ fontSize: 10, fontWeight: '800', color: '#065F46', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+                        {lang === 'ar' ? 'شرح AI' : 'IA'}
                       </Text>
                     </TouchableOpacity>
-                  ) : null}
+                    {doc.fileUrl ? (
+                      <TouchableOpacity
+                        onPress={() => Linking.openURL(`${API_URL}${doc.fileUrl}`)}
+                        style={{ flexDirection: isRTL ? 'row-reverse' : 'row', alignItems: 'center', gap: 4, backgroundColor: '#F0F9FF', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, borderWidth: 1, borderColor: '#BAE6FD' }}
+                      >
+                        <ExternalLink color="#0369A1" size={11} />
+                        <Text style={{ fontSize: 10, fontWeight: '800', color: '#0369A1', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+                          {lang === 'ar' ? 'فتح الملف' : lang === 'en' ? 'Open File' : 'Ouvrir'}
+                        </Text>
+                      </TouchableOpacity>
+                    ) : null}
+                  </View>
                 </View>
               </View>
             );

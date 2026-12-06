@@ -534,6 +534,7 @@ export default function HomeScreen() {
               { title: copy.tSelfCare, sub: copy.tSelfCareSub, Icon: Sparkles, color: '#D97706', route: '/(tabs)/medications?tab=selfMed' },
               { title: copy.tFamily, sub: copy.tFamilySub, Icon: Users, color: '#0284C7', route: '/family-account' },
               { title: copy.tHabits, sub: copy.tHabitsSub, Icon: Activity, color: '#10B981', route: '/health-habits' },
+              { title: lang === 'ar' ? 'رعايتي AI' : 'REAYATI AI', sub: lang === 'ar' ? 'مساعد الأعراض والتداخلات' : 'Pré-triage & Interactions', Icon: Sparkles, color: '#059669', route: '/ai-assistant' },
               { title: copy.tCard, sub: copy.tCardSub, Icon: CreditCard, color: '#0D9488', route: '/chifa-card' },
               { title: copy.tProfile, sub: copy.tProfileSub, Icon: User, color: '#7C3AED', route: '/(tabs)/more' },
             ].map((tile) => (

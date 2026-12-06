@@ -242,4 +242,155 @@ export class AiService {
       values: extracted,
     };
   }
+
+  async triageSymptoms(symptomsRaw: string) {
+    const text = (symptomsRaw || '').toLowerCase();
+    const isUrgent =
+      /ألم صدر|ضيق تنفس|إغماء|فقدان وعي|شلل|نزيف|douleur thoracique|dyspnée|malaise|syncope|chest pain|breath/i.test(
+        text,
+      );
+
+    let specialtyAr = 'طب عام';
+    let specialtyFr = 'Médecine Générale';
+    let specialtyEn = 'General Medicine';
+
+    if (/قلب|خفقان|ضغط|صدر|cardi|palpit|tension|chest/i.test(text)) {
+      specialtyAr = 'أمراض القلب والشرايين';
+      specialtyFr = 'Cardiologie';
+      specialtyEn = 'Cardiology';
+    } else if (/سكر|غدة|عطش|diab|glyc|thyro|endocrin/i.test(text)) {
+      specialtyAr = 'الغدد الصماء والسكري';
+      specialtyFr = 'Endocrinologie';
+      specialtyEn = 'Endocrinology';
+    } else if (/طفل|حرارة|رضيع|pédatr|enfant|child|bébé/i.test(text)) {
+      specialtyAr = 'طب الأطفال';
+      specialtyFr = 'Pédiatrie';
+      specialtyEn = 'Pediatrics';
+    } else if (/معدة|بطن|غثيان|gastr|ventre|stomach|naus/i.test(text)) {
+      specialtyAr = 'أمراض الجهاز الهضمي';
+      specialtyFr = 'Gastro-entérologie';
+      specialtyEn = 'Gastroenterology';
+    } else if (/جلد|حساسية|طفح|dermat|peau|skin|rash/i.test(text)) {
+      specialtyAr = 'الأمراض الجلدية';
+      specialtyFr = 'Dermatologie';
+      specialtyEn = 'Dermatology';
+    }
+
+    return {
+      anonymized: true,
+      urgentSos14: isUrgent,
+      urgencyLevel: isUrgent ? 'URGENT' : 'ROUTINE',
+      recommendedSpecialty: { ar: specialtyAr, fr: specialtyFr, en: specialtyEn },
+      adviceAr: isUrgent
+        ? '⚠️ الأعراض المذكورة قد تستدعي تدخلاً استعجالياً فورياً. يُنصح بالاتصال بالحماية المدنية (14) أو التوجه لأقرب مصلحة استعجالات.'
+        : `ننصحك بحجز موعد لدى أخصائي ${specialtyAr} ومشاركة هذا الملخص مع الطبيب عند الفحص.`,
+      adviceFr: isUrgent
+        ? '⚠️ Ces symptômes peuvent nécessiter une prise en charge urgente. Appelez le 14 (Protection Civile) ou rendez-vous aux urgences.'
+        : `Nous vous recommandons de consulter en ${specialtyFr} et de partager ce résumé avec votre médecin.`,
+      adviceEn: isUrgent
+        ? '⚠️ These symptoms may require immediate emergency care. Call 14 or go to the nearest emergency room.'
+        : `We recommend booking an appointment with ${specialtyEn} and sharing this summary with your doctor.`,
+    };
+  }
+
+  async checkMySelfCare(userId: number) {
+    const patient = await this.patientRepo.findOne({ where: { userId } });
+    if (!patient) throw new NotFoundException('Patient introuvable');
+
+    const [selfMeds, prescriptions] = await Promise.all([
+      this.selfMedRepo.find({ where: { patientId: patient.id } }),
+      this.prescRepo.find({
+        where: { patientId: patient.id },
+        relations: ['items', 'items.medication'],
+        order: { createdAt: 'DESC' },
+      }),
+    ]);
+
+    const prescribedNames = prescriptions
+      .flatMap((rx) => rx.items || [])
+      .map((it) => (it.medication?.brandName || it.medication?.dci || it.customMedicationName || '').toLowerCase())
+      .join(' ');
+    const chronic = (patient.chronicDiseases || '').toLowerCase();
+    const allergies = (patient.allergies || '').toLowerCase();
+
+    const alerts: Array<{
+      severity: 'HIGH' | 'MEDIUM';
+      product: string;
+      messageAr: string;
+      messageFr: string;
+      messageEn: string;
+    }> = [];
+
+    for (const sm of selfMeds) {
+      const name = sm.productName || '';
+      const lower = name.toLowerCase();
+
+      if (/ibuprof|diclo|ketoprof|aspirin|اسبيرين|ايبوبروفين|فولتارين/i.test(lower)) {
+        if (/hta|hypertension|ضغط|valsartan|sarteg|ramipril|rivaroxaban/i.test(`${chronic} ${prescribedNames}`)) {
+          alerts.push({
+            severity: 'HIGH',
+            product: name,
+            messageAr: `⚠️ تداخل محتمل: "${name}" قد يرفع ضغط الدم أو يتعارض مع أدوية الضغط / مميعات الدم.`,
+            messageFr: `⚠️ Interaction possible : "${name}" peut augmenter la tension ou interagir avec vos antihypertenseurs/anticoagulants.`,
+            messageEn: `⚠️ Potential interaction: "${name}" may raise blood pressure or interact with your prescribed treatment.`,
+          });
+        }
+      }
+
+      if (/عرق سوس|réglisse|licorice|ginseng|جينسنغ|زنجبيل|gingembre|millepertuis/i.test(lower)) {
+        alerts.push({
+          severity: 'MEDIUM',
+          product: name,
+          messageAr: `ℹ️ تنبيه سريري: يُنصح بإبلاغ طبيبك عن "${name}" لاحتمال تأثيره على ضغط الدم أو امتصاص الأدوية.`,
+          messageFr: `ℹ️ Vigilance clinique : signalez "${name}" à votre médecin (effet possible sur la tension ou le métabolisme médicamenteux).`,
+          messageEn: `ℹ️ Clinical note: inform your doctor about "${name}" as herbs/supplements can affect blood pressure or drug metabolism.`,
+        });
+      }
+
+      if (/pénicilline|amoxicilline|بنسلين/i.test(lower) && /pénicilline|penicillin|بنسلين/i.test(allergies)) {
+        alerts.push({
+          severity: 'HIGH',
+          product: name,
+          messageAr: `🚨 خطر حساسية: لديك حساسية مسجلة تجاه البنسلين تتعارض مع "${name}".`,
+          messageFr: `🚨 Risque allergique : vous avez une allergie documentée aux pénicillines incompatible avec "${name}".`,
+          messageEn: `🚨 Allergy risk: documented penicillin allergy conflicts with "${name}".`,
+        });
+      }
+    }
+
+    return {
+      anonymized: true,
+      checkedItems: selfMeds.length,
+      prescriptionsCount: prescriptions.length,
+      safe: alerts.length === 0,
+      alerts,
+      summaryAr:
+        alerts.length === 0
+          ? `✓ تم فحص ${selfMeds.length} منتج(ات) في العناية الذاتية: لا توجد تداخلات دوائية خطيرة مسجلة.`
+          : `⚠️ تم رصد ${alerts.length} تنبيه(ات) حول منتجات العناية الذاتية مقارنة بملفك الطبي.`,
+      summaryFr:
+        alerts.length === 0
+          ? `✓ ${selfMeds.length} produit(s) vérifié(s) : aucune interaction majeure détectée avec vos ordonnances.`
+          : `⚠️ ${alerts.length} alerte(s) détectée(s) entre vos produits d'auto-soins et votre profil médical.`,
+    };
+  }
+
+  async explainDocumentForPatient(input: { title: string; documentType?: string; notes?: string }) {
+    const text = `${input.title || ''} ${input.notes || ''}`.toLowerCase();
+    const isHigh = /élevé|high|مرتفع|positif|إيجابي|anormal|غير طبيعي|1[5-9]0|hba1c\s*[7-9]/i.test(text);
+
+    return {
+      title: input.title,
+      status: isHigh ? 'WATCH' : 'NORMAL',
+      explanationAr: isHigh
+        ? `رصد الذكاء الاصطناعي مؤشراً يستحق المتابعة في "${input.title}". يُنصح بعرض النتيجة على طبيبك خلال موعدك القادم لتعديل المتابعة.`
+        : `تبدو قراءة "${input.title}" ضمن النطاق الاعتيادي حسب المعطيات النصية المتوفرة. احتفظ بالوثيقة في ملفك للمراجعة الطبية.`,
+      explanationFr: isHigh
+        ? `L'IA a repéré un indicateur à surveiller dans "${input.title}". Présentez ce document à votre médecin lors de votre prochain rendez-vous.`
+        : `Les éléments disponibles pour "${input.title}" semblent globalement rassurants. Conservez ce document pour l'avis final de votre médecin.`,
+      explanationEn: isHigh
+        ? `AI flagged a value worth reviewing in "${input.title}". Share this result with your doctor at your next visit.`
+        : `Available details for "${input.title}" appear within normal expectations. Keep it archived for your doctor's review.`,
+    };
+  }
 }
