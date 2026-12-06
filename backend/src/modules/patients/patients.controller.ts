@@ -51,6 +51,32 @@ export class PatientsController {
     return this.patientsService.updateProfile(user.id, data);
   }
 
+  @ApiOperation({ summary: 'Téléverser la photo de profil réelle du patient' })
+  @Post('me/photo')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: diskStorage({
+        destination: (_req, _file, cb) => {
+          const dir = join(process.cwd(), 'uploads', 'avatars');
+          fs.mkdirSync(dir, { recursive: true });
+          cb(null, dir);
+        },
+        filename: (_req, file, cb) => {
+          const ext = extname(file.originalname || '').toLowerCase() || '.jpg';
+          cb(null, `patient-${Date.now()}${ext}`);
+        },
+      }),
+      limits: { fileSize: 8 * 1024 * 1024 },
+    }),
+  )
+  async uploadMyPhoto(@CurrentUser() user: any, @UploadedFile() file: any) {
+    if (!file) {
+      return this.patientsService.getProfileByUserId(user.id);
+    }
+    const photoUrl = `/uploads/avatars/${file.filename}`;
+    return this.patientsService.updateProfile(user.id, { photoUrl });
+  }
+
   @ApiOperation({ summary: 'Consulter mon dossier médical classé par spécialité' })
   @Get('me/records')
   async getMyRecords(

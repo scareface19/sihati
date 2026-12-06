@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -6,11 +6,12 @@ import {
   Animated,
   Easing,
   Pressable,
+  Image,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Radio, AlertTriangle, Heart, User, ShieldAlert, RefreshCw, X } from 'lucide-react-native';
-import { getCurrentSession } from '../services/api';
+import { API_URL, apiRequest, getAuthToken, getCurrentSession, setCurrentSession } from '../services/api';
 import { useMobileLanguage } from '../services/i18n';
 
 export default function SmartEmergencyCardScreen() {
@@ -18,6 +19,20 @@ export default function SmartEmergencyCardScreen() {
   const insets = useSafeAreaInsets();
   const { fontRegular, fontBold, fontBlack } = useMobileLanguage();
   const session = getCurrentSession();
+  const [profile, setProfile] = useState<any>(session.profile || null);
+
+  useEffect(() => {
+    if (getAuthToken()) {
+      apiRequest({ method: 'GET', url: '/patients/me' })
+        .then((p) => {
+          if (p) {
+            setProfile(p);
+            if (p.user) setCurrentSession(p.user, p);
+          }
+        })
+        .catch(() => {});
+    }
+  }, []);
 
   const [isFlipped, setIsFlipped] = useState(false);
   const flipAnim = useRef(new Animated.Value(0)).current;
@@ -25,10 +40,15 @@ export default function SmartEmergencyCardScreen() {
   const fullNameAr = session.user
     ? `${session.user.firstName || ''} ${session.user.lastName || ''}`.trim()
     : 'محمد أمين بن علي';
-  const bloodGroup = session.profile?.bloodGroup || 'O+';
-  const wilaya = session.profile?.wilaya || 'سطيف (Sétif)';
-  const allergies = session.profile?.allergies || 'حساسية بنسلين (Pénicilline)';
-  const chronic = session.profile?.chronicDiseases || 'ارتفاع ضغط الدم (HTA)';
+  const bloodGroup = profile?.bloodGroup || 'O+';
+  const wilaya = profile?.wilaya || 'سطيف (Sétif)';
+  const allergies = profile?.allergies || 'حساسية بنسلين (Pénicilline)';
+  const chronic = profile?.chronicDiseases || 'ارتفاع ضغط الدم (HTA)';
+  const photoUrl = profile?.photoUrl
+    ? profile.photoUrl.startsWith('http')
+      ? profile.photoUrl
+      : `${API_URL}${profile.photoUrl}`
+    : null;
 
   const toggleFlip = () => {
     const toValue = isFlipped ? 0 : 1;
@@ -181,18 +201,22 @@ export default function SmartEmergencyCardScreen() {
             >
               <View
                 style={{
-                  width: 68,
-                  height: 68,
-                  borderRadius: 18,
+                  width: 74,
+                  height: 74,
+                  borderRadius: 20,
                   backgroundColor: 'rgba(255,255,255,0.12)',
                   borderWidth: 2,
-                  borderColor: 'rgba(255,255,255,0.4)',
+                  borderColor: 'rgba(255,255,255,0.45)',
                   alignItems: 'center',
                   justifyContent: 'center',
                   overflow: 'hidden',
                 }}
               >
-                <User color="#FFFFFF" size={34} />
+                {photoUrl ? (
+                  <Image source={{ uri: photoUrl }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
+                ) : (
+                  <User color="#FFFFFF" size={34} />
+                )}
               </View>
               <Text style={{ fontSize: 19, fontWeight: '900', color: '#FFFFFF', textAlign: 'center', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>
                 {fullNameAr}

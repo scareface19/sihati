@@ -9,9 +9,11 @@ import {
   TextInput,
   ActivityIndicator,
   RefreshControl,
+  Image,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import * as DocumentPicker from 'expo-document-picker';
 import {
   CreditCard,
   AlertTriangle,
@@ -27,8 +29,9 @@ import {
   Globe,
   Users,
   Activity,
+  Camera,
 } from 'lucide-react-native';
-import { apiRequest, getAuthToken, getCurrentSession, setAuthToken, setCurrentSession } from '../../services/api';
+import { API_URL, apiRequest, getAuthToken, getCurrentSession, setAuthToken, setCurrentSession, uploadDocumentFile } from '../../services/api';
 import { useMobileLanguage, type MobileLang } from '../../services/i18n';
 
 const BLOOD_GROUPS = ['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'];
@@ -202,6 +205,44 @@ export default function ProfileScreen() {
   const [allergies, setAllergies] = useState('');
   const [chronicDiseases, setChronicDiseases] = useState('');
   const [saving, setSaving] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+
+  const handlePickPhoto = async () => {
+    try {
+      const res = await DocumentPicker.getDocumentAsync({
+        type: ['image/*'],
+        copyToCacheDirectory: true,
+      });
+      if (res.canceled || !res.assets || res.assets.length === 0) return;
+      const asset = res.assets[0];
+      setUploadingPhoto(true);
+      const formData = new FormData();
+      if ((asset as any).file) {
+        formData.append('file', (asset as any).file);
+      } else {
+        formData.append('file', {
+          uri: asset.uri,
+          name: asset.name || 'avatar.jpg',
+          type: asset.mimeType || 'image/jpeg',
+        } as any);
+      }
+      const updated = await uploadDocumentFile('/patients/me/photo', formData);
+      if (updated) {
+        setProfile(updated);
+        if (updated.user) {
+          setUser(updated.user);
+          setCurrentSession(updated.user, updated);
+        } else {
+          setCurrentSession(user, updated);
+        }
+      }
+      Alert.alert('✓', lang === 'ar' ? 'تم تحديث صورتك الشخصية بنجاح.' : 'Photo de profil mise à jour.');
+    } catch {
+      Alert.alert(lang === 'ar' ? 'خطأ' : 'Erreur', lang === 'ar' ? 'تعذر رفع الصورة.' : "Impossible d'envoyer la photo.");
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
 
   const syncFormFields = (pData: any) => {
     setWilaya(pData?.wilaya || 'Sétif');
@@ -343,22 +384,50 @@ export default function ProfileScreen() {
             gap: 14,
           }}
         >
-          <View
+          <TouchableOpacity
+            onPress={handlePickPhoto}
+            disabled={uploadingPhoto}
             style={{
-              width: 60,
-              height: 60,
-              borderRadius: 20,
+              width: 68,
+              height: 68,
+              borderRadius: 22,
               backgroundColor: '#ECFDF5',
               borderWidth: 2,
-              borderColor: '#A7F3D0',
+              borderColor: '#10B981',
               alignItems: 'center',
               justifyContent: 'center',
+              overflow: 'hidden',
+              position: 'relative',
             }}
           >
-            <Text style={{ fontSize: 20, fontWeight: '900', color: '#065F46', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>
-              {initials}
-            </Text>
-          </View>
+            {uploadingPhoto ? (
+              <ActivityIndicator color="#059669" />
+            ) : profile?.photoUrl ? (
+              <Image
+                source={{ uri: profile.photoUrl.startsWith('http') ? profile.photoUrl : `${API_URL}${profile.photoUrl}` }}
+                style={{ width: '100%', height: '100%' }}
+                resizeMode="cover"
+              />
+            ) : (
+              <Text style={{ fontSize: 20, fontWeight: '900', color: '#065F46', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>
+                {initials}
+              </Text>
+            )}
+            <View
+              style={{
+                position: 'absolute',
+                bottom: 2,
+                right: 2,
+                backgroundColor: '#059669',
+                borderRadius: 10,
+                padding: 4,
+                borderWidth: 1.5,
+                borderColor: '#FFFFFF',
+              }}
+            >
+              <Camera color="#FFFFFF" size={11} />
+            </View>
+          </TouchableOpacity>
 
           <View style={{ flex: 1, alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
             <Text style={{ fontSize: 16, fontWeight: '900', color: '#0F172A', textAlign: isRTL ? 'right' : 'left', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>

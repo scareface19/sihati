@@ -70,6 +70,9 @@ export class Patient {
   @Column({ name: 'emergency_token', length: 64, unique: true })
   emergencyToken: string;
 
+  @Column({ name: 'photo_url', type: 'text', nullable: true })
+  photoUrl: string;
+
   @OneToMany(() => EmergencyContact, (contact) => contact.patient)
   emergencyContacts: EmergencyContact[];
 
