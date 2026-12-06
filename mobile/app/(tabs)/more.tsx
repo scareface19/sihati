@@ -656,6 +656,16 @@ export default function ProfileScreen() {
           </TouchableOpacity>
         </View>
 
+        <TouchableOpacity
+          onPress={() => router.push('/self-care')}
+          style={{ backgroundColor: '#FFFBEB', borderWidth: 1, borderColor: '#FDE68A', padding: 14, borderRadius: 18, alignItems: 'center', flexDirection: isRTL ? 'row-reverse' : 'row', justifyContent: 'center', gap: 8, marginBottom: 12 }}
+        >
+          <ShieldCheck color="#D97706" size={18} />
+          <Text style={{ color: '#92400E', fontSize: 12, fontWeight: '800', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+            {lang === 'ar' ? 'العناية الذاتية (مكملات، فيتامينات وأعشاب)' : lang === 'en' ? 'Self-Care (Supplements & OTC)' : 'Auto-soins (Compléments, vitamines & sans ordonnance)'}
+          </Text>
+        </TouchableOpacity>
+
         {/* Quick Actions */}
         <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', gap: 10, marginBottom: 14 }}>
           <TouchableOpacity

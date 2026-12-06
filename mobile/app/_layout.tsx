@@ -146,6 +146,12 @@ function RootNavigator() {
           }}
         />
         <Stack.Screen
+          name="self-care"
+          options={{
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen
           name="ai-assistant"
           options={{
             headerShown: false,
