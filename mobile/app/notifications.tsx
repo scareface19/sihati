@@ -61,8 +61,8 @@ export default function NotificationsScreen() {
     {
       id: 4,
       type: 'SYSTEM',
-      titleAr: 'تحديث بطاقة الشفاء الإلكترونية',
-      titleFr: 'Mise à jour Carte Chifa',
+      titleAr: 'تحديث بطاقة الطوارئ الذكية',
+      titleFr: "Mise à jour Carte d'Urgence Intelligente",
       messageAr: 'تم تحديث حقوق الضمان الاجتماعي بنسبة تغطية 80% وفق نظام التعاقد CNAS الجديد.',
       messageFr: 'Droits Chifa actualisés à 80% CNAS.',
       link: '/chifa-card',

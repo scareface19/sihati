@@ -9,6 +9,7 @@ import {
   RefreshControl,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useLocalSearchParams } from 'expo-router';
 import { apiRequest, getAuthToken } from '../../services/api';
 import { useMobileLanguage, type MobileLang } from '../../services/i18n';
 
@@ -33,11 +34,11 @@ const MED_COPY: Record<
     title: 'الأدوية والوصفات الطبية',
     subtitle: 'تتبع مواعيد العلاج والوصفات الإلكترونية',
     tabPrescribed: 'الوصفات الطبية',
-    tabSelf: 'أدوية بدون وصفة',
+    tabSelf: 'العناية الذاتية',
     noRx: 'لا توجد وصفات طبية مسجلة حالياً.',
     rxBy: 'وصفة من الطبيب',
-    addSelf: '+ إضافة دواء شخصي',
-    modalTitle: 'إضافة دواء أو مكمل غذائي',
+    addSelf: '+ تسجيل مكمل / فيتامين / أعشاب / دواء بدون وصفة',
+    modalTitle: 'قسم العناية الذاتية (مكملات وأعشاب)',
     medName: 'اسم الدواء',
     medReason: 'التكرار أو السبب',
     save: 'إضافة',
@@ -47,11 +48,11 @@ const MED_COPY: Record<
     title: 'Traitements & Ordonnances',
     subtitle: 'Suivi de vos e-ordonnances et prises personnelles',
     tabPrescribed: 'Ordonnances',
-    tabSelf: 'Automédication',
+    tabSelf: 'Auto-soins',
     noRx: 'Aucune ordonnance enregistrée pour le moment.',
     rxBy: 'Prescrit par',
-    addSelf: '+ Ajouter un traitement',
-    modalTitle: 'Ajouter un médicament personnel',
+    addSelf: '+ Ajouter complément / vitamine / herbe / OTC',
+    modalTitle: 'Espace Auto-soins (Sans ordonnance)',
     medName: 'Nom du médicament',
     medReason: 'Fréquence / Motif',
     save: 'Enregistrer',
@@ -61,11 +62,11 @@ const MED_COPY: Record<
     title: 'Medications & Prescriptions',
     subtitle: 'Track e-prescriptions and personal treatments',
     tabPrescribed: 'Prescriptions',
-    tabSelf: 'Self-Medication',
+    tabSelf: 'Self-Care',
     noRx: 'No prescriptions recorded yet.',
     rxBy: 'Prescribed by',
-    addSelf: '+ Add personal medication',
-    modalTitle: 'Add personal medication',
+    addSelf: '+ Add supplement / vitamin / herb / OTC',
+    modalTitle: 'Self-Care Section',
     medName: 'Medication name',
     medReason: 'Frequency / Reason',
     save: 'Save',
@@ -76,8 +77,14 @@ const MED_COPY: Record<
 export default function MedicationsScreen() {
   const { lang, isRTL, fontRegular, fontBold, fontBlack } = useMobileLanguage();
   const copy = MED_COPY[lang];
+  const params = useLocalSearchParams<{ tab?: string }>();
 
-  const [activeTab, setActiveTab] = useState<'prescribed' | 'selfMed'>('prescribed');
+  const [activeTab, setActiveTab] = useState<'prescribed' | 'selfMed'>(
+    params.tab === 'selfMed' ? 'selfMed' : 'prescribed'
+  );
+  useEffect(() => {
+    if (params.tab === 'selfMed') setActiveTab('selfMed');
+  }, [params.tab]);
   const [prescriptions, setPrescriptions] = useState<any[]>([]);
   const [selfMeds, setSelfMeds] = useState<any[]>([]);
   const [refreshing, setRefreshing] = useState(false);

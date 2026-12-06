@@ -25,6 +25,8 @@ import {
   Fingerprint,
   Lock,
   Globe,
+  Users,
+  Activity,
 } from 'lucide-react-native';
 import { apiRequest, getAuthToken, getCurrentSession, setAuthToken, setCurrentSession } from '../../services/api';
 import { useMobileLanguage, type MobileLang } from '../../services/i18n';
@@ -94,7 +96,7 @@ const PROFILE_COPY: Record<
     otpLabel: 'موافقة فتح الملف',
     otpValue: 'OTP مفعّل',
     langLabel: 'لغة التطبيق',
-    chifaBtn: 'بطاقة الشفاء 3D',
+    chifaBtn: 'بطاقة الطوارئ الذكية 3D',
     sosBtn: 'طوارئ SOS',
     logoutBtn: 'تسجيل الخروج الآمن',
     logoutTitle: 'تسجيل الخروج',
@@ -130,7 +132,7 @@ const PROFILE_COPY: Record<
     otpLabel: 'Consentement Dossier Médical',
     otpValue: 'OTP Actif',
     langLabel: "Langue de l'application",
-    chifaBtn: 'Carte Chifa 3D',
+    chifaBtn: "Carte d'Urgence 3D",
     sosBtn: 'Urgence SOS',
     logoutBtn: 'Déconnexion Sécurisée',
     logoutTitle: 'Déconnexion',
@@ -166,7 +168,7 @@ const PROFILE_COPY: Record<
     otpLabel: 'Medical Record Consent',
     otpValue: 'OTP Active',
     langLabel: 'App Language',
-    chifaBtn: 'Chifa 3D Card',
+    chifaBtn: 'Smart Emergency Card',
     sosBtn: 'SOS Emergency',
     logoutBtn: 'Secure Sign Out',
     logoutTitle: 'Sign Out',
@@ -560,6 +562,29 @@ export default function ProfileScreen() {
               ))}
             </View>
           </View>
+        </View>
+
+        {/* Family Account & Daily Health Habits */}
+        <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', gap: 10, marginBottom: 12 }}>
+          <TouchableOpacity
+            onPress={() => router.push('/family-account')}
+            style={{ flex: 1, backgroundColor: '#EFF6FF', borderWidth: 1, borderColor: '#BFDBFE', padding: 14, borderRadius: 18, alignItems: 'center', gap: 6 }}
+          >
+            <Users color="#1D4ED8" size={20} />
+            <Text style={{ color: '#1E3A8A', fontSize: 12, fontWeight: '800', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+              {lang === 'ar' ? 'حساب العائلة' : lang === 'en' ? 'Family Account' : 'Compte Famille'}
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => router.push('/health-habits')}
+            style={{ flex: 1, backgroundColor: '#ECFDF5', borderWidth: 1, borderColor: '#A7F3D0', padding: 14, borderRadius: 18, alignItems: 'center', gap: 6 }}
+          >
+            <Activity color="#059669" size={20} />
+            <Text style={{ color: '#065F46', fontSize: 12, fontWeight: '800', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+              {lang === 'ar' ? 'العادات الصحية' : lang === 'en' ? 'Health Habits' : 'Habitudes Santé'}
+            </Text>
+          </TouchableOpacity>
         </View>
 
         {/* Quick Actions */}

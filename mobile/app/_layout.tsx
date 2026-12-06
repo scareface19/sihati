@@ -133,6 +133,18 @@ function RootNavigator() {
             headerShown: false,
           }}
         />
+        <Stack.Screen
+          name="family-account"
+          options={{
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen
+          name="health-habits"
+          options={{
+            headerShown: false,
+          }}
+        />
       </Stack>
     </View>
   );

@@ -15,6 +15,10 @@ import {
   XCircle,
   Loader2,
   RefreshCw,
+  Users,
+  MessageSquare,
+  ThumbsUp,
+  Plus,
 } from 'lucide-react';
 
 export default function AdvancedDashboardPage() {
@@ -30,6 +34,54 @@ function DashboardContent() {
   const [appointments, setAppointments] = useState<any[]>([]);
   const [loadingAppointments, setLoadingAppointments] = useState(true);
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'ACTIVE' | 'COMPLETED'>('ALL');
+
+  const [communityPosts, setCommunityPosts] = useState([
+    {
+      id: 1,
+      title: 'بروتوكول علاجي: تدبير ارتفاع الضغط الشرياني المقاوم لدى الشباب',
+      specialty: 'أمراض القلب والشرايين',
+      author: 'د. سارة أحمد (سطيف)',
+      date: 'منذ ساعتين',
+      summary: 'مقارنة فعالية الجمع بين مثبطات الكالسيوم ومضادات مستقبلات الأنجيوتنسين مع مراقبة وظائف الكلى.',
+      comments: 6,
+      likes: 14,
+    },
+    {
+      id: 2,
+      title: 'حالة سريرية للنقاش: التداخل الدوائي بين مضادات التخثر ومسكنات الالتهاب',
+      specialty: 'الطب العام والصيدلة السريرية',
+      author: 'د. محمد علي (سطيف)',
+      date: 'اليوم',
+      summary: 'توصيات تقليل مخاطر النزيف المعدي عند المرضى المسنين المصابين بالتهاب المفاصل.',
+      comments: 9,
+      likes: 21,
+    },
+  ]);
+  const [showCommunityForm, setShowCommunityForm] = useState(false);
+  const [newPostTitle, setNewPostTitle] = useState('');
+  const [newPostSpec, setNewPostSpec] = useState('الطب العام');
+  const [newPostBody, setNewPostBody] = useState('');
+
+  const handlePublishCase = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newPostTitle.trim() || !newPostBody.trim()) return;
+    setCommunityPosts((prev) => [
+      {
+        id: Date.now(),
+        title: newPostTitle.trim(),
+        specialty: newPostSpec.trim() || 'الطب العام',
+        author: 'د. محمد علي (عيادة سطيف)',
+        date: 'الآن',
+        summary: newPostBody.trim(),
+        comments: 0,
+        likes: 1,
+      },
+      ...prev,
+    ]);
+    setNewPostTitle('');
+    setNewPostBody('');
+    setShowCommunityForm(false);
+  };
 
   const fetchAppointments = async () => {
     setLoadingAppointments(true);
@@ -345,6 +397,118 @@ function DashboardContent() {
               })}
             </div>
           )}
+      </div>
+
+      {/* Doctor Community & Scientific Space */}
+      <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-5">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 mb-1.5">
+              <Users className="w-3.5 h-3.5" />
+              <span>{language === 'ar' ? 'فضاء علمي مغلق للأطباء' : 'Espace Scientifique Médecins'}</span>
+            </span>
+            <h2 className="text-lg font-bold text-slate-900">
+              {language === 'ar'
+                ? 'فضاء تواصل الأطباء وتبادل الخبرات والبروتوكولات'
+                : language === 'en'
+                  ? 'Doctor Community & Scientific Space'
+                  : 'Espace d’échange scientifique entre médecins'}
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              {language === 'ar'
+                ? 'نشر المحتوى العلمي، مناقشة الحالات السريرية المجهولة الهوية وتبادل البروتوكولات العلاجية'
+                : 'Publication scientifique, discussion de cas cliniques anonymisés et protocoles thérapeutiques'}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowCommunityForm((v) => !v)}
+              className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>{language === 'ar' ? 'نشر حالة أو محتوى علمي' : 'Publier un cas / protocole'}</span>
+            </button>
+            <Link
+              href="/peer-community"
+              className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold transition"
+            >
+              {language === 'ar' ? 'فتح الفضاء الكامل ←' : 'Ouvrir tout l’espace'}
+            </Link>
+          </div>
+        </div>
+
+        {showCommunityForm && (
+          <form onSubmit={handlePublishCase} className="p-4 bg-emerald-50/70 rounded-2xl border border-emerald-200 space-y-3">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <input
+                type="text"
+                value={newPostTitle}
+                onChange={(e) => setNewPostTitle(e.target.value)}
+                placeholder={language === 'ar' ? 'عنوان الحالة السريرية أو البروتوكول...' : 'Titre du cas clinique ou protocole...'}
+                className="md:col-span-2 px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+              <input
+                type="text"
+                value={newPostSpec}
+                onChange={(e) => setNewPostSpec(e.target.value)}
+                placeholder={language === 'ar' ? 'التخصص الطبي' : 'Spécialité'}
+                className="px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+            <textarea
+              value={newPostBody}
+              onChange={(e) => setNewPostBody(e.target.value)}
+              rows={3}
+              placeholder={language === 'ar' ? 'تفاصيل الحالة السريرية (دون ذكر هوية المريض) أو البروتوكول المقترح...' : 'Détails cliniques anonymisés ou protocole thérapeutique...'}
+              className="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowCommunityForm(false)}
+                className="px-4 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-600 cursor-pointer"
+              >
+                {language === 'ar' ? 'إلغاء' : 'Annuler'}
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold cursor-pointer"
+              >
+                {language === 'ar' ? 'نشر في فضاء الأطباء' : 'Publier'}
+              </button>
+            </div>
+          </form>
+        )}
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {communityPosts.map((post) => (
+            <div key={post.id} className="p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-emerald-300 transition space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                  {post.specialty}
+                </span>
+                <span className="text-[11px] text-slate-400">{post.date}</span>
+              </div>
+              <h3 className="text-sm font-bold text-slate-900">{post.title}</h3>
+              <p className="text-xs text-slate-600 leading-relaxed">{post.summary}</p>
+              <div className="pt-2 border-t border-slate-200/70 flex items-center justify-between text-[11px] text-slate-500 font-semibold">
+                <span>{post.author}</span>
+                <div className="flex items-center gap-3">
+                  <span className="flex items-center gap-1 text-emerald-700">
+                    <ThumbsUp className="w-3.5 h-3.5" />
+                    {post.likes}
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <MessageSquare className="w-3.5 h-3.5" />
+                    {post.comments}
+                  </span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

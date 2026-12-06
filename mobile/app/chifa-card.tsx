@@ -43,8 +43,8 @@ export default function ChifaCardScreen() {
       {/* Top Header */}
       <View style={{ flexDirection: 'row-reverse' }} className="px-4 py-3 items-center justify-between border-b border-slate-800">
         <View style={{ alignItems: 'flex-end' }}>
-          <Text style={fontBlack ? { fontFamily: fontBlack, textAlign: 'right' } : { textAlign: 'right' }} className="text-xl font-black text-white">بطاقتي الصحية الرقمية 3D</Text>
-          <Text style={fontRegular ? { fontFamily: fontRegular, textAlign: 'right' } : { textAlign: 'right' }} className="text-xs text-emerald-400">بطاقة الشفاء والملف الطبي الموحد</Text>
+          <Text style={fontBlack ? { fontFamily: fontBlack, textAlign: 'right' } : { textAlign: 'right' }} className="text-xl font-black text-white">بطاقة الطوارئ الذكية 3D</Text>
+          <Text style={fontRegular ? { fontFamily: fontRegular, textAlign: 'right' } : { textAlign: 'right' }} className="text-xs text-emerald-400">بطاقة الطوارئ الذكية والملف الطبي الموحد</Text>
         </View>
         <TouchableOpacity
           onPress={() => router.back()}
@@ -69,7 +69,7 @@ export default function ChifaCardScreen() {
                 الجمهورية الجزائرية الديمقراطية الشعبية
               </Text>
               <Text style={fontBlack ? { fontFamily: fontBlack, textAlign: 'right' } : { textAlign: 'right' }} className="text-sm font-black text-white mt-0.5">
-                بطاقة الشفاء الرقمية • منصة رعايتي
+                بطاقة الطوارئ الذكية • منصة رعايتي
               </Text>
             </View>
             <View className="w-12 h-10 rounded-lg bg-amber-400/90 border border-amber-300 items-center justify-center shadow">
@@ -85,7 +85,7 @@ export default function ChifaCardScreen() {
 
           {/* Card Number */}
           <Text style={fontBold ? { fontFamily: fontBold, textAlign: 'right' } : { textAlign: 'right' }} className="text-xs text-emerald-300 font-semibold mb-1">
-            رقم بطاقة الشفاء الإلكترونية :
+            رقم بطاقة الطوارئ الذكية :
           </Text>
           <Text className="text-xl font-mono font-black text-white tracking-widest mb-6 text-right">
             {patient.chifaNumber}

@@ -22,6 +22,9 @@ import {
   User,
   AlertTriangle,
   Clock,
+  Sparkles,
+  Users,
+  Activity,
 } from 'lucide-react-native';
 import { apiRequest, getAuthToken, getCurrentSession, setCurrentSession } from '../../services/api';
 import { useMobileLanguage, type MobileLang } from '../../services/i18n';
@@ -52,6 +55,12 @@ const HOME_COPY: Record<
     tCardSub: string;
     tProfile: string;
     tProfileSub: string;
+    tSelfCare: string;
+    tSelfCareSub: string;
+    tFamily: string;
+    tFamilySub: string;
+    tHabits: string;
+    tHabitsSub: string;
   }
 > = {
   ar: {
@@ -74,10 +83,16 @@ const HOME_COPY: Record<
     tRecordSub: 'المؤشرات والتحاليل',
     tRx: 'الوصفات الطبية',
     tRxSub: 'الأدوية الموصوفة',
-    tCard: 'بطاقة الشفاء',
+    tCard: 'بطاقة الطوارئ الذكية',
     tCardSub: 'QR الطوارئ 3D',
     tProfile: 'حسابي',
     tProfileSub: 'تعديل الملف الشخصي',
+    tSelfCare: 'العناية الذاتية',
+    tSelfCareSub: 'مكملات، فيتامينات وأعشاب',
+    tFamily: 'حساب العائلة',
+    tFamilySub: 'لقاحات الأطفال وكبار السن',
+    tHabits: 'العادات الصحية',
+    tHabitsSub: 'الماء، المشي، الرياضة والنوم',
   },
   fr: {
     subtitle: 'Dossier Médical Numérique • Loi 18-07',
@@ -99,10 +114,16 @@ const HOME_COPY: Record<
     tRecordSub: 'Constantes & Analyses',
     tRx: 'Ordonnances',
     tRxSub: 'Traitements prescrits',
-    tCard: 'Carte Chifa',
+    tCard: "Carte d'Urgence Intelligente",
     tCardSub: "QR d'urgence 3D",
     tProfile: 'Mon Profil',
     tProfileSub: 'Modifier mes infos',
+    tSelfCare: 'Auto-soins',
+    tSelfCareSub: 'Vitamines, herbes & sans ord.',
+    tFamily: 'Compte Famille',
+    tFamilySub: 'Vaccins enfants & seniors',
+    tHabits: 'Habitudes Santé',
+    tHabitsSub: 'Eau, marche, sport & sommeil',
   },
   en: {
     subtitle: 'Digital Medical Record • Law 18-07',
@@ -124,10 +145,16 @@ const HOME_COPY: Record<
     tRecordSub: 'Vitals & Lab Results',
     tRx: 'Prescriptions',
     tRxSub: 'Medications',
-    tCard: 'Health Card',
+    tCard: 'Smart Emergency Card',
     tCardSub: '3D Emergency QR',
     tProfile: 'My Profile',
     tProfileSub: 'Edit profile info',
+    tSelfCare: 'Self-Care',
+    tSelfCareSub: 'Supplements, vitamins & herbs',
+    tFamily: 'Family Account',
+    tFamilySub: 'Child vaccines & elderly care',
+    tHabits: 'Health Habits',
+    tHabitsSub: 'Water, walking, sport & sleep',
   },
 };
 
@@ -504,6 +531,9 @@ export default function HomeScreen() {
             {[
               { title: copy.tRecord, sub: copy.tRecordSub, Icon: FolderOpen, color: '#059669', route: '/(tabs)/medical-record' },
               { title: copy.tRx, sub: copy.tRxSub, Icon: Pill, color: '#2563EB', route: '/(tabs)/medications' },
+              { title: copy.tSelfCare, sub: copy.tSelfCareSub, Icon: Sparkles, color: '#D97706', route: '/(tabs)/medications?tab=selfMed' },
+              { title: copy.tFamily, sub: copy.tFamilySub, Icon: Users, color: '#0284C7', route: '/family-account' },
+              { title: copy.tHabits, sub: copy.tHabitsSub, Icon: Activity, color: '#10B981', route: '/health-habits' },
               { title: copy.tCard, sub: copy.tCardSub, Icon: CreditCard, color: '#0D9488', route: '/chifa-card' },
               { title: copy.tProfile, sub: copy.tProfileSub, Icon: User, color: '#7C3AED', route: '/(tabs)/more' },
             ].map((tile) => (
