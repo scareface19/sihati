@@ -31,13 +31,14 @@ export class AppointmentsController {
   @Post()
   async book(
     @CurrentUser() user: any,
-    @Body() body: { doctorId: number; appointmentDate: string; reason?: string },
+    @Body() body: { doctorId: number; appointmentDate: string; durationMinutes?: number; reason?: string },
   ) {
     const patient = await this.patientsService.getProfileByUserId(user.id);
     return this.appointmentsService.createAppointment({
       patientId: patient.id,
       doctorId: body.doctorId,
       appointmentDate: new Date(body.appointmentDate),
+      durationMinutes: body.durationMinutes || 30,
       reason: body.reason,
     });
   }
@@ -66,7 +67,13 @@ export class AppointmentsController {
     return this.appointmentsService.shiftDoctorQueue(doctor.id, body?.minutes || 30);
   }
 
-  @ApiOperation({ summary: 'Changer le statut d’un rendez-vous (CONFIRMED, IN_PROGRESS, COMPLETED, CANCELLED)' })
+  @ApiOperation({ summary: 'Marquer absence sans préavis (Pénalité 200 DZD)' })
+  @Post(':id/no-show')
+  markNoShow(@Param('id', ParseIntPipe) id: number) {
+    return this.appointmentsService.markNoShowWithPenalty(id);
+  }
+
+  @ApiOperation({ summary: 'Changer le statut d’un rendez-vous (CONFIRMED, IN_PROGRESS, COMPLETED, CANCELLED, NO_SHOW)' })
   @Put(':id/status')
   updateStatus(
     @Param('id', ParseIntPipe) id: number,

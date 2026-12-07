@@ -662,7 +662,7 @@ export default function ProfileScreen() {
         >
           <ShieldCheck color="#D97706" size={18} />
           <Text style={{ color: '#92400E', fontSize: 12, fontWeight: '800', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
-            {lang === 'ar' ? 'العناية الذاتية (مكملات، فيتامينات وأعشاب)' : lang === 'en' ? 'Self-Care (Supplements & OTC)' : 'Auto-soins (Compléments, vitamines & sans ordonnance)'}
+            {lang === 'ar' ? 'العلاج الذاتي (مكملات، فيتامينات وأعشاب)' : lang === 'en' ? 'Self-Care (Supplements & OTC)' : 'Auto-soins (Compléments, vitamines & sans ordonnance)'}
           </Text>
         </TouchableOpacity>
 

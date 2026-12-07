@@ -46,12 +46,16 @@ export class SeedService implements OnApplicationBootstrap {
   async runSeed() {
     this.logger.log('Démarrage du peuplement / synchronisation de la base de données MySQL...');
 
-    // 1. Peuplement des 560 médicaments si la table est vide
+    // 1. Peuplement des 5425 médicaments (Nomenclature 2026) si la table est vide ou ancienne (2025)
     const medCount = await this.medRepo.count();
-    if (medCount === 0) {
+    if (medCount < 2000) {
+      if (medCount > 0) {
+        this.logger.log(`Mise à niveau de la nomenclature (${medCount} -> Nomenclature 2026)...`);
+        await this.medRepo.createQueryBuilder().delete().execute();
+      }
       await this.seedMedications();
     } else {
-      this.logger.log(`Nomenclature déjà présente (${medCount} médicaments).`);
+      this.logger.log(`Nomenclature 2026 déjà présente (${medCount} médicaments).`);
     }
 
     // 2. Création et synchronisation des utilisateurs de démonstration
@@ -66,8 +70,11 @@ export class SeedService implements OnApplicationBootstrap {
   }
 
   private async seedMedications() {
-    this.logger.log('Chargement de la nomenclature 2025 des médicaments algériens...');
+    this.logger.log('Chargement de la nomenclature 2026 des médicaments algériens...');
     const possiblePaths = [
+      path.resolve(__dirname, '../../../../data/algerian_medications_2026.json'),
+      path.resolve(process.cwd(), 'data/algerian_medications_2026.json'),
+      path.resolve(process.cwd(), '../data/algerian_medications_2026.json'),
       path.resolve(__dirname, '../../../../data/algerian_medications_2025.json'),
       path.resolve(process.cwd(), 'data/algerian_medications_2025.json'),
       path.resolve(process.cwd(), '../data/algerian_medications_2025.json'),

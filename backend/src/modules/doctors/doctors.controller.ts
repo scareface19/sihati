@@ -21,6 +21,17 @@ import { CurrentUser } from '../../common/decorators/current-user.decorator';
 export class DoctorsController {
   constructor(private readonly doctorsService: DoctorsService) {}
 
+  @ApiOperation({ summary: 'Annuaire complet des médecins (Excel 2026 - Sétif)' })
+  @ApiQuery({ name: 'specialty', required: false })
+  @ApiQuery({ name: 'query', required: false })
+  @Get('directory')
+  getDirectory(
+    @Query('specialty') specialty?: string,
+    @Query('query') query?: string,
+  ) {
+    return this.doctorsService.getDoctorsDirectory({ specialty, query });
+  }
+
   @ApiOperation({ summary: 'Rechercher des médecins par Wilaya, Commune, Spécialité' })
   @ApiQuery({ name: 'wilaya', required: false })
   @ApiQuery({ name: 'commune', required: false })

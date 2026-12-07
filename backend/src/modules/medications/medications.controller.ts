@@ -2,7 +2,7 @@ import { Controller, Get, Post, Put, Patch, Delete, Body, Query, Param, ParseInt
 import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { MedicationsService } from './medications.service';
 
-@ApiTags('Nomenclature Médicaments Algérie 2025')
+@ApiTags('Nomenclature Médicaments Algérie 2026')
 @Controller('medications')
 export class MedicationsController {
   constructor(private readonly medicationsService: MedicationsService) {}

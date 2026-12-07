@@ -8,6 +8,8 @@ import {
   MessageSquare,
   ThumbsUp,
   Users,
+  X,
+  Send,
 } from 'lucide-react';
 
 export default function PeerCommunityPage() {
@@ -44,6 +46,52 @@ function PeerCommunityContent() {
     },
   ]);
 
+  const [showPublishModal, setShowPublishModal] = useState(false);
+  const [newTitle, setNewTitle] = useState('');
+  const [newSpecialty, setNewSpecialty] = useState('أمراض القلب والشرايين');
+  const [newDesc, setNewDesc] = useState('');
+  const [replyingCaseId, setReplyingCaseId] = useState<number | null>(null);
+  const [replyText, setReplyText] = useState('');
+  const [caseComments, setCaseComments] = useState<Record<number, { author: string; text: string }[]>>({});
+
+  const handlePublishCase = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newTitle.trim() || !newDesc.trim()) return;
+    setCases((prev) => [
+      {
+        id: Date.now(),
+        title: newTitle.trim(),
+        specialty: newSpecialty,
+        author: 'د. طبيب معتمد (سطيف)',
+        date: 'الآن',
+        description: newDesc.trim(),
+        responsesCount: 0,
+        likes: 0,
+      },
+      ...prev,
+    ]);
+    setNewTitle('');
+    setNewDesc('');
+    setShowPublishModal(false);
+  };
+
+  const handleLike = (id: number) => {
+    setCases((prev) => prev.map((c) => (c.id === id ? { ...c, likes: c.likes + 1 } : c)));
+  };
+
+  const handleAddReply = (id: number) => {
+    if (!replyText.trim()) return;
+    setCaseComments((prev) => ({
+      ...prev,
+      [id]: [...(prev[id] || []), { author: 'د. طبيب مشارك', text: replyText.trim() }],
+    }));
+    setCases((prev) =>
+      prev.map((c) => (c.id === id ? { ...c, responsesCount: c.responsesCount + 1 } : c)),
+    );
+    setReplyText('');
+    setReplyingCaseId(null);
+  };
+
   return (
     <div className="max-w-5xl mx-auto px-4 py-8" dir="rtl">
       <div className="flex justify-between items-center mb-8">
@@ -61,7 +109,10 @@ function PeerCommunityContent() {
           </p>
         </div>
 
-        <button className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition shadow shadow-emerald-200 flex items-center gap-1.5">
+        <button
+          onClick={() => setShowPublishModal(true)}
+          className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition shadow shadow-emerald-200 flex items-center gap-1.5"
+        >
           <Plus className="w-4 h-4" />
           <span>نشر حالة سريرية (Anonymisée)</span>
         </button>
@@ -92,18 +143,119 @@ function PeerCommunityContent() {
                   <MessageSquare className="w-3.5 h-3.5 text-slate-400" />
                   <span>{c.responsesCount} إجابات ومناقشات</span>
                 </span>
-                <span className="flex items-center gap-1">
+                <button
+                  onClick={() => handleLike(c.id)}
+                  className="flex items-center gap-1 hover:text-emerald-600 transition"
+                >
                   <ThumbsUp className="w-3.5 h-3.5 text-slate-400" />
                   <span>{c.likes} إعجاب بالنقاش</span>
-                </span>
+                </button>
               </div>
-              <button className="text-emerald-600 font-bold hover:underline">
+              <button
+                onClick={() => setReplyingCaseId(replyingCaseId === c.id ? null : c.id)}
+                className="text-emerald-600 font-bold hover:underline"
+              >
                 المشاركة برأي طبي...
               </button>
             </div>
+
+            {caseComments[c.id]?.length ? (
+              <div className="mt-3 space-y-2 border-t border-slate-100 pt-3">
+                {caseComments[c.id].map((cm, idx) => (
+                  <div key={idx} className="bg-emerald-50/70 rounded-xl px-3 py-2 text-xs">
+                    <span className="font-bold text-emerald-800">{cm.author}: </span>
+                    <span className="text-slate-700">{cm.text}</span>
+                  </div>
+                ))}
+              </div>
+            ) : null}
+
+            {replyingCaseId === c.id && (
+              <div className="mt-3 flex gap-2">
+                <input
+                  value={replyText}
+                  onChange={(e) => setReplyText(e.target.value)}
+                  placeholder="أضف رأيك الطبي أو البروتوكول المقترح..."
+                  className="flex-1 px-3 py-2 text-xs border border-slate-300 rounded-xl outline-none focus:border-emerald-500"
+                />
+                <button
+                  onClick={() => handleAddReply(c.id)}
+                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-1"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span>إرسال</span>
+                </button>
+              </div>
+            )}
           </div>
         ))}
       </div>
+
+      {/* Modal نشر حالة سريرية */}
+      {showPublishModal && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl">
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-lg font-black text-slate-900">نشر حالة سريرية مجهولة الهوية</h2>
+              <button onClick={() => setShowPublishModal(false)} className="p-1 text-slate-400 hover:text-slate-700">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <form onSubmit={handlePublishCase} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">عنوان الحالة السريرية</label>
+                <input
+                  required
+                  value={newTitle}
+                  onChange={(e) => setNewTitle(e.target.value)}
+                  placeholder="مثال: حالة سريرية: اضطراب نبض القلب لدى مريض سكري"
+                  className="w-full px-3.5 py-2.5 text-xs border border-slate-300 rounded-xl outline-none focus:border-emerald-500"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">التخصص الطبي</label>
+                <select
+                  value={newSpecialty}
+                  onChange={(e) => setNewSpecialty(e.target.value)}
+                  className="w-full px-3.5 py-2.5 text-xs border border-slate-300 rounded-xl outline-none focus:border-emerald-500"
+                >
+                  <option value="أمراض القلب والشرايين">أمراض القلب والشرايين</option>
+                  <option value="الطب العام والصيدلة السريرية">الطب العام والصيدلة السريرية</option>
+                  <option value="الطب الداخلي والغدد">الطب الداخلي والغدد</option>
+                  <option value="طب الأطفال">طب الأطفال</option>
+                  <option value="أمراض الصدر والتنفس">أمراض الصدر والتنفس</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">الوصف السريري (بدون ذكر هوية المريض)</label>
+                <textarea
+                  required
+                  rows={4}
+                  value={newDesc}
+                  onChange={(e) => setNewDesc(e.target.value)}
+                  placeholder="الأعراض، نتائج التحاليل، العلاج الحالي والسؤال المطروح للزملاء..."
+                  className="w-full px-3.5 py-2.5 text-xs border border-slate-300 rounded-xl outline-none focus:border-emerald-500"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowPublishModal(false)}
+                  className="px-4 py-2 text-xs font-bold text-slate-600 bg-slate-100 rounded-xl"
+                >
+                  إلغاء
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl"
+                >
+                  نشر الحالة الآن
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

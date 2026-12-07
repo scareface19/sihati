@@ -101,6 +101,18 @@ function AppointmentsContent() {
     }
   };
 
+  const markNoShow = async (id: number) => {
+    setAppointments((prev) =>
+      prev.map((a) => (a.id === id ? { ...a, status: 'NO_SHOW', penaltyAmount: 200 } : a)),
+    );
+    try {
+      await api.post(`/appointments/${id}/no-show`);
+    } catch {
+      // Optimistic UI kept
+    }
+    showToast('تم تسجيل الغياب بدون إلغاء مسبق وتطبيق غرامة 200 دج (عشرين ألف).');
+  };
+
   const handleShift30Min = async () => {
     setShifting(true);
     try {
@@ -129,6 +141,9 @@ function AppointmentsContent() {
     }
     if (status === 'IN_PROGRESS') {
       return { label: 'في الداخل عند الطبيب (أصفر)', cls: 'bg-amber-100 text-amber-800 border-amber-300', dot: 'bg-amber-500' };
+    }
+    if (status === 'NO_SHOW') {
+      return { label: 'غائب بدون إلغاء (غرامة 200 دج)', cls: 'bg-rose-200 text-rose-900 border-rose-400', dot: 'bg-rose-700' };
     }
     if (status === 'CANCELLED') {
       return { label: 'ملغى', cls: 'bg-slate-200 text-slate-600 border-slate-300', dot: 'bg-slate-400' };
@@ -177,7 +192,7 @@ function AppointmentsContent() {
                 className="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-black flex items-center gap-1.5 shadow-sm transition"
               >
                 <Clock className="w-4 h-4" />
-                <span>{shifting ? 'جاري التحديث...' : '+ إضافة 30 دقيقة (تأخير تلقائي)'}</span>
+                <span>{shifting ? 'جاري التحديث...' : '+ إضافة 30 دقيقة أخرى (تأخير تلقائي)'}</span>
               </button>
             </>
           )}
@@ -189,6 +204,30 @@ function AppointmentsContent() {
             <span>لوحة التحكم</span>
           </Link>
         </div>
+      </div>
+
+      {/* جدول الانتظار المباشر */}
+      <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden mb-5 shadow-xs">
+        <table className="w-full text-center text-xs">
+          <thead className="bg-slate-100 text-slate-700 font-black border-b border-slate-200">
+            <tr>
+              <th className="py-2.5 px-3">الأوقات</th>
+              <th className="py-2.5 px-3">9:00</th>
+              <th className="py-2.5 px-3">10:00</th>
+              <th className="py-2.5 px-3">11:00</th>
+              <th className="py-2.5 px-3">12:00</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr className="font-bold">
+              <td className="py-3 px-3 bg-slate-50 text-slate-700 font-black">الأيام</td>
+              <td className="py-3 px-3 text-emerald-700 bg-emerald-50/50">انتهى</td>
+              <td className="py-3 px-3 text-amber-700 bg-amber-50/50">في الداخل</td>
+              <td className="py-3 px-3 text-sky-700 bg-sky-50/50">قيد الانتظار</td>
+              <td className="py-3 px-3 text-emerald-800 bg-emerald-100 font-black">دورك</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
 
       {/* Légende Couleurs */}
@@ -261,14 +300,22 @@ function AppointmentsContent() {
                         <span>انتهى</span>
                       </button>
                     )}
-                    {appt.status !== 'CANCELLED' && appt.status !== 'COMPLETED' && (
-                      <button
-                        onClick={() => updateStatus(appt.id, 'CANCELLED')}
-                        className="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 rounded-xl text-xs font-bold flex items-center gap-1 transition"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                        <span>إلغاء</span>
-                      </button>
+                    {appt.status !== 'CANCELLED' && appt.status !== 'COMPLETED' && appt.status !== 'NO_SHOW' && (
+                      <>
+                        <button
+                          onClick={() => markNoShow(appt.id)}
+                          className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold flex items-center gap-1 transition"
+                        >
+                          <span>غياب بدون إلغاء (200 دج)</span>
+                        </button>
+                        <button
+                          onClick={() => updateStatus(appt.id, 'CANCELLED')}
+                          className="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 rounded-xl text-xs font-bold flex items-center gap-1 transition"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                          <span>إلغاء</span>
+                        </button>
+                      </>
                     )}
                   </div>
                 )}

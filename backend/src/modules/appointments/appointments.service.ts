@@ -14,12 +14,15 @@ export class AppointmentsService {
     patientId: number;
     doctorId: number;
     appointmentDate: Date;
+    durationMinutes?: number;
     reason?: string;
   }) {
     const appt = this.appointmentRepo.create({
       patientId: data.patientId,
       doctorId: data.doctorId,
       appointmentDate: data.appointmentDate,
+      durationMinutes: data.durationMinutes || 30,
+      penaltyAmount: 0,
       reason: data.reason,
       status: AppointmentStatus.PENDING,
     });
@@ -47,8 +50,21 @@ export class AppointmentsService {
     if (!appt) throw new NotFoundException('Rendez-vous introuvable');
 
     appt.status = status;
-    if (notes) appt.notes = notes;
+    if (status === AppointmentStatus.NO_SHOW) {
+      appt.penaltyAmount = 200;
+      appt.notes = notes || 'عدم الحضور بدون إلغاء مسبق: غرامة 200 دج (عشرين ألف)';
+    } else if (notes) {
+      appt.notes = notes;
+    }
     return this.appointmentRepo.save(appt);
+  }
+
+  async markNoShowWithPenalty(id: number) {
+    return this.updateStatus(
+      id,
+      AppointmentStatus.NO_SHOW,
+      'عدم إلغاء الموعد وعدم إعلام الطبيب — غرامة 200 دج لتأخير مواعيد المرضى',
+    );
   }
 
   async shiftDoctorQueue(doctorId: number, minutes = 30) {

@@ -9,10 +9,14 @@ import {
   Alert,
   ActivityIndicator,
   RefreshControl,
+  Linking,
+  Vibration,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Phone, MapPin, Clock, Bell, AlertTriangle } from 'lucide-react-native';
 import { apiRequest, getAuthToken } from '../../services/api';
 import { useMobileLanguage, type MobileLang } from '../../services/i18n';
+import doctors2026 from '../../constants/doctors-2026.json';
 
 const APPTS_COPY: Record<
   MobileLang,
@@ -100,19 +104,33 @@ const FALLBACK_DOCTORS = [
   },
 ];
 
+const EXCEL_DOCTORS = (doctors2026 as any[]).map((d) => ({
+  id: d.id,
+  name: d.name,
+  specialty: d.specialtyFr || d.specialtyAr,
+  specialtyAr: d.specialtyAr,
+  location: d.commune ? `${d.commune}، سطيف` : 'سطيف (Sétif)',
+  fee: d.feeFormatted || `${d.fee || 2500} دج`,
+  phone: d.phone || '',
+  mapsUrl: d.mapsUrl || '',
+  avatar: (d.name || 'DR').replace(/^(Dr\.?|الدكتور)\s*/i, '').slice(0, 2).toUpperCase(),
+  rating: '4.9',
+}));
+
 export default function DoctorsAppointmentScreen() {
   const { lang, isRTL, fontRegular, fontBold, fontBlack } = useMobileLanguage();
   const apptsCopy = APPTS_COPY[lang];
   const [search, setSearch] = useState('');
-  const [specialty, setSpecialty] = useState<'ALL' | 'Cardiologue' | 'Endocrinologue' | 'Généraliste'>('ALL');
-  const [doctors, setDoctors] = useState<any[]>(FALLBACK_DOCTORS);
+  const [specialty, setSpecialty] = useState<string>('ALL');
+  const [doctors, setDoctors] = useState<any[]>(EXCEL_DOCTORS);
   const [myAppointments, setMyAppointments] = useState<any[]>([]);
   const [refreshing, setRefreshing] = useState(false);
 
-  // Booking modal state (Screens 9 & 10 PDF)
+  // Booking modal state
   const [bookingDoctor, setBookingDoctor] = useState<any | null>(null);
   const [selectedDay, setSelectedDay] = useState('DIM 29');
-  const [selectedTime, setSelectedTime] = useState('09:00');
+  const [selectedTime, setSelectedTime] = useState('12:00');
+  const [selectedDuration, setSelectedDuration] = useState<number>(30);
   const [bookingLoading, setBookingLoading] = useState(false);
 
   const days = [
@@ -152,11 +170,11 @@ export default function DoctorsAppointmentScreen() {
             rating: '4.9 (85)',
           };
         });
-        // Merge without duplicate IDs
-        const combined = [...mapped];
-        FALLBACK_DOCTORS.forEach((f) => {
-          if (!combined.some((c) => c.name === f.name)) {
-            combined.push(f);
+        // Merge without duplicate names, keeping all 194 Excel doctors
+        const combined = [...EXCEL_DOCTORS];
+        mapped.forEach((m: any) => {
+          if (!combined.some((c) => c.name === m.name)) {
+            combined.unshift(m);
           }
         });
         setDoctors(combined);
@@ -201,7 +219,8 @@ export default function DoctorsAppointmentScreen() {
           data: {
             doctorId: bookingDoctor.id,
             appointmentDate: targetDate.toISOString(),
-            reason: `Consultation ${bookingDoctor.specialty} via Mobile`,
+            durationMinutes: selectedDuration,
+            reason: `Consultation ${bookingDoctor.specialtyAr || bookingDoctor.specialty} (${selectedDuration} min) via Mobile`,
           },
         });
         await loadData();
@@ -239,15 +258,44 @@ export default function DoctorsAppointmentScreen() {
 
   const filteredDoctors = doctors.filter((d) => {
     const matchSpec =
-      specialty === 'ALL' || (d.specialty || '').toLowerCase().includes(specialty.toLowerCase());
+      specialty === 'ALL' ||
+      (d.specialty || '').toLowerCase().includes(specialty.toLowerCase()) ||
+      (d.specialtyAr || '').toLowerCase().includes(specialty.toLowerCase());
     const q = search.trim().toLowerCase();
     const matchSearch =
       !q ||
       (d.name || '').toLowerCase().includes(q) ||
       (d.location || '').toLowerCase().includes(q) ||
-      (d.specialty || '').toLowerCase().includes(q);
+      (d.specialty || '').toLowerCase().includes(q) ||
+      (d.specialtyAr || '').toLowerCase().includes(q) ||
+      (d.phone || '').toLowerCase().includes(q);
     return matchSpec && matchSearch;
   });
+
+  const specialtiesList = [
+    'ALL',
+    'أمراض القلب',
+    'طب النساء والتوليد',
+    'طب الأطفال',
+    'أمراض الجلد',
+    'أنف أذن حنجرة (ORL)',
+    'طب العيون',
+    'أمراض الصدر والتنفس',
+    'المسالك البولية',
+    'طب الأعصاب',
+    'الطب الداخلي',
+    'أمراض الجهاز الهضمي',
+    'جراحة العظام والمفاصل',
+    'طب عام',
+  ];
+
+  const triggerTurnAlert = () => {
+    Vibration.vibrate([0, 600, 200, 600, 200, 800]);
+    Alert.alert(
+      '🔔 تنبيه: حان دورك للدخول!',
+      'المريض الذي قبلك أنهى الفحص. يرجى التوجه إلى عيادة الطبيب الآن.\n(تنبيه قبل الموعد بـ 30 دقيقة مفعّل تلقائياً)',
+    );
+  };
 
   return (
     <SafeAreaView className="flex-1 bg-slate-50">
@@ -341,14 +389,14 @@ export default function DoctorsAppointmentScreen() {
           />
         </View>
 
-        {/* Filtres spécialité */}
+        {/* Filtres spécialité (14 spécialités Excel 2026) */}
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={{ flexDirection: isRTL ? 'row-reverse' : 'row', gap: 8 }}
           className="mb-3"
         >
-          {(['ALL', 'Cardiologue', 'Endocrinologue', 'Généraliste'] as const).map((spec) => (
+          {specialtiesList.map((spec) => (
             <TouchableOpacity
               key={spec}
               onPress={() => setSpecialty(spec)}
@@ -357,37 +405,106 @@ export default function DoctorsAppointmentScreen() {
               }`}
             >
               <Text style={fontBold ? { fontFamily: fontBold } : undefined} className={`text-xs font-bold ${specialty === spec ? 'text-white' : 'text-slate-600'}`}>
-                {specLabel(spec)}
+                {spec === 'ALL' ? apptsCopy.all : spec}
               </Text>
             </TouchableOpacity>
           ))}
         </ScrollView>
 
-        {/* Liste des Médecins */}
+        {/* جدول الانتظار المباشر + إشعارات 30 دقيقة + غرامة 200 دج */}
+        <View className="bg-white rounded-2xl p-3.5 border border-emerald-200 mb-4">
+          <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row' }} className="justify-between items-center mb-2">
+            <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row' }} className="items-center gap-1.5">
+              <Clock color="#059669" size={16} />
+              <Text className="text-xs font-black text-slate-900">جدول المواعيد والانتظار المباشر</Text>
+            </View>
+            <TouchableOpacity onPress={triggerTurnAlert} className="bg-amber-100 px-2.5 py-1 rounded-lg flex-row items-center gap-1">
+              <Bell color="#B45309" size={12} />
+              <Text className="text-[10px] font-bold text-amber-800">محاكاة تنبيه الدور</Text>
+            </TouchableOpacity>
+          </View>
+
+          <View className="border border-slate-200 rounded-xl overflow-hidden">
+            <View className="flex-row-reverse bg-slate-100 border-b border-slate-200">
+              <Text className="flex-1 py-2 text-center text-[11px] font-black text-slate-700">الأوقات</Text>
+              <Text className="flex-1 py-2 text-center text-[11px] font-bold text-slate-700">9:00</Text>
+              <Text className="flex-1 py-2 text-center text-[11px] font-bold text-slate-700">10:00</Text>
+              <Text className="flex-1 py-2 text-center text-[11px] font-bold text-slate-700">11:00</Text>
+              <Text className="flex-1 py-2 text-center text-[11px] font-bold text-slate-700">12:00</Text>
+            </View>
+            <View className="flex-row-reverse bg-white">
+              <Text className="flex-1 py-2.5 text-center text-[11px] font-black text-slate-700 bg-slate-50">الأيام</Text>
+              <Text className="flex-1 py-2.5 text-center text-[10px] font-bold text-slate-500">انتهى</Text>
+              <Text className="flex-1 py-2.5 text-center text-[10px] font-bold text-amber-600">في الداخل</Text>
+              <Text className="flex-1 py-2.5 text-center text-[10px] font-bold text-sky-600">قيد الانتظار</Text>
+              <Text className="flex-1 py-2.5 text-center text-[10px] font-black text-emerald-700 bg-emerald-50">دورك</Text>
+            </View>
+          </View>
+
+          <View className="mt-2.5 gap-1">
+            <Text className="text-[10px] text-emerald-700 font-bold text-right">
+              🔔 إشعار تلقائي قبل الموعد بـ 30 دقيقة + تنبيه طويل عند وصول دورك للدخول.
+            </Text>
+            <Text className="text-[10px] text-rose-700 font-bold text-right">
+              ⚠️ عدم إلغاء الموعد وإعلام الطبيب يترتب عنه دفع غرامة 200 دج (عشرين ألف) لتأخير مواعيد المرضى.
+            </Text>
+          </View>
+        </View>
+
+        {/* Liste des Médecins (Style Pharmacies: Nom, Spécialité, Prix, Tél, Maps) */}
         <View className="space-y-3 mb-6">
-          {filteredDoctors.map((doc, idx) => (
-            <TouchableOpacity
+          {filteredDoctors.slice(0, 60).map((doc, idx) => (
+            <View
               key={`doc-${doc.id ?? 'x'}-${idx}`}
-              activeOpacity={0.85}
-              onPress={() => setBookingDoctor(doc)}
-              style={{ flexDirection: isRTL ? 'row-reverse' : 'row' }}
-              className="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs justify-between items-center mb-3"
+              className="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs mb-3"
             >
-              <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row' }} className="items-center gap-3 flex-1 px-1">
-                <View className="w-12 h-12 rounded-2xl bg-emerald-600 items-center justify-center">
-                  <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-white font-bold text-sm">{doc.avatar}</Text>
+              <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row' }} className="justify-between items-start">
+                <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row' }} className="items-center gap-3 flex-1">
+                  <View className="w-11 h-11 rounded-2xl bg-emerald-600 items-center justify-center">
+                    <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-white font-bold text-xs">{doc.avatar}</Text>
+                  </View>
+                  <View className="flex-1" style={{ alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
+                    <Text style={{ textAlign: isRTL ? 'right' : 'left', ...(fontBlack ? { fontFamily: fontBlack } : {}) }} className="text-xs font-black text-slate-900">{doc.name}</Text>
+                    <Text style={{ textAlign: isRTL ? 'right' : 'left', ...(fontBold ? { fontFamily: fontBold } : {}) }} className="text-[11px] text-emerald-700 font-bold mt-0.5">
+                      {lang === 'ar' ? (doc.specialtyAr || doc.specialty) : doc.specialty}
+                    </Text>
+                    <Text style={{ textAlign: isRTL ? 'right' : 'left', ...(fontRegular ? { fontFamily: fontRegular } : {}) }} className="text-[10px] text-slate-500 mt-0.5">
+                      📍 {doc.location} • 📞 {doc.phone || '036 00 00 00'}
+                    </Text>
+                  </View>
                 </View>
-                <View className="flex-1" style={{ alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
-                  <Text style={{ textAlign: isRTL ? 'right' : 'left', ...(fontBlack ? { fontFamily: fontBlack } : {}) }} className="text-xs font-black text-slate-900">{doc.name}</Text>
-                  <Text style={{ textAlign: isRTL ? 'right' : 'left', ...(fontBold ? { fontFamily: fontBold } : {}) }} className="text-[11px] text-emerald-700 font-bold mt-0.5">
-                    {lang === 'ar' ? (doc.specialtyAr || doc.specialty) : doc.specialty}
-                  </Text>
-                  <Text style={{ textAlign: isRTL ? 'right' : 'left', ...(fontRegular ? { fontFamily: fontRegular } : {}) }} className="text-[10px] text-slate-400 mt-0.5">📍 {doc.location}</Text>
-                  <Text style={{ textAlign: isRTL ? 'right' : 'left', ...(fontBold ? { fontFamily: fontBold } : {}) }} className="text-[10px] text-amber-500 font-bold mt-1">★ {doc.rating}</Text>
+                <View className="bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
+                  <Text style={fontBlack ? { fontFamily: fontBlack } : undefined} className="text-xs font-black text-emerald-700">{doc.fee}</Text>
                 </View>
               </View>
-              <Text style={fontBlack ? { fontFamily: fontBlack } : undefined} className="text-xs font-black text-emerald-600">{doc.fee}</Text>
-            </TouchableOpacity>
+
+              <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row' }} className="gap-2 mt-3 pt-2.5 border-t border-slate-100">
+                <TouchableOpacity
+                  onPress={() => setBookingDoctor(doc)}
+                  className="flex-1 bg-emerald-600 py-2 rounded-xl items-center"
+                >
+                  <Text className="text-white text-[11px] font-bold">حجز موعد</Text>
+                </TouchableOpacity>
+                {doc.phone ? (
+                  <TouchableOpacity
+                    onPress={() => Linking.openURL(`tel:${doc.phone}`)}
+                    className="px-3 py-2 bg-sky-50 border border-sky-200 rounded-xl flex-row items-center gap-1"
+                  >
+                    <Phone color="#0284C7" size={13} />
+                    <Text className="text-sky-700 text-[11px] font-bold">اتصال</Text>
+                  </TouchableOpacity>
+                ) : null}
+                {doc.mapsUrl ? (
+                  <TouchableOpacity
+                    onPress={() => Linking.openURL(doc.mapsUrl)}
+                    className="px-3 py-2 bg-amber-50 border border-amber-200 rounded-xl flex-row items-center gap-1"
+                  >
+                    <MapPin color="#B45309" size={13} />
+                    <Text className="text-amber-800 text-[11px] font-bold">الموقع</Text>
+                  </TouchableOpacity>
+                ) : null}
+              </View>
+            </View>
           ))}
         </View>
       </ScrollView>
@@ -450,45 +567,53 @@ export default function DoctorsAppointmentScreen() {
               })}
             </View>
 
-            {/* 2. CHOISIR L'HEURE */}
+            {/* 2. CHOISIR L'HEURE ET DURÉE D'EXAMEN */}
             <Text style={{ textAlign: isRTL ? 'right' : 'left', ...(fontBold ? { fontFamily: fontBold } : {}) }} className="text-xs font-bold text-slate-700 mb-2">
-              {lang === 'ar' ? '2. اختر التوقيت' : lang === 'en' ? '2. Choose Time' : "2. Choisir l'heure"}
+              {lang === 'ar' ? '2. اختر التوقيت (جدول الانتظار)' : "2. Choisir l'heure"}
             </Text>
-            <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row' }} className="flex-wrap gap-2 mb-4">
-              <TouchableOpacity
-                onPress={() => setSelectedTime('09:00')}
-                className={`flex-1 py-2.5 rounded-xl items-center border ${
-                  selectedTime === '09:00' ? 'bg-emerald-500 border-emerald-500' : 'bg-slate-50 border-slate-200'
-                }`}
-              >
-                <Text style={fontBold ? { fontFamily: fontBold } : undefined} className={`text-xs font-bold ${selectedTime === '09:00' ? 'text-white' : 'text-slate-700'}`}>
-                  09:00
-                </Text>
-              </TouchableOpacity>
-
-              <View className="flex-1 py-2.5 rounded-xl items-center bg-slate-100 border border-slate-200 opacity-60">
-                <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-xs font-bold text-slate-400">
-                  {lang === 'ar' ? '10:30 (محجوز)' : '10:30 (Plein)'}
-                </Text>
+            <View className="border border-slate-200 rounded-xl overflow-hidden mb-3">
+              <View className="flex-row-reverse bg-slate-100 border-b border-slate-200">
+                {['9:00', '10:00', '11:00', '12:00'].map((t) => (
+                  <TouchableOpacity
+                    key={t}
+                    onPress={() => setSelectedTime(t.padStart(5, '0'))}
+                    className={`flex-1 py-2 items-center ${selectedTime === t.padStart(5, '0') ? 'bg-emerald-600' : ''}`}
+                  >
+                    <Text className={`text-[11px] font-black ${selectedTime === t.padStart(5, '0') ? 'text-white' : 'text-slate-700'}`}>{t}</Text>
+                  </TouchableOpacity>
+                ))}
               </View>
-
-              <TouchableOpacity
-                onPress={() => setSelectedTime('14:00')}
-                className={`flex-1 py-2.5 rounded-xl items-center border ${
-                  selectedTime === '14:00' ? 'bg-emerald-500 border-emerald-500' : 'bg-slate-50 border-slate-200'
-                }`}
-              >
-                <Text style={fontBold ? { fontFamily: fontBold } : undefined} className={`text-xs font-bold ${selectedTime === '14:00' ? 'text-white' : 'text-slate-700'}`}>
-                  14:00
-                </Text>
-              </TouchableOpacity>
-
-              <View className="flex-1 py-2.5 rounded-xl items-center bg-slate-100 border border-slate-200 opacity-60">
-                <Text style={fontBold ? { fontFamily: fontBold } : undefined} className="text-xs font-bold text-slate-400">
-                  {lang === 'ar' ? '15:30 (محجوز)' : '15:30 (Plein)'}
-                </Text>
+              <View className="flex-row-reverse bg-white">
+                <Text className="flex-1 py-2 text-center text-[10px] font-bold text-slate-500">انتهى</Text>
+                <Text className="flex-1 py-2 text-center text-[10px] font-bold text-amber-600">في الداخل</Text>
+                <Text className="flex-1 py-2 text-center text-[10px] font-bold text-sky-600">قيد الانتظار</Text>
+                <Text className="flex-1 py-2 text-center text-[10px] font-black text-emerald-700 bg-emerald-50">دورك</Text>
               </View>
             </View>
+
+            {/* 3. DURÉE D'EXAMEN */}
+            <Text style={{ textAlign: isRTL ? 'right' : 'left', ...(fontBold ? { fontFamily: fontBold } : {}) }} className="text-xs font-bold text-slate-700 mb-2">
+              {lang === 'ar' ? '3. مدة الفحص المحددة' : "3. Durée d'examen"}
+            </Text>
+            <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row' }} className="gap-2 mb-3">
+              {[15, 30, 45, 60].map((dur) => (
+                <TouchableOpacity
+                  key={dur}
+                  onPress={() => setSelectedDuration(dur)}
+                  className={`flex-1 py-2 rounded-xl items-center border ${
+                    selectedDuration === dur ? 'bg-sky-500 border-sky-500' : 'bg-slate-50 border-slate-200'
+                  }`}
+                >
+                  <Text className={`text-[11px] font-bold ${selectedDuration === dur ? 'text-white' : 'text-slate-700'}`}>
+                    {dur} د
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            <Text className="text-[10px] text-rose-700 font-bold text-right mb-2">
+              ⚠️ في حال عدم إلغاء الموعد وإعلام الطبيب مسبقاً يتم تطبيق غرامة 200 دج (عشرين ألف).
+            </Text>
 
             {/* Bouton Demander le Rendez-vous */}
             <TouchableOpacity

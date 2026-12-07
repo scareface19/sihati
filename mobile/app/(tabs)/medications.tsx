@@ -93,6 +93,34 @@ export default function MedicationsScreen() {
   const [newSelfMedName, setNewSelfMedName] = useState('');
   const [newSelfMedReason, setNewSelfMedReason] = useState('');
 
+  // جدول الذكاء الاصطناعي للالتزام بالأدوية (صباح / مساء)
+  const [adherenceSchedules, setAdherenceSchedules] = useState([
+    {
+      id: 's1',
+      name: 'TAREG 80 MG (صباحاً)',
+      days: [true, true, false, true, true, true, true],
+    },
+    {
+      id: 's2',
+      name: 'KARDEGIC 75 MG (مساءً)',
+      days: [true, true, true, true, false, true, true],
+    },
+  ]);
+
+  const toggleDay = (schedId: string, dayIdx: number) => {
+    setAdherenceSchedules((prev) =>
+      prev.map((s) =>
+        s.id === schedId
+          ? { ...s, days: s.days.map((d, idx) => (idx === dayIdx ? !d : d)) }
+          : s,
+      ),
+    );
+  };
+
+  const totalChecks = adherenceSchedules.reduce((acc, s) => acc + s.days.length, 0);
+  const takenChecks = adherenceSchedules.reduce((acc, s) => acc + s.days.filter(Boolean).length, 0);
+  const adherencePct = totalChecks > 0 ? Math.round((takenChecks / totalChecks) * 100) : 86;
+
   const loadData = useCallback(async () => {
     if (!getAuthToken()) return;
     try {
@@ -188,7 +216,51 @@ export default function MedicationsScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#059669" />}
       >
         {activeTab === 'prescribed' ? (
-          prescriptions.length === 0 ? (
+          <View>
+            {/* جدول الذكاء الاصطناعي للمتابعة والالتزام (صباح / مساء) */}
+            <View className="bg-white rounded-2xl p-4 border border-emerald-200 mb-4">
+              <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row' }} className="justify-between items-center mb-3">
+                <View style={{ alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
+                  <Text style={fontBlack ? { fontFamily: fontBlack } : undefined} className="text-xs font-black text-slate-900">
+                    🤖 جدول الأدوية الذكي (صباح / مساء)
+                  </Text>
+                  <Text className="text-[10px] text-slate-500 mt-0.5">
+                    اضغط على اليوم لتسجيل أخذ الجرعة
+                  </Text>
+                </View>
+                <View className="bg-emerald-100 px-3 py-1 rounded-full border border-emerald-300">
+                  <Text className="text-xs font-black text-emerald-800">الالتزام {adherencePct}%</Text>
+                </View>
+              </View>
+
+              {adherenceSchedules.map((sched) => (
+                <View key={sched.id} className="mb-3 bg-slate-50 rounded-xl p-3 border border-slate-200">
+                  <Text className="text-xs font-black text-slate-900 text-right mb-2">💊 {sched.name}</Text>
+                  <View className="flex-row-reverse border border-slate-200 rounded-lg overflow-hidden bg-white">
+                    {sched.days.map((ok, idx) => (
+                      <TouchableOpacity
+                        key={idx}
+                        onPress={() => toggleDay(sched.id, idx)}
+                        className="flex-1 items-center py-2 border-l border-slate-100"
+                      >
+                        <Text className="text-[10px] font-bold text-slate-500 mb-1">{idx + 1}</Text>
+                        <View
+                          className={`w-6 h-6 rounded-full items-center justify-center ${
+                            ok ? 'bg-emerald-100' : 'bg-rose-100'
+                          }`}
+                        >
+                          <Text className={`text-xs font-black ${ok ? 'text-emerald-700' : 'text-rose-600'}`}>
+                            {ok ? '✓' : '✕'}
+                          </Text>
+                        </View>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                </View>
+              ))}
+            </View>
+
+            {prescriptions.length === 0 ? (
             <View className="bg-white rounded-2xl p-6 border border-slate-200 items-center">
               <Text style={fontRegular ? { fontFamily: fontRegular } : undefined} className="text-xs text-slate-500">
                 {copy.noRx}
@@ -222,7 +294,8 @@ export default function MedicationsScreen() {
                 ))}
               </View>
             ))
-          )
+          )}
+          </View>
         ) : (
           <View>
             <TouchableOpacity

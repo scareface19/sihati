@@ -16,6 +16,7 @@ export enum AppointmentStatus {
   IN_PROGRESS = 'IN_PROGRESS',
   CANCELLED = 'CANCELLED',
   COMPLETED = 'COMPLETED',
+  NO_SHOW = 'NO_SHOW',
 }
 
 @Entity('appointments')
@@ -46,6 +47,12 @@ export class Appointment {
     default: AppointmentStatus.PENDING,
   })
   status: AppointmentStatus;
+
+  @Column({ name: 'duration_minutes', type: 'int', default: 30 })
+  durationMinutes: number;
+
+  @Column({ name: 'penalty_amount', type: 'decimal', precision: 10, scale: 2, default: 0 })
+  penaltyAmount: number;
 
   @Column({ length: 255, nullable: true })
   reason: string;

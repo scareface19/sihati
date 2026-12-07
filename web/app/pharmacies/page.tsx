@@ -861,7 +861,29 @@ export default function PharmacyDashboardPage() {
   }, [user, loading, router]);
 
   // Active Tab pour le Pharmacien : Gestion du Stock par défaut
-  const [activeTab, setActiveTab] = useState<'stock' | 'orders' | 'profile' | 'radar'>('stock');
+  const [activeTab, setActiveTab] = useState<'stock' | 'orders' | 'patientCare' | 'profile' | 'radar'>('stock');
+
+  // --- ÉTAT VUE PHARMACIEN SUR COMPTE PATIENT (RÉSERVATION 2H & SPÉCIALITÉS) ---
+  const [selectedPharmPatient, setSelectedPharmPatient] = useState('محمد أمين بن علي (حجز دواء لمدة ساعتين)');
+  const [patientSpecialties, setPatientSpecialties] = useState<string[]>(['القلب', 'الجلد', 'العيون']);
+  const [activeSpecialtyBox, setActiveSpecialtyBox] = useState<string>('القلب');
+  const [newSpecialtyInput, setNewSpecialtyInput] = useState('');
+  const [showAddSpecialty, setShowAddSpecialty] = useState(false);
+  const [specialtyPurchases, setSpecialtyPurchases] = useState<
+    Record<string, { id: number; date: string; duration: string; quantity: string; medName: string; alternative: string }[]>
+  >({
+    القلب: [
+      { id: 1, date: '11 أوت 2026', duration: '15 يوم', quantity: '2 علب', medName: 'TAREG 80 MG (Valsartan)', alternative: '' },
+      { id: 2, date: '02 جويلية 2026', duration: '30 يوم', quantity: '1 علبة', medName: 'KARDEGIC 75 MG', alternative: 'ASPIRINE CARDIO 75 MG (بديل معتمد)' },
+    ],
+    الجلد: [
+      { id: 3, date: '20 جويلية 2026', duration: '10 أيام', quantity: '1 أنبوب', medName: 'BETASONE Crème 0.05%', alternative: '' },
+    ],
+    العيون: [
+      { id: 4, date: '05 أوت 2026', duration: '14 يوم', quantity: '1 قطرة', medName: 'TOBRADEX Collyre', alternative: '' },
+    ],
+  });
+  const [altMedDraft, setAltMedDraft] = useState<Record<number, string>>({});
 
   // Radar Pharmacies State
   const [radarPharmacies, setRadarPharmacies] = useState<any[]>(initialRadarPharmacies);
@@ -1673,6 +1695,18 @@ export default function PharmacyDashboardPage() {
               </button>
 
               <button
+                onClick={() => setActiveTab('patientCare')}
+                className={`pb-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition flex items-center gap-2 whitespace-nowrap ${
+                  activeTab === 'patientCare'
+                    ? 'border-emerald-600 text-emerald-700'
+                    : 'border-transparent text-slate-500 hover:text-slate-900'
+                }`}
+              >
+                <User className="w-4 h-4" />
+                <span>حساب المريض (جزء الصيدلي)</span>
+              </button>
+
+              <button
                 onClick={() => setActiveTab('profile')}
                 className={`pb-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition flex items-center gap-2 whitespace-nowrap ${
                   activeTab === 'profile'
@@ -2232,6 +2266,161 @@ export default function PharmacyDashboardPage() {
                 onPageChange={setOrderPage}
                 itemName={t.orderItems}
               />
+            </div>
+          </div>
+        )}
+
+        {/* --- ONGLET : PARTIE PHARMACIEN SUR COMPTE PATIENT (حجز ساعتين + تخصصات + دواء بديل) --- */}
+        {isPharmacist && activeTab === 'patientCare' && (
+          <div className="space-y-6">
+            <div className="bg-white rounded-3xl p-6 border border-emerald-200 shadow-sm">
+              <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-100 pb-4 mb-5">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold mb-2">
+                    <Clock className="w-3.5 h-3.5" />
+                    <span>حجز الدواء لمدة ساعتين (02:00) • عند وصول المريض للصيدلية</span>
+                  </span>
+                  <h2 className="text-xl font-black text-slate-900 flex items-center gap-2">
+                    <User className="w-5 h-5 text-emerald-600" />
+                    <span>اسم المريض: {selectedPharmPatient}</span>
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-1">
+                    يظهر للصيدلي فقط قسم الصيدلة: التخصصات التي يتناول المريض أدويتها، قائمة المشتريات، وتسجيل الدواء البديل.
+                  </p>
+                </div>
+
+                <select
+                  value={selectedPharmPatient}
+                  onChange={(e) => setSelectedPharmPatient(e.target.value)}
+                  className="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50"
+                >
+                  <option value="محمد أمين بن علي (حجز دواء لمدة ساعتين)">محمد أمين بن علي (حجز 2h)</option>
+                  <option value="فاطمة الزهراء منصوري (حجز دواء لمدة ساعتين)">فاطمة الزهراء منصوري (حجز 2h)</option>
+                  <option value="كريم بوجمعة (حجز دواء لمدة ساعتين)">كريم بوجمعة (حجز 2h)</option>
+                </select>
+              </div>
+
+              {/* مربعات التخصصات + إضافة التخصص */}
+              <div className="mb-6">
+                <h3 className="text-xs font-black text-slate-700 mb-3">
+                  التخصصات التي يتناول المريض أدوية فيها (اضغط على التخصص لعرض الأدوية):
+                </h3>
+                <div className="flex flex-wrap items-center gap-3">
+                  {patientSpecialties.map((spec) => (
+                    <button
+                      key={spec}
+                      onClick={() => setActiveSpecialtyBox(spec)}
+                      className={`px-5 py-3 rounded-2xl text-sm font-black border-2 transition ${
+                        activeSpecialtyBox === spec
+                          ? 'bg-emerald-600 text-white border-emerald-600 shadow-md'
+                          : 'bg-slate-50 text-slate-800 border-slate-200 hover:border-emerald-400'
+                      }`}
+                    >
+                      {spec}
+                    </button>
+                  ))}
+
+                  {showAddSpecialty ? (
+                    <div className="flex items-center gap-2">
+                      <input
+                        value={newSpecialtyInput}
+                        onChange={(e) => setNewSpecialtyInput(e.target.value)}
+                        placeholder="اسم التخصص (مثال: الأعصاب)"
+                        className="px-3 py-2 text-xs border border-slate-300 rounded-xl outline-none focus:border-emerald-500"
+                      />
+                      <button
+                        onClick={() => {
+                          const s = newSpecialtyInput.trim();
+                          if (s && !patientSpecialties.includes(s)) {
+                            setPatientSpecialties((prev) => [...prev, s]);
+                            setSpecialtyPurchases((prev) => ({ ...prev, [s]: [] }));
+                            setActiveSpecialtyBox(s);
+                          }
+                          setNewSpecialtyInput('');
+                          setShowAddSpecialty(false);
+                        }}
+                        className="px-3 py-2 bg-emerald-600 text-white text-xs font-bold rounded-xl"
+                      >
+                        حفظ
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      onClick={() => setShowAddSpecialty(true)}
+                      className="px-4 py-3 rounded-2xl text-xs font-black border-2 border-dashed border-sky-400 bg-sky-50 text-sky-700 hover:bg-sky-100 flex items-center gap-1.5 transition"
+                    >
+                      <Plus className="w-4 h-4" />
+                      <span>إضافة التخصص</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* قائمة الأدوية المشتراة في التخصص المختار + تسجيل الدواء البديل */}
+              <div className="bg-slate-50 rounded-2xl border border-slate-200 overflow-hidden">
+                <div className="px-5 py-3.5 bg-slate-100 border-b border-slate-200 flex justify-between items-center">
+                  <span className="text-sm font-black text-slate-900">
+                    قائمة الأدوية المشتراة في تخصص: {activeSpecialtyBox}
+                  </span>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-right text-xs">
+                    <thead className="bg-white border-b border-slate-200 text-slate-600 font-black">
+                      <tr>
+                        <th className="py-3 px-4">تاريخ الشراء</th>
+                        <th className="py-3 px-4">المدة</th>
+                        <th className="py-3 px-4">الكمية</th>
+                        <th className="py-3 px-4">اسم الدواء</th>
+                        <th className="py-3 px-4">الدواء البديل (إن وُجد)</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200 bg-white">
+                      {(specialtyPurchases[activeSpecialtyBox] || []).length === 0 ? (
+                        <tr>
+                          <td colSpan={5} className="py-8 text-center text-slate-400 font-bold">
+                            لا توجد أدوية مسجلة في هذا التخصص بعد.
+                          </td>
+                        </tr>
+                      ) : (
+                        (specialtyPurchases[activeSpecialtyBox] || []).map((row) => (
+                          <tr key={row.id}>
+                            <td className="py-3 px-4 font-bold text-slate-700">{row.date}</td>
+                            <td className="py-3 px-4 text-slate-700">{row.duration}</td>
+                            <td className="py-3 px-4 text-slate-700">{row.quantity}</td>
+                            <td className="py-3 px-4 font-black text-slate-900">{row.medName}</td>
+                            <td className="py-3 px-4">
+                              <div className="flex items-center gap-2">
+                                <input
+                                  value={altMedDraft[row.id] ?? row.alternative}
+                                  onChange={(e) =>
+                                    setAltMedDraft((prev) => ({ ...prev, [row.id]: e.target.value }))
+                                  }
+                                  placeholder="اكتب الدواء البديل إذا تم تغييره..."
+                                  className="flex-1 px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg outline-none focus:border-emerald-500"
+                                />
+                                <button
+                                  onClick={() => {
+                                    const val = (altMedDraft[row.id] ?? row.alternative).trim();
+                                    setSpecialtyPurchases((prev) => ({
+                                      ...prev,
+                                      [activeSpecialtyBox]: (prev[activeSpecialtyBox] || []).map((item) =>
+                                        item.id === row.id ? { ...item, alternative: val } : item,
+                                      ),
+                                    }));
+                                  }}
+                                  className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-bold"
+                                >
+                                  حفظ
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
             </div>
           </div>
         )}

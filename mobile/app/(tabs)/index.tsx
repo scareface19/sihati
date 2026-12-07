@@ -25,6 +25,9 @@ import {
   Sparkles,
   Users,
   Activity,
+  Droplets,
+  Footprints,
+  Check,
 } from 'lucide-react-native';
 import { apiRequest, getAuthToken, getCurrentSession, setCurrentSession } from '../../services/api';
 import { useMobileLanguage, type MobileLang } from '../../services/i18n';
@@ -171,6 +174,21 @@ export default function HomeScreen() {
   const [consents, setConsents] = useState<any[]>([]);
   const [nextAppt, setNextAppt] = useState<any>(null);
   const [actionLoadingId, setActionLoadingId] = useState<number | null>(null);
+  const [dailyMeds, setDailyMeds] = useState<
+    { id: string; name: string; dose: string; time: string; taken: boolean }[]
+  >([
+    { id: 'm1', name: 'TAREG 80 MG (Valsartan)', dose: 'قرص واحد', time: '08:00 صباحاً', taken: false },
+    { id: 'm2', name: 'KARDEGIC 75 MG', dose: 'كيس واحد', time: '13:00 ظهراً', taken: false },
+    { id: 'm3', name: 'VITAMINE D3 1000 UI', dose: 'كبسولة', time: '20:00 مساءً', taken: false },
+  ]);
+  const [waterCups, setWaterCups] = useState(3);
+  const [aiHabits, setAiHabits] = useState<
+    { id: string; label: string; detail: string; done: boolean }[]
+  >([
+    { id: 'h1', label: 'المشي اليومي', detail: '30 دقيقة مشي معتدل (6,000 خطوة) لتنظيم ضغط الدم', done: false },
+    { id: 'h2', label: 'تقليل الملح (HTA)', detail: 'أقل من 5 غرام ملح اليوم وتجنب الأطعمة المصنعة', done: false },
+    { id: 'h3', label: 'قياس الضغط والنوم', detail: 'قياس الضغط صباحاً + 7 ساعات نوم منتظم', done: false },
+  ]);
 
   const loadDashboard = useCallback(async () => {
     const token = getAuthToken();
@@ -526,48 +544,216 @@ export default function HomeScreen() {
             )}
           </View>
 
-          {/* Quick Actions Grid */}
-          <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', flexWrap: 'wrap', gap: 12 }}>
-            {[
-              { title: copy.tRecord, sub: copy.tRecordSub, Icon: FolderOpen, color: '#059669', route: '/(tabs)/medical-record' },
-              { title: copy.tRx, sub: copy.tRxSub, Icon: Pill, color: '#2563EB', route: '/(tabs)/medications' },
-              { title: copy.tSelfCare, sub: copy.tSelfCareSub, Icon: Sparkles, color: '#D97706', route: '/self-care' },
-              { title: copy.tFamily, sub: copy.tFamilySub, Icon: Users, color: '#0284C7', route: '/family-account' },
-              { title: copy.tHabits, sub: copy.tHabitsSub, Icon: Activity, color: '#10B981', route: '/health-habits' },
-              { title: lang === 'ar' ? 'رعايتي AI' : 'REAYATI AI', sub: lang === 'ar' ? 'مساعد الأعراض والتداخلات' : 'Pré-triage & Interactions', Icon: Sparkles, color: '#059669', route: '/ai-assistant' },
-              { title: copy.tCard, sub: copy.tCardSub, Icon: CreditCard, color: '#0D9488', route: '/chifa-card' },
-              { title: copy.tProfile, sub: copy.tProfileSub, Icon: User, color: '#7C3AED', route: '/(tabs)/more' },
-            ].map((tile) => (
-              <TouchableOpacity
-                key={tile.route}
-                onPress={() => router.push(tile.route as any)}
-                style={{
-                  width: '48%',
-                  backgroundColor: '#FFFFFF',
-                  padding: 16,
-                  borderRadius: 20,
-                  borderWidth: 1,
-                  borderColor: '#E2E8F0',
-                  alignItems: isRTL ? 'flex-end' : 'flex-start',
-                }}
-              >
-                <View
+          {/* 1. قائمة مهام الأدوية اليومية (تضغط على المربع ليتم شطبه) */}
+          <View
+            style={{
+              backgroundColor: '#FFFFFF',
+              borderRadius: 22,
+              padding: 18,
+              borderWidth: 1,
+              borderColor: '#E2E8F0',
+            }}
+          >
+            <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+              <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', alignItems: 'center', gap: 8 }}>
+                <Pill color="#2563EB" size={18} />
+                <Text style={{ fontSize: 15, fontWeight: '900', color: '#0F172A', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>
+                  {lang === 'ar' ? 'أدويتي اليوم (قائمة المهام)' : lang === 'fr' ? 'Médicaments du jour' : 'Today’s Medications'}
+                </Text>
+              </View>
+              <View style={{ backgroundColor: '#EFF6FF', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 99 }}>
+                <Text style={{ fontSize: 11, fontWeight: '800', color: '#1D4ED8' }}>
+                  {dailyMeds.filter((m) => m.taken).length} / {dailyMeds.length}
+                </Text>
+              </View>
+            </View>
+
+            <View style={{ gap: 10 }}>
+              {dailyMeds.map((med) => (
+                <TouchableOpacity
+                  key={med.id}
+                  onPress={() =>
+                    setDailyMeds((prev) =>
+                      prev.map((item) => (item.id === med.id ? { ...item, taken: !item.taken } : item)),
+                    )
+                  }
                   style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: 12,
-                    backgroundColor: '#ECFDF5',
+                    flexDirection: isRTL ? 'row-reverse' : 'row',
                     alignItems: 'center',
-                    justifyContent: 'center',
-                    marginBottom: 8,
+                    gap: 12,
+                    backgroundColor: med.taken ? '#F0FDF4' : '#F8FAFC',
+                    borderWidth: 1,
+                    borderColor: med.taken ? '#BBF7D0' : '#E2E8F0',
+                    borderRadius: 14,
+                    padding: 12,
                   }}
                 >
-                  <tile.Icon color={tile.color} size={20} />
-                </View>
-                <Text style={{ fontSize: 13, fontWeight: '800', color: '#0F172A', textAlign: isRTL ? 'right' : 'left', ...(fontBold ? { fontFamily: fontBold } : {}) }}>{tile.title}</Text>
-                <Text style={{ fontSize: 11, color: '#64748B', marginTop: 2, textAlign: isRTL ? 'right' : 'left', ...(fontRegular ? { fontFamily: fontRegular } : {}) }}>{tile.sub}</Text>
+                  <View
+                    style={{
+                      width: 24,
+                      height: 24,
+                      borderRadius: 7,
+                      borderWidth: 2,
+                      borderColor: med.taken ? '#059669' : '#94A3B8',
+                      backgroundColor: med.taken ? '#059669' : '#FFFFFF',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    {med.taken && <Check color="#FFFFFF" size={15} strokeWidth={3} />}
+                  </View>
+
+                  <View style={{ flex: 1, alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
+                    <Text
+                      style={{
+                        fontSize: 13,
+                        fontWeight: '800',
+                        color: med.taken ? '#64748B' : '#0F172A',
+                        textDecorationLine: med.taken ? 'line-through' : 'none',
+                        ...(fontBold ? { fontFamily: fontBold } : {}),
+                      }}
+                    >
+                      {med.name}
+                    </Text>
+                    <Text
+                      style={{
+                        fontSize: 11,
+                        color: med.taken ? '#94A3B8' : '#475569',
+                        textDecorationLine: med.taken ? 'line-through' : 'none',
+                        marginTop: 2,
+                      }}
+                    >
+                      {med.dose} • {med.time}
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+
+          {/* 2. المتابعة الصحية الذكية بالذكاء الاصطناعي */}
+          <View
+            style={{
+              backgroundColor: '#FFFFFF',
+              borderRadius: 22,
+              padding: 18,
+              borderWidth: 1,
+              borderColor: '#A7F3D0',
+            }}
+          >
+            <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+              <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', alignItems: 'center', gap: 8 }}>
+                <Sparkles color="#059669" size={18} />
+                <Text style={{ fontSize: 15, fontWeight: '900', color: '#064E3B', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>
+                  {lang === 'ar' ? 'المتابعة الصحية الذكية (AI)' : lang === 'fr' ? 'Suivi Santé IA' : 'AI Health Follow-up'}
+                </Text>
+              </View>
+              <TouchableOpacity onPress={() => router.push('/health-habits' as any)}>
+                <Text style={{ fontSize: 11, fontWeight: '800', color: '#059669' }}>
+                  {lang === 'ar' ? 'التفاصيل ←' : 'Détails →'}
+                </Text>
               </TouchableOpacity>
-            ))}
+            </View>
+
+            <Text style={{ fontSize: 11, color: '#047857', marginBottom: 12, textAlign: isRTL ? 'right' : 'left', ...(fontRegular ? { fontFamily: fontRegular } : {}) }}>
+              {lang === 'ar'
+                ? `توصيات مخصصة لحالتك (${profile?.chronicDiseases || 'ضغط الدم المتوازن'}):`
+                : `Recommandations IA selon votre profil (${profile?.chronicDiseases || 'Suivi général'}) :`}
+            </Text>
+
+            {/* Water Intake Recommendation */}
+            <View
+              style={{
+                backgroundColor: '#EFF6FF',
+                borderRadius: 14,
+                padding: 12,
+                borderWidth: 1,
+                borderColor: '#BFDBFE',
+                marginBottom: 10,
+                flexDirection: isRTL ? 'row-reverse' : 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+              }}
+            >
+              <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', alignItems: 'center', gap: 10, flex: 1 }}>
+                <Droplets color="#0284C7" size={22} />
+                <View style={{ alignItems: isRTL ? 'flex-end' : 'flex-start', flex: 1 }}>
+                  <Text style={{ fontSize: 13, fontWeight: '800', color: '#0C4A6E' }}>
+                    {lang === 'ar' ? `شرب الماء: ${waterCups} / 8 أكواب (2.4 لتر)` : `Eau : ${waterCups} / 8 verres (2.4 L)`}
+                  </Text>
+                  <Text style={{ fontSize: 10, color: '#0369A1' }}>
+                    {lang === 'ar' ? 'يقترح الذكاء الاصطناعي 2.4 لتر يومياً لوزنك' : 'Recommandé par IA pour votre poids'}
+                  </Text>
+                </View>
+              </View>
+              <TouchableOpacity
+                onPress={() => setWaterCups((c) => (c >= 8 ? 0 : c + 1))}
+                style={{ backgroundColor: '#0284C7', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10 }}
+              >
+                <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '800' }}>+ كوب</Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* AI Habit Checklist */}
+            <View style={{ gap: 8 }}>
+              {aiHabits.map((habit) => (
+                <TouchableOpacity
+                  key={habit.id}
+                  onPress={() =>
+                    setAiHabits((prev) =>
+                      prev.map((h) => (h.id === habit.id ? { ...h, done: !h.done } : h)),
+                    )
+                  }
+                  style={{
+                    flexDirection: isRTL ? 'row-reverse' : 'row',
+                    alignItems: 'center',
+                    gap: 10,
+                    backgroundColor: habit.done ? '#ECFDF5' : '#F8FAFC',
+                    borderWidth: 1,
+                    borderColor: habit.done ? '#A7F3D0' : '#E2E8F0',
+                    borderRadius: 14,
+                    padding: 11,
+                  }}
+                >
+                  <View
+                    style={{
+                      width: 22,
+                      height: 22,
+                      borderRadius: 6,
+                      borderWidth: 2,
+                      borderColor: habit.done ? '#059669' : '#94A3B8',
+                      backgroundColor: habit.done ? '#059669' : '#FFFFFF',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    {habit.done && <Check color="#FFFFFF" size={14} strokeWidth={3} />}
+                  </View>
+                  <View style={{ flex: 1, alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
+                    <Text
+                      style={{
+                        fontSize: 12,
+                        fontWeight: '800',
+                        color: habit.done ? '#64748B' : '#0F172A',
+                        textDecorationLine: habit.done ? 'line-through' : 'none',
+                      }}
+                    >
+                      {habit.label}
+                    </Text>
+                    <Text
+                      style={{
+                        fontSize: 11,
+                        color: habit.done ? '#94A3B8' : '#475569',
+                        textDecorationLine: habit.done ? 'line-through' : 'none',
+                      }}
+                    >
+                      {habit.detail}
+                    </Text>
+                  </View>
+                  <Footprints color="#10B981" size={16} />
+                </TouchableOpacity>
+              ))}
+            </View>
           </View>
         </View>
       </ScrollView>

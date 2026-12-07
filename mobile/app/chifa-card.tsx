@@ -8,10 +8,21 @@ import {
   Pressable,
   Image,
   useWindowDimensions,
+  ScrollView,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Radio, AlertTriangle, Heart, ShieldAlert, RefreshCw, X } from 'lucide-react-native';
+import {
+  AlertTriangle,
+  Heart,
+  ShieldAlert,
+  RefreshCw,
+  X,
+  Phone,
+  QrCode,
+  Pill,
+  Activity,
+} from 'lucide-react-native';
 import { API_URL, apiRequest, getAuthToken, getCurrentSession, setCurrentSession } from '../services/api';
 import { useMobileLanguage } from '../services/i18n';
 
@@ -20,8 +31,8 @@ const DEFAULT_AVATAR = require('../assets/patient-avatar.jpg');
 export default function SmartEmergencyCardScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { width: winW, height: winH } = useWindowDimensions();
-  const { fontRegular, fontBold, fontBlack } = useMobileLanguage();
+  const { width: winW } = useWindowDimensions();
+  const { lang, isRTL, fontRegular, fontBold, fontBlack } = useMobileLanguage();
   const session = getCurrentSession();
   const [profile, setProfile] = useState<any>(session.profile || null);
 
@@ -44,8 +55,12 @@ export default function SmartEmergencyCardScreen() {
   const fullNameAr = session.user
     ? `${session.user.firstName || ''} ${session.user.lastName || ''}`.trim()
     : 'محمد أمين بن علي';
+  const fullNameFr = session.user?.email?.includes('patient') ? 'BENALI Mohamed Amine' : fullNameAr;
   const bloodGroup = profile?.bloodGroup || 'O+';
   const wilaya = profile?.wilaya || 'سطيف (Sétif)';
+  const commune = profile?.commune || 'سطيف المركز';
+  const nin = profile?.nin || '1996051400784512';
+  const dob = profile?.dateOfBirth || '1996-05-14';
   const allergies = profile?.allergies || 'حساسية بنسلين (Pénicilline)';
   const chronic = profile?.chronicDiseases || 'ارتفاع ضغط الدم (HTA)';
   const photoUrl = profile?.photoUrl
@@ -59,7 +74,7 @@ export default function SmartEmergencyCardScreen() {
     setIsFlipped(!isFlipped);
     Animated.timing(flipAnim, {
       toValue,
-      duration: 650,
+      duration: 600,
       easing: Easing.inOut(Easing.ease),
       useNativeDriver: true,
     }).start();
@@ -82,55 +97,84 @@ export default function SmartEmergencyCardScreen() {
     outputRange: [0, 0, 1, 1],
   });
 
-  // Card is laid out horizontally (cardW x cardH) and rotated 90deg to fill the full vertical screen
-  const availH = Math.max(460, winH - insets.top - insets.bottom - 24);
-  const availW = Math.max(280, winW - 24);
-  const cardW = availH;
-  const cardH = Math.min(availW, Math.round(availH * 0.64));
+  const cardW = Math.min(370, winW - 32);
+  const cardH = Math.round(cardW * 1.58);
 
   return (
     <View
       style={{
         flex: 1,
-        backgroundColor: '#0F172A',
+        backgroundColor: '#EEF2F7',
         paddingTop: insets.top,
         paddingBottom: insets.bottom,
-        alignItems: 'center',
-        justifyContent: 'center',
       }}
     >
-      {/* Minimal floating close button */}
-      <TouchableOpacity
-        onPress={() => router.back()}
-        style={{
-          position: 'absolute',
-          top: Math.max(insets.top, 14) + 12,
-          left: 16,
-          zIndex: 50,
-          width: 36,
-          height: 36,
-          borderRadius: 18,
-          backgroundColor: 'rgba(15, 23, 42, 0.72)',
-          borderWidth: 1,
-          borderColor: 'rgba(255,255,255,0.28)',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <X color="#FFFFFF" size={18} />
-      </TouchableOpacity>
-
-      {/* Rotated 90deg Container so the Horizontal Card fills the screen vertically */}
+      {/* Top Bar */}
       <View
         style={{
-          width: cardW,
-          height: cardH,
-          transform: [{ rotate: '90deg' }],
+          flexDirection: isRTL ? 'row-reverse' : 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          paddingHorizontal: 18,
+          paddingVertical: 12,
         }}
       >
-        <Pressable onPress={toggleFlip} style={{ flex: 1 }}>
+        <TouchableOpacity
+          onPress={() => router.back()}
+          style={{
+            width: 38,
+            height: 38,
+            borderRadius: 12,
+            backgroundColor: '#FFFFFF',
+            borderWidth: 1,
+            borderColor: '#CBD5E1',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <X color="#0F172A" size={20} />
+        </TouchableOpacity>
+
+        <View style={{ alignItems: 'center' }}>
+          <Text style={{ fontSize: 16, fontWeight: '900', color: '#0F172A', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>
+            {lang === 'ar' ? 'بطاقة الطوارئ' : lang === 'fr' ? "Carte d'Urgence" : 'Emergency Card'}
+          </Text>
+          <Text style={{ fontSize: 10, color: '#64748B', fontWeight: '700' }}>
+            PROGRES Health ID • رعايتي
+          </Text>
+        </View>
+
+        <TouchableOpacity
+          onPress={toggleFlip}
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 5,
+            backgroundColor: '#0F4C81',
+            paddingHorizontal: 12,
+            paddingVertical: 8,
+            borderRadius: 12,
+          }}
+        >
+          <RefreshCw color="#FFFFFF" size={14} />
+          <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '800' }}>
+            {isFlipped ? (lang === 'ar' ? 'الوجه' : 'Recto') : (lang === 'ar' ? 'الخلف' : 'Verso')}
+          </Text>
+        </TouchableOpacity>
+      </View>
+
+      <ScrollView
+        contentContainerStyle={{
+          alignItems: 'center',
+          justifyContent: 'center',
+          paddingVertical: 10,
+          paddingHorizontal: 16,
+        }}
+      >
+        {/* PROGRES-STYLE VERTICAL PORTRAIT CARD */}
+        <Pressable onPress={toggleFlip} style={{ width: cardW, height: cardH }}>
           <View style={{ flex: 1, position: 'relative' }}>
-            {/* ================= RECTO (HORIZONTAL LAYOUT, ROTATED 90°) ================= */}
+            {/* ================= RECTO (PROGRES STUDENT CARD STYLE) ================= */}
             <Animated.View
               style={{
                 position: 'absolute',
@@ -138,174 +182,192 @@ export default function SmartEmergencyCardScreen() {
                 left: 0,
                 right: 0,
                 bottom: 0,
-                borderRadius: 26,
-                backgroundColor: '#064E3B',
-                borderWidth: 2,
-                borderColor: 'rgba(52, 211, 153, 0.5)',
-                paddingHorizontal: 22,
-                paddingVertical: 16,
-                justifyContent: 'space-between',
+                borderRadius: 22,
+                backgroundColor: '#FFFFFF',
+                borderWidth: 1.5,
+                borderColor: '#CBD5E1',
+                overflow: 'hidden',
                 backfaceVisibility: 'hidden',
                 opacity: frontOpacity,
                 transform: [{ perspective: 1200 }, { rotateY: frontRotateY }],
+                shadowColor: '#0F172A',
+                shadowOpacity: 0.14,
+                shadowRadius: 16,
+                elevation: 8,
               }}
             >
-              {/* Row 1: Official Header */}
-              <View style={{ flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.2)', paddingBottom: 8 }}>
-                <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 10 }}>
-                  <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)', alignItems: 'center', justifyContent: 'center' }}>
-                    <Text style={{ fontSize: 19 }}>🇩🇿</Text>
-                  </View>
-                  <View style={{ alignItems: 'flex-end' }}>
-                    <Text style={{ fontSize: 12, color: '#D1FAE5', fontWeight: '800', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
-                      الجمهورية الجزائرية الديمقراطية الشعبية
-                    </Text>
-                    <Text style={{ fontSize: 10, color: '#6EE7B7', fontWeight: '900', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>
-                      وزارة الصحة • بطاقة الطوارئ الذكية (REAYATI SOS)
-                    </Text>
-                  </View>
-                </View>
-
-                <View style={{ alignItems: 'flex-start' }}>
-                  <View style={{ backgroundColor: 'rgba(0,0,0,0.4)', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6 }}>
-                    <Text style={{ fontSize: 9, color: '#A7F3D0', fontFamily: 'monospace', fontWeight: '700' }}>NFC • RFID</Text>
-                  </View>
-                  <Text style={{ fontSize: 9, color: 'rgba(255,255,255,0.78)', fontWeight: '700', marginTop: 2 }}>SMART EMERGENCY CARD</Text>
+              {/* Progres Header Banner */}
+              <View
+                style={{
+                  backgroundColor: '#0F4C81',
+                  paddingTop: 14,
+                  paddingBottom: 12,
+                  paddingHorizontal: 16,
+                  alignItems: 'center',
+                  borderBottomWidth: 4,
+                  borderBottomColor: '#10B981',
+                }}
+              >
+                <Text style={{ fontSize: 10, color: '#E2E8F0', fontWeight: '700', textAlign: 'center' }}>
+                  الجمهورية الجزائرية الديمقراطية الشعبية
+                </Text>
+                <Text style={{ fontSize: 11, color: '#FFFFFF', fontWeight: '800', marginTop: 2, textAlign: 'center' }}>
+                  وزارة الصحة • المنصة الوطنية رعايتي (SIHATI)
+                </Text>
+                <View
+                  style={{
+                    marginTop: 7,
+                    backgroundColor: '#DC2626',
+                    paddingHorizontal: 16,
+                    paddingVertical: 4,
+                    borderRadius: 99,
+                  }}
+                >
+                  <Text style={{ fontSize: 12, color: '#FFFFFF', fontWeight: '900', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>
+                    بطاقة الطوارئ الصحية • CARTE D&apos;URGENCE
+                  </Text>
                 </View>
               </View>
 
-              {/* Row 2: EMV Chip + Contactless + Blood Group */}
-              <View style={{ flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center' }}>
-                <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 8 }}>
+              {/* Card Body */}
+              <View style={{ flex: 1, paddingHorizontal: 18, paddingVertical: 14, justifyContent: 'space-between' }}>
+                {/* Photo + Blood Group Row */}
+                <View style={{ alignItems: 'center' }}>
+                  <View style={{ position: 'relative' }}>
+                    <Image
+                      source={photoUrl ? { uri: photoUrl } : DEFAULT_AVATAR}
+                      style={{
+                        width: 98,
+                        height: 112,
+                        borderRadius: 14,
+                        borderWidth: 2.5,
+                        borderColor: '#0F4C81',
+                        backgroundColor: '#F1F5F9',
+                      }}
+                    />
+                    <View
+                      style={{
+                        position: 'absolute',
+                        bottom: -8,
+                        right: -12,
+                        backgroundColor: '#DC2626',
+                        paddingHorizontal: 10,
+                        paddingVertical: 4,
+                        borderRadius: 10,
+                        borderWidth: 2,
+                        borderColor: '#FFFFFF',
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 3,
+                      }}
+                    >
+                      <Heart color="#FFFFFF" size={11} fill="#FFFFFF" />
+                      <Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '900' }}>{bloodGroup}</Text>
+                    </View>
+                  </View>
+
+                  <Text
+                    style={{
+                      fontSize: 18,
+                      fontWeight: '900',
+                      color: '#0F172A',
+                      marginTop: 14,
+                      textAlign: 'center',
+                      ...(fontBlack ? { fontFamily: fontBlack } : {}),
+                    }}
+                  >
+                    {fullNameAr}
+                  </Text>
+                  <Text style={{ fontSize: 11, fontWeight: '700', color: '#475569', textAlign: 'center' }}>
+                    {fullNameFr}
+                  </Text>
+                </View>
+
+                {/* Structured Progres-Style Info Table */}
+                <View
+                  style={{
+                    backgroundColor: '#F8FAFC',
+                    borderRadius: 14,
+                    padding: 12,
+                    borderWidth: 1,
+                    borderColor: '#E2E8F0',
+                    gap: 6,
+                  }}
+                >
+                  <View style={{ flexDirection: 'row-reverse', justifyContent: 'space-between' }}>
+                    <Text style={{ fontSize: 11, color: '#64748B', fontWeight: '700' }}>تاريخ الميلاد:</Text>
+                    <Text style={{ fontSize: 11, color: '#0F172A', fontWeight: '800' }}>{dob}</Text>
+                  </View>
+                  <View style={{ flexDirection: 'row-reverse', justifyContent: 'space-between' }}>
+                    <Text style={{ fontSize: 11, color: '#64748B', fontWeight: '700' }}>الولاية / البلدية:</Text>
+                    <Text style={{ fontSize: 11, color: '#0F172A', fontWeight: '800' }}>{wilaya} - {commune}</Text>
+                  </View>
+                  <View style={{ flexDirection: 'row-reverse', justifyContent: 'space-between' }}>
+                    <Text style={{ fontSize: 11, color: '#64748B', fontWeight: '700' }}>الحساسية الحرجة:</Text>
+                    <Text style={{ fontSize: 11, color: '#B91C1C', fontWeight: '800', maxWidth: '62%' }} numberOfLines={1}>
+                      {allergies}
+                    </Text>
+                  </View>
+                  <View style={{ flexDirection: 'row-reverse', justifyContent: 'space-between' }}>
+                    <Text style={{ fontSize: 11, color: '#64748B', fontWeight: '700' }}>رقم التعريف (NIN):</Text>
+                    <Text style={{ fontSize: 11, color: '#0F4C81', fontWeight: '800' }}>{nin}</Text>
+                  </View>
+                </View>
+
+                {/* Footer QR + SOS 14 */}
+                <View
+                  style={{
+                    flexDirection: 'row-reverse',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    borderTopWidth: 1,
+                    borderTopColor: '#E2E8F0',
+                    paddingTop: 10,
+                  }}
+                >
+                  <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 10 }}>
+                    <View
+                      style={{
+                        width: 54,
+                        height: 54,
+                        borderRadius: 10,
+                        backgroundColor: '#FFFFFF',
+                        borderWidth: 1.5,
+                        borderColor: '#0F4C81',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <QrCode color="#0F172A" size={40} />
+                    </View>
+                    <View style={{ alignItems: 'flex-end' }}>
+                      <Text style={{ fontSize: 10, fontWeight: '900', color: '#0F4C81' }}>
+                        امسح الرمز للطوارئ
+                      </Text>
+                      <Text style={{ fontSize: 9, color: '#64748B' }}>ID: DZ-EMG-2026-{(profile?.id || 1).toString().padStart(4, '0')}</Text>
+                      <Text style={{ fontSize: 9, color: '#059669', fontWeight: '700' }}>اضغط لقلب البطاقة ↻</Text>
+                    </View>
+                  </View>
+
                   <View
                     style={{
-                      width: 48,
-                      height: 34,
-                      borderRadius: 8,
-                      backgroundColor: '#EAB308',
+                      backgroundColor: '#FEF2F2',
                       borderWidth: 1,
-                      borderColor: '#FEF08A',
-                      justifyContent: 'center',
+                      borderColor: '#FECACA',
+                      paddingHorizontal: 10,
+                      paddingVertical: 6,
+                      borderRadius: 10,
                       alignItems: 'center',
                     }}
                   >
-                    <View style={{ width: 18, height: 18, borderRadius: 9, borderWidth: 1, borderColor: 'rgba(120, 53, 15, 0.45)' }} />
+                    <Text style={{ fontSize: 9, color: '#DC2626', fontWeight: '800' }}>الحماية المدنية</Text>
+                    <Text style={{ fontSize: 16, color: '#B91C1C', fontWeight: '900' }}>14</Text>
                   </View>
-                  <Radio color="rgba(255,255,255,0.85)" size={20} />
                 </View>
-
-                <View
-                  style={{
-                    backgroundColor: '#DC2626',
-                    borderWidth: 2,
-                    borderColor: 'rgba(255,255,255,0.75)',
-                    paddingHorizontal: 14,
-                    paddingVertical: 5,
-                    borderRadius: 14,
-                    flexDirection: 'row-reverse',
-                    alignItems: 'center',
-                    gap: 8,
-                  }}
-                >
-                  <Text style={{ fontSize: 11, color: '#FEE2E2', fontWeight: '800', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
-                    فصيلة الدم
-                  </Text>
-                  <Text style={{ fontSize: 22, color: '#FFFFFF', fontWeight: '900' }}>{bloodGroup}</Text>
-                </View>
-              </View>
-
-              {/* Row 3: Real Portrait Photo + Full Identity */}
-              <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 14 }}>
-                <View
-                  style={{
-                    width: 82,
-                    height: 82,
-                    borderRadius: 18,
-                    backgroundColor: 'rgba(255,255,255,0.12)',
-                    borderWidth: 2,
-                    borderColor: 'rgba(255,255,255,0.5)',
-                    overflow: 'hidden',
-                  }}
-                >
-                  <Image
-                    source={photoUrl ? { uri: photoUrl } : DEFAULT_AVATAR}
-                    style={{ width: '100%', height: '100%' }}
-                    resizeMode="cover"
-                  />
-                </View>
-
-                <View style={{ flex: 1, alignItems: 'flex-end', gap: 2 }}>
-                  <Text style={{ fontSize: 18, fontWeight: '900', color: '#FFFFFF', textAlign: 'right', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>
-                    {fullNameAr}
-                  </Text>
-                  <Text style={{ fontSize: 11, fontWeight: '700', color: '#A7F3D0', textAlign: 'right' }}>
-                    BENALI Mohamed Amine
-                  </Text>
-                  <Text style={{ fontSize: 11, color: 'rgba(255,255,255,0.9)', textAlign: 'right', ...(fontRegular ? { fontFamily: fontRegular } : {}) }}>
-                    الميلاد: 14/05/1996 • ذكر • الولاية: {wilaya}
-                  </Text>
-                </View>
-              </View>
-
-              {/* Row 4: Critical Alerts */}
-              <View style={{ flexDirection: 'row-reverse', gap: 8 }}>
-                <View
-                  style={{
-                    flex: 1,
-                    backgroundColor: 'rgba(127, 29, 29, 0.8)',
-                    borderWidth: 1,
-                    borderColor: 'rgba(248, 113, 113, 0.55)',
-                    borderRadius: 12,
-                    paddingVertical: 6,
-                    paddingHorizontal: 10,
-                    flexDirection: 'row-reverse',
-                    alignItems: 'center',
-                    gap: 6,
-                  }}
-                >
-                  <ShieldAlert color="#FCA5A5" size={14} />
-                  <Text numberOfLines={1} style={{ flex: 1, fontSize: 11, fontWeight: '800', color: '#FECACA', textAlign: 'right', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
-                    {allergies}
-                  </Text>
-                </View>
-
-                <View
-                  style={{
-                    flex: 1,
-                    backgroundColor: 'rgba(120, 53, 15, 0.78)',
-                    borderWidth: 1,
-                    borderColor: 'rgba(251, 191, 36, 0.5)',
-                    borderRadius: 12,
-                    paddingVertical: 6,
-                    paddingHorizontal: 10,
-                    flexDirection: 'row-reverse',
-                    alignItems: 'center',
-                    gap: 6,
-                  }}
-                >
-                  <Heart color="#FDE68A" size={14} />
-                  <Text numberOfLines={1} style={{ flex: 1, fontSize: 11, fontWeight: '800', color: '#FEF3C7', textAlign: 'right', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
-                    {chronic}
-                  </Text>
-                </View>
-              </View>
-
-              {/* Row 5: Card Number + Expiry + Flip Hint */}
-              <View style={{ flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.2)', paddingTop: 8 }}>
-                <Text style={{ fontSize: 13, fontFamily: 'monospace', fontWeight: '900', color: '#ECFDF5', letterSpacing: 1.5 }}>
-                  9845 2026 7845 1209
-                </Text>
-                <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 5 }}>
-                  <RefreshCw color="#A7F3D0" size={12} />
-                  <Text style={{ fontSize: 10, color: '#A7F3D0', fontWeight: '700', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
-                    اضغط لقلب البطاقة
-                  </Text>
-                </View>
-                <Text style={{ fontSize: 11, fontFamily: 'monospace', fontWeight: '800', color: '#FFFFFF' }}>EXP 12/2030</Text>
               </View>
             </Animated.View>
 
-            {/* ================= VERSO (HORIZONTAL LAYOUT, ROTATED 90°) ================= */}
+            {/* ================= VERSO (BACK OF PROGRES EMERGENCY CARD) ================= */}
             <Animated.View
               style={{
                 position: 'absolute',
@@ -313,97 +375,73 @@ export default function SmartEmergencyCardScreen() {
                 left: 0,
                 right: 0,
                 bottom: 0,
-                borderRadius: 26,
-                backgroundColor: '#F8FAFC',
-                borderWidth: 2,
-                borderColor: '#CBD5E1',
-                overflow: 'hidden',
+                borderRadius: 22,
+                backgroundColor: '#0F172A',
+                borderWidth: 1.5,
+                borderColor: '#334155',
+                padding: 18,
                 justifyContent: 'space-between',
-                paddingBottom: 14,
                 backfaceVisibility: 'hidden',
                 opacity: backOpacity,
                 transform: [{ perspective: 1200 }, { rotateY: backRotateY }],
+                shadowColor: '#0F172A',
+                shadowOpacity: 0.2,
+                shadowRadius: 16,
+                elevation: 8,
               }}
             >
-              {/* Magnetic Strip */}
-              <View style={{ height: 40, backgroundColor: '#0F172A', paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                <Text style={{ fontSize: 9, color: '#94A3B8', fontFamily: 'monospace' }}>REAYATI HEALTH TRACK // ENCRYPTED 256-BIT</Text>
-                <Text style={{ fontSize: 9, color: '#94A3B8', fontFamily: 'monospace' }}>CHIP 8.0</Text>
+              <View style={{ flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: '#334155', paddingBottom: 10 }}>
+                <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 6 }}>
+                  <ShieldAlert color="#EF4444" size={18} />
+                  <Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '900' }}>البيانات السريرية للطوارئ</Text>
+                </View>
+                <Text style={{ color: '#94A3B8', fontSize: 10 }}>VERSO</Text>
               </View>
 
-              <View style={{ flex: 1, paddingHorizontal: 20, paddingVertical: 10, justifyContent: 'space-between' }}>
-                {/* Protection Civile 14 */}
-                <View
-                  style={{
-                    backgroundColor: '#FEF2F2',
-                    borderWidth: 1,
-                    borderColor: '#FECACA',
-                    borderRadius: 14,
-                    paddingHorizontal: 14,
-                    paddingVertical: 8,
-                    flexDirection: 'row-reverse',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                  }}
-                >
-                  <View style={{ flex: 1, alignItems: 'flex-end' }}>
-                    <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 6 }}>
-                      <AlertTriangle color="#DC2626" size={15} />
-                      <Text style={{ fontSize: 12, fontWeight: '900', color: '#7F1D1D', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>
-                        الإسعاف والحماية المدنية • اتصال مجاني
-                      </Text>
-                    </View>
+              <View style={{ gap: 10 }}>
+                <View style={{ backgroundColor: 'rgba(239, 68, 68, 0.14)', borderRadius: 12, padding: 12, borderWidth: 1, borderColor: 'rgba(239,68,68,0.35)' }}>
+                  <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 5, marginBottom: 4 }}>
+                    <AlertTriangle color="#FCA5A5" size={14} />
+                    <Text style={{ color: '#FCA5A5', fontSize: 11, fontWeight: '800' }}>الحساسية الخطيرة (Allergies)</Text>
                   </View>
-                  <View style={{ backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#FCA5A5', paddingHorizontal: 12, paddingVertical: 2, borderRadius: 10 }}>
-                    <Text style={{ fontSize: 20, fontWeight: '900', color: '#DC2626' }}>14</Text>
-                  </View>
+                  <Text style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '700', textAlign: 'right' }}>{allergies}</Text>
                 </View>
 
-                {/* Emergency Contacts + Treating Doctor Side-by-Side */}
-                <View style={{ flexDirection: 'row-reverse', gap: 10 }}>
-                  <View style={{ flex: 1, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0', borderRadius: 14, padding: 10, gap: 4 }}>
-                    <Text style={{ fontSize: 11, fontWeight: '900', color: '#0F172A', textAlign: 'right', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>
-                      أقارب المريض للحالات الحرجة :
-                    </Text>
-                    <View style={{ flexDirection: 'row-reverse', justifyContent: 'space-between' }}>
-                      <Text style={{ fontSize: 11, fontWeight: '700', color: '#334155' }}>فاطمة بن علي (الأم)</Text>
-                      <Text style={{ fontSize: 11, fontFamily: 'monospace', fontWeight: '800', color: '#059669' }}>06 12 34 56 78</Text>
-                    </View>
-                    <View style={{ flexDirection: 'row-reverse', justifyContent: 'space-between' }}>
-                      <Text style={{ fontSize: 11, fontWeight: '700', color: '#334155' }}>أحمد بن علي (الأخ)</Text>
-                      <Text style={{ fontSize: 11, fontFamily: 'monospace', fontWeight: '800', color: '#059669' }}>06 98 76 54 32</Text>
-                    </View>
+                <View style={{ backgroundColor: 'rgba(16, 185, 129, 0.12)', borderRadius: 12, padding: 12, borderWidth: 1, borderColor: 'rgba(16,185,129,0.3)' }}>
+                  <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 5, marginBottom: 4 }}>
+                    <Activity color="#6EE7B7" size={14} />
+                    <Text style={{ color: '#6EE7B7', fontSize: 11, fontWeight: '800' }}>الأمراض المزمنة (Maladies Chroniques)</Text>
                   </View>
-
-                  <View style={{ flex: 1, backgroundColor: '#ECFDF5', borderWidth: 1, borderColor: '#A7F3D0', borderRadius: 14, padding: 10, gap: 3, alignItems: 'flex-end', justifyContent: 'center' }}>
-                    <Text style={{ fontSize: 11, fontWeight: '900', color: '#065F46', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>
-                      الطبيب المعالج والعلاج :
-                    </Text>
-                    <Text style={{ fontSize: 11, fontWeight: '700', color: '#047857', textAlign: 'right' }}>
-                      د. محمد علي • 0661 23 45 67
-                    </Text>
-                    <Text style={{ fontSize: 10, color: '#334155', textAlign: 'right' }}>
-                      SARTEG 80mg • Vitamine D 1000 UI
-                    </Text>
-                  </View>
+                  <Text style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '700', textAlign: 'right' }}>{chronic}</Text>
                 </View>
 
-                <View style={{ flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <Text style={{ fontSize: 10, color: '#64748B', ...(fontRegular ? { fontFamily: fontRegular } : {}) }}>
-                    محمي بموجب القانون الجزائري 18-07 (ANPDP)
+                <View style={{ backgroundColor: 'rgba(59, 130, 246, 0.14)', borderRadius: 12, padding: 12, borderWidth: 1, borderColor: 'rgba(59,130,246,0.3)' }}>
+                  <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 5, marginBottom: 4 }}>
+                    <Pill color="#93C5FD" size={14} />
+                    <Text style={{ color: '#93C5FD', fontSize: 11, fontWeight: '800' }}>الأدوية الحالية</Text>
+                  </View>
+                  <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '600', textAlign: 'right' }}>
+                    TAREG 80mg (صباحاً) • KARDEGIC 75mg (ظهراً)
                   </Text>
-                  <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 5 }}>
-                    <RefreshCw color="#059669" size={12} />
-                    <Text style={{ fontSize: 10, color: '#059669', fontWeight: '800', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
-                      اضغط للعودة إلى الوجه الأمامي
-                    </Text>
+                </View>
+
+                <View style={{ backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 12, padding: 12, borderWidth: 1, borderColor: '#334155' }}>
+                  <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 5, marginBottom: 4 }}>
+                    <Phone color="#FDE047" size={14} />
+                    <Text style={{ color: '#FDE047', fontSize: 11, fontWeight: '800' }}>جهات الاتصال الطارئة</Text>
                   </View>
+                  <Text style={{ color: '#E2E8F0', fontSize: 11, textAlign: 'right' }}>الأم (فاطمة): 0661 12 34 56</Text>
+                  <Text style={{ color: '#E2E8F0', fontSize: 11, textAlign: 'right', marginTop: 2 }}>الأخ (أحمد): 0550 98 76 54</Text>
                 </View>
               </View>
+
+              <Text style={{ fontSize: 10, color: '#94A3B8', textAlign: 'center' }}>
+                قانون 18-07 لحماية المعطيات الشخصية • اضغط للعودة للوجه ↻
+              </Text>
             </Animated.View>
           </View>
         </Pressable>
-      </View>
+      </ScrollView>
     </View>
   );
 }

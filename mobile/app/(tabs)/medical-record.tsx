@@ -423,6 +423,170 @@ export default function MedicalRecordScreen() {
           </View>
         </View>
 
+        {/* زر العلاج الذاتي السريع */}
+        <TouchableOpacity
+          onPress={() => router.push('/self-care' as any)}
+          style={{
+            backgroundColor: '#FFFBEB',
+            borderRadius: 16,
+            padding: 13,
+            borderWidth: 1,
+            borderColor: '#FDE68A',
+            marginBottom: 14,
+            flexDirection: isRTL ? 'row-reverse' : 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
+          <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', alignItems: 'center', gap: 8 }}>
+            <Pill color="#D97706" size={18} />
+            <Text style={{ fontSize: 13, fontWeight: '800', color: '#92400E', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+              العلاج الذاتي (مكملات، فيتامينات وأدوية بدون وصفة)
+            </Text>
+          </View>
+          <Text style={{ fontSize: 12, fontWeight: '900', color: '#D97706' }}>فتح ←</Text>
+        </TouchableOpacity>
+
+        {/* مخطط بياني كل 6 أشهر بالذكاء الاصطناعي (تحسن أو تدهور) */}
+        <View
+          style={{
+            backgroundColor: '#FFFFFF',
+            borderRadius: 20,
+            padding: 16,
+            borderWidth: 1,
+            borderColor: '#A7F3D0',
+            marginBottom: 14,
+          }}
+        >
+          <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+            <Text style={{ fontSize: 13, fontWeight: '900', color: '#064E3B', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>
+              📊 ملخص الذكاء الاصطناعي كل 6 أشهر
+            </Text>
+            <View style={{ backgroundColor: '#ECFDF5', paddingHorizontal: 10, paddingVertical: 3, borderRadius: 99, borderWidth: 1, borderColor: '#6EE7B7' }}>
+              <Text style={{ fontSize: 11, fontWeight: '900', color: '#059669' }}>تحسن +20% ↗</Text>
+            </View>
+          </View>
+          <Text style={{ fontSize: 11, color: '#475569', textAlign: isRTL ? 'right' : 'left', marginBottom: 12 }}>
+            تطور المؤشر الصحي العام خلال آخر 6 أشهر (انتظام الضغط والالتزام بالعلاج):
+          </Text>
+          <View style={{ flexDirection: 'row-reverse', alignItems: 'flex-end', justifyContent: 'space-between', height: 96, paddingHorizontal: 6, backgroundColor: '#F8FAFC', borderRadius: 14, paddingTop: 12, paddingBottom: 8 }}>
+            {[
+              { m: 'جوان', v: 68, color: '#F59E0B' },
+              { m: 'جويلية', v: 72, color: '#F59E0B' },
+              { m: 'أوت', v: 75, color: '#10B981' },
+              { m: 'سبتمبر', v: 79, color: '#10B981' },
+              { m: 'أكتوبر', v: 84, color: '#059669' },
+              { m: 'نوفمبر', v: 88, color: '#047857' },
+            ].map((bar) => (
+              <View key={bar.m} style={{ alignItems: 'center', flex: 1 }}>
+                <Text style={{ fontSize: 9, fontWeight: '800', color: '#0F172A', marginBottom: 3 }}>{bar.v}%</Text>
+                <View style={{ width: 20, height: Math.round(bar.v * 0.6), backgroundColor: bar.color, borderRadius: 6 }} />
+                <Text style={{ fontSize: 9, color: '#64748B', marginTop: 4 }}>{bar.m}</Text>
+              </View>
+            ))}
+          </View>
+        </View>
+
+        {/* Données Cliniques: جهات الاتصال الطارئة + أمراض سابقة + وراثية + جداول */}
+        <View
+          style={{
+            backgroundColor: '#FFFFFF',
+            borderRadius: 20,
+            padding: 16,
+            borderWidth: 1,
+            borderColor: '#E2E8F0',
+            marginBottom: 14,
+            gap: 12,
+          }}
+        >
+          <Text style={{ fontSize: 14, fontWeight: '900', color: '#0F172A', textAlign: isRTL ? 'right' : 'left', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>
+            المعلومات الشخصية و Données Cliniques
+          </Text>
+
+          <View style={{ backgroundColor: '#FEF2F2', borderRadius: 12, padding: 10, borderWidth: 1, borderColor: '#FECACA' }}>
+            <Text style={{ fontSize: 11, fontWeight: '800', color: '#991B1B', textAlign: 'right' }}>
+              📞 جهات الاتصال الطارئة:
+            </Text>
+            <Text style={{ fontSize: 11, color: '#7F1D1D', textAlign: 'right', marginTop: 2 }}>
+              فاطمة بن علي (الأم): 0661 12 34 56 • أحمد بن علي (الأخ): 0550 98 76 54
+            </Text>
+          </View>
+
+          <View style={{ flexDirection: 'row-reverse', gap: 8 }}>
+            <View style={{ flex: 1, backgroundColor: '#F8FAFC', borderRadius: 12, padding: 10, borderWidth: 1, borderColor: '#E2E8F0' }}>
+              <Text style={{ fontSize: 10, fontWeight: '800', color: '#64748B', textAlign: 'right' }}>أمراض سابقة</Text>
+              <Text style={{ fontSize: 11, fontWeight: '700', color: '#0F172A', textAlign: 'right', marginTop: 2 }}>
+                التهاب اللوزتين (2018)
+              </Text>
+            </View>
+            <View style={{ flex: 1, backgroundColor: '#F8FAFC', borderRadius: 12, padding: 10, borderWidth: 1, borderColor: '#E2E8F0' }}>
+              <Text style={{ fontSize: 10, fontWeight: '800', color: '#64748B', textAlign: 'right' }}>أمراض وراثية</Text>
+              <Text style={{ fontSize: 11, fontWeight: '700', color: '#0F172A', textAlign: 'right', marginTop: 2 }}>
+                ضغط الدم (عائلي)
+              </Text>
+            </View>
+          </View>
+
+          {/* سجل الأدوية */}
+          <View>
+            <Text style={{ fontSize: 12, fontWeight: '800', color: '#0F172A', textAlign: 'right', marginBottom: 6 }}>
+              💊 سجل الأدوية
+            </Text>
+            <View style={{ borderWidth: 1, borderColor: '#E2E8F0', borderRadius: 12, overflow: 'hidden' }}>
+              <View style={{ flexDirection: 'row-reverse', backgroundColor: '#F1F5F9', paddingVertical: 6 }}>
+                {['تاريخ', 'تخصص', 'مدة', 'كمية', 'اسم الدواء'].map((h) => (
+                  <Text key={h} style={{ flex: 1, fontSize: 10, fontWeight: '800', color: '#334155', textAlign: 'center' }}>{h}</Text>
+                ))}
+              </View>
+              <View style={{ flexDirection: 'row-reverse', backgroundColor: '#FFFFFF', paddingVertical: 7, borderTopWidth: 1, borderTopColor: '#F1F5F9' }}>
+                {['11 أوت 2026', 'كارديو', '15 يوم', '2 علب', 'TAREG 80'].map((c, idx) => (
+                  <Text key={idx} style={{ flex: 1, fontSize: 10, color: '#0F172A', textAlign: 'center', fontWeight: idx === 4 ? '800' : '500' }}>{c}</Text>
+                ))}
+              </View>
+            </View>
+          </View>
+
+          {/* سجل التحاليل */}
+          <View>
+            <Text style={{ fontSize: 12, fontWeight: '800', color: '#0F172A', textAlign: 'right', marginBottom: 6 }}>
+              🧪 سجل التحاليل
+            </Text>
+            <View style={{ borderWidth: 1, borderColor: '#E2E8F0', borderRadius: 12, overflow: 'hidden' }}>
+              <View style={{ flexDirection: 'row-reverse', backgroundColor: '#F1F5F9', paddingVertical: 6 }}>
+                {['تاريخ', 'تخصص', 'ملاحظة', 'تحليل'].map((h) => (
+                  <Text key={h} style={{ flex: 1, fontSize: 10, fontWeight: '800', color: '#334155', textAlign: 'center' }}>{h}</Text>
+                ))}
+              </View>
+              <View style={{ flexDirection: 'row-reverse', backgroundColor: '#FFFFFF', paddingVertical: 7, borderTopWidth: 1, borderTopColor: '#F1F5F9' }}>
+                {['11 أوت 2026', 'كارديو', 'جيد', 'Bilan Lipidique'].map((c, idx) => (
+                  <Text key={idx} style={{ flex: 1, fontSize: 10, color: '#0F172A', textAlign: 'center', fontWeight: idx === 3 ? '800' : '500' }}>{c}</Text>
+                ))}
+              </View>
+            </View>
+          </View>
+
+          {/* مواعيد آخر 6 أشهر من عند جميع الأطباء مع ملاحظة الطبيب */}
+          <View>
+            <Text style={{ fontSize: 12, fontWeight: '800', color: '#0F172A', textAlign: 'right', marginBottom: 6 }}>
+              📅 مواعيد آخر 6 أشهر (جميع الأطباء)
+            </Text>
+            <View style={{ backgroundColor: '#F8FAFC', borderRadius: 12, padding: 10, borderWidth: 1, borderColor: '#E2E8F0', gap: 6 }}>
+              <Text style={{ fontSize: 11, fontWeight: '800', color: '#0F172A', textAlign: 'right' }}>
+                • Dr. Bouattoura H.N (أمراض القلب) — 11 أوت 2026
+              </Text>
+              <Text style={{ fontSize: 10, color: '#047857', textAlign: 'right' }}>
+                ملاحظة الطبيب: ضغط الدم مستقر، الاستمرار على TAREG 80mg وتقليل الملح.
+              </Text>
+              <Text style={{ fontSize: 11, fontWeight: '800', color: '#0F172A', textAlign: 'right', marginTop: 4 }}>
+                • Dr. محمد علي (طب عام) — 15 جوان 2026
+              </Text>
+              <Text style={{ fontSize: 10, color: '#047857', textAlign: 'right' }}>
+                ملاحظة الطبيب: فحص دوري شامل سليم، متابعة فيتامين D.
+              </Text>
+            </View>
+          </View>
+        </View>
+
         {/* 3 Tabs Selector */}
         <View
           style={{

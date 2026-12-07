@@ -1,6 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import * as fs from 'fs';
+import * as path from 'path';
 import { Doctor } from '../../entities/doctor.entity';
 import { Appointment, AppointmentStatus } from '../../entities/appointment.entity';
 import { Prescription } from '../../entities/prescription.entity';
@@ -18,6 +20,37 @@ export class DoctorsService {
     @InjectRepository(User)
     private userRepo: Repository<User>,
   ) {}
+
+  getDoctorsDirectory(filters?: { specialty?: string; query?: string }) {
+    const possiblePaths = [
+      path.resolve(__dirname, '../../../../data/setif_doctors_2026.json'),
+      path.resolve(process.cwd(), 'data/setif_doctors_2026.json'),
+      path.resolve(process.cwd(), '../data/setif_doctors_2026.json'),
+    ];
+    const jsonPath = possiblePaths.find((p) => fs.existsSync(p));
+    if (!jsonPath) return [];
+    let list: any[] = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
+    if (filters?.specialty && filters.specialty !== 'ALL') {
+      const sp = filters.specialty.toLowerCase();
+      list = list.filter(
+        (d) =>
+          (d.specialtyAr || '').toLowerCase().includes(sp) ||
+          (d.specialtyFr || '').toLowerCase().includes(sp),
+      );
+    }
+    if (filters?.query && filters.query.trim()) {
+      const q = filters.query.trim().toLowerCase();
+      list = list.filter(
+        (d) =>
+          (d.name || '').toLowerCase().includes(q) ||
+          (d.specialtyAr || '').toLowerCase().includes(q) ||
+          (d.specialtyFr || '').toLowerCase().includes(q) ||
+          (d.commune || '').toLowerCase().includes(q) ||
+          (d.phone || '').toLowerCase().includes(q),
+      );
+    }
+    return list;
+  }
 
   async searchDoctors(filters: {
     wilaya?: string;
