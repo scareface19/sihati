@@ -44,7 +44,7 @@ export default function MobilePatientCompanionPage() {
               <span>تحميل APK</span>
             </a>
             <a
-              href="/mobile-app/index.html?v=2"
+              href="/mobile-app/"
               target="_blank"
               rel="noopener noreferrer"
               title="فتح بملء الشاشة"
@@ -57,7 +57,7 @@ export default function MobilePatientCompanionPage() {
       </div>
 
       {/* Live Smartphone Frame Running the Exact Real Expo Mobile App */}
-      <div className="w-full max-w-[430px] h-[calc(100dvh-110px)] min-h-[540px] sm:h-[min(820px,calc(100dvh-150px))] bg-[#F8FAFC] rounded-3xl sm:rounded-[40px] shadow-2xl border-4 sm:border-[8px] border-slate-800 flex flex-col overflow-hidden relative">
+      <div className="w-full max-w-[430px] h-[840px] sm:h-[900px] min-h-[760px] bg-[#F8FAFC] rounded-3xl sm:rounded-[40px] shadow-2xl border-4 sm:border-[8px] border-slate-800 flex flex-col overflow-hidden relative">
         {/* Smartphone top camera notch simulation */}
         <div className="hidden sm:flex justify-center pt-2 pb-1 z-30 shrink-0 bg-[#064E3B]">
           <div className="w-24 h-4 bg-slate-900 rounded-full flex items-center justify-end px-2">
@@ -66,7 +66,7 @@ export default function MobilePatientCompanionPage() {
         </div>
 
         <iframe
-          src="/mobile-app/index.html?v=2"
+          src="/mobile-app/"
           title="REAYATI Mobile App"
           className="w-full flex-1 border-0 bg-[#F8FAFC]"
           allow="geolocation; camera; microphone"
