@@ -436,15 +436,16 @@ export default function MedicalRecordScreen() {
             flexDirection: isRTL ? 'row-reverse' : 'row',
             alignItems: 'center',
             justifyContent: 'space-between',
+            gap: 8,
           }}
         >
-          <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', alignItems: 'center', gap: 8 }}>
+          <View style={{ flex: 1, flexShrink: 1, flexDirection: isRTL ? 'row-reverse' : 'row', alignItems: 'center', gap: 8 }}>
             <Pill color="#D97706" size={18} />
-            <Text style={{ fontSize: 13, fontWeight: '800', color: '#92400E', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
+            <Text style={{ flex: 1, flexShrink: 1, fontSize: 12, fontWeight: '800', color: '#92400E', textAlign: isRTL ? 'right' : 'left', ...(fontBold ? { fontFamily: fontBold } : {}) }}>
               العلاج الذاتي (مكملات، فيتامينات وأدوية بدون وصفة)
             </Text>
           </View>
-          <Text style={{ fontSize: 12, fontWeight: '900', color: '#D97706' }}>فتح ←</Text>
+          <Text style={{ fontSize: 12, fontWeight: '900', color: '#D97706', flexShrink: 0 }}>فتح ←</Text>
         </TouchableOpacity>
 
         {/* مخطط بياني كل 6 أشهر بالذكاء الاصطناعي (تحسن أو تدهور) */}
@@ -458,11 +459,11 @@ export default function MedicalRecordScreen() {
             marginBottom: 14,
           }}
         >
-          <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-            <Text style={{ fontSize: 13, fontWeight: '900', color: '#064E3B', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>
+          <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 10 }}>
+            <Text style={{ flex: 1, flexShrink: 1, fontSize: 13, fontWeight: '900', color: '#064E3B', textAlign: isRTL ? 'right' : 'left', ...(fontBlack ? { fontFamily: fontBlack } : {}) }}>
               📊 ملخص الذكاء الاصطناعي كل 6 أشهر
             </Text>
-            <View style={{ backgroundColor: '#ECFDF5', paddingHorizontal: 10, paddingVertical: 3, borderRadius: 99, borderWidth: 1, borderColor: '#6EE7B7' }}>
+            <View style={{ backgroundColor: '#ECFDF5', paddingHorizontal: 10, paddingVertical: 3, borderRadius: 99, borderWidth: 1, borderColor: '#6EE7B7', flexShrink: 0 }}>
               <Text style={{ fontSize: 11, fontWeight: '900', color: '#059669' }}>تحسن +20% ↗</Text>
             </View>
           </View>
